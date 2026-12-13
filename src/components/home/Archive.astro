@@ -1,0 +1,153 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getArchive } from '@/lib/content';
+import { profile } from '@/data/profile';
+
+const items = await getArchive();
+const domains = [
+  { key: 'all', label: 'all' },
+  { key: 'ai-ml', label: 'ai / ml' },
+  { key: 'vision', label: 'vision' },
+  { key: 'xr', label: 'xr' },
+  { key: 'systems', label: 'systems' },
+  { key: 'web', label: 'web' },
+]
+  .map((d) => ({ ...d, count: d.key === 'all' ? items.length : items.filter((i) => i.data.domain === d.key).length }))
+  .filter((d) => d.count > 0);
+---
+
+<section id="archive" class="container-x py-24 md:py-32" aria-labelledby="archive-title" data-archive>
+  <SectionHeading
+    index="06"
+    label="more projects"
+    id="archive-title"
+    title="The rest of the lab bench."
+    lead="Coursework, hackathons and side projects across AI, XR and systems. Each links to its repository."
+  />
+
+  <div class="reveal flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter projects by area">
+    {
+      domains.map((d, i) => (
+        <button type="button" class="filter" data-domain-filter={d.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {d.label} <span class="text-ink-3">{d.count}</span>
+        </button>
+      ))
+    }
+  </div>
+  <p class="sr-only" aria-live="polite" data-archive-status></p>
+
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((item, i) => (
+        <li class="arch reveal" data-domain={item.data.domain} style={`--d:${(i % 3) * 60}ms`}>
+          <a href={item.data.repo} class="card spot flex h-full flex-col p-5">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="font-medium leading-snug tracking-tight text-ink">{item.data.title}</h3>
+              <Icon name="si:github" size={16} class="mt-0.5 text-ink-3" />
+            </div>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-2">{item.data.description}</p>
+            <p class="label mt-4 flex items-center gap-3">
+              {item.data.language && (
+                <span class="flex items-center gap-1.5">
+                  <span class="lang-dot" />
+                  {item.data.language}
+                </span>
+              )}
+              <span class="tnum">{item.data.year}</span>
+              <span class="ml-auto">{item.data.domain.replace('ai-ml', 'ai / ml')}</span>
+            </p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <a href={profile.links.github} class="label link-u reveal mt-8 inline-flex items-center gap-1.5">
+    everything else on github <Icon name="arrow-up-right" size={13} />
+  </a>
+</section>
+
+<style>
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.1rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .filter:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .filter[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .filter[aria-pressed='true'] span {
+    color: color-mix(in oklab, var(--bg) 65%, transparent);
+  }
+  .arch[hidden] {
+    display: none;
+  }
+  .arch.is-entering {
+    animation: arch-in 0.5s var(--ease-expo) both;
+  }
+  @keyframes arch-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  .lang-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--cyan);
+  }
+</style>
+
+<script>
+  import { onPage } from '@/scripts/lifecycle';
+
+  onPage((signal) => {
+    const root = document.querySelector<HTMLElement>('[data-archive]');
+    if (!root) return;
+    const status = root.querySelector<HTMLElement>('[data-archive-status]')!;
+    const items = [...root.querySelectorAll<HTMLLIElement>('.arch')];
+    root.querySelectorAll<HTMLButtonElement>('[data-domain-filter]').forEach((btn) =>
+      btn.addEventListener(
+        'click',
+        () => {
+          const key = btn.dataset.domainFilter!;
+          root.querySelectorAll('[data-domain-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          let shown = 0;
+          items.forEach((li) => {
+            const show = key === 'all' || li.dataset.domain === key;
+            li.hidden = !show;
+            li.classList.add('is-in');
+            li.classList.remove('is-entering');
+            if (show) {
+              shown++;
+              void li.offsetWidth; // restart the entrance animation
+              li.style.animationDelay = `${(shown - 1) * 35}ms`;
+              li.classList.add('is-entering');
+            }
+          });
+          status.textContent = `Showing ${shown} project${shown === 1 ? '' : 's'}`;
+        },
+        { signal },
+      ),
+    );
+  });
+</script>

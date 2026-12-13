@@ -1,0 +1,18 @@
+# build output
+dist/
+.astro/
+
+# dependencies and project-local caches (see .npmrc and tools/)
+node_modules/
+.tooling/
+tools/.venv/
+__pycache__/
+
+# environment / OS / logs
+.env
+.env.*
+.DS_Store
+*.log
+
+# local editor / agent settings
+.claude/

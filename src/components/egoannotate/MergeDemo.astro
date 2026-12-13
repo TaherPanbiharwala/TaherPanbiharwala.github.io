@@ -1,0 +1,240 @@
+---
+/**
+ * A real merge from the v1 data: one action that runs across two caption windows. The toggle is CSS-only.
+ * Values come from the published event and the clip's merge_policy.
+ */
+import stats from '@/data/egoannotate/stats.json';
+import meta from '../../../public/data/egoannotate/GX010073/meta.json';
+
+const merge = stats.merge!;
+const e = merge.event;
+const [w1, w2] = merge.windows;
+const policy = meta.merge_policy as { max_gap_ms: number };
+const s = (ms: number) => (ms / 1000).toFixed(1);
+const t0 = w1.start_ms;
+const span = w2.end_ms - t0;
+const pct = (ms: number) => ((ms - t0) / span) * 100;
+const hand = (h: { verb: string | null; object: string | null; target: string | null }) =>
+  [h.verb, h.object].filter(Boolean).join(' · ') + (h.target ? ` → ${h.target}` : '');
+
+const fields = [
+  ['action label', e.task_step],
+  ['left hand', hand(e.left_hand)],
+  ['right hand', hand(e.right_hand)],
+  ['tool', e.tool_in_use],
+  ['coordination', e.coordination],
+  ['handover', e.handover_event ? 'yes' : 'none'],
+  ['gap', `under ${policy.max_gap_ms} ms`],
+];
+---
+
+<div class="merge ego-card reveal">
+  <div class="merge-head">
+    <div>
+      <p class="font-medium tracking-tight text-ink">Joining an action that runs across windows</p>
+      <p class="label mt-1">
+        Real example: {merge.clip} · {merge.activity.toLowerCase()} · windows {w1.window_idx} and{' '}
+        {w2.window_idx} ({s(w1.start_ms)}–{s(w2.end_ms)} s)
+      </p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Merging">
+      <input type="radio" name="merge-mode" id="merge-off" />
+      <label for="merge-off">without merging</label>
+      <input type="radio" name="merge-mode" id="merge-on" checked />
+      <label for="merge-on">with merging</label>
+    </div>
+  </div>
+
+  <div class="merge-body">
+    <div class="lanes" aria-hidden="true">
+      <div class="lane">
+        <span class="lane-name label">window captions</span>
+        <div
+          class="wins"
+          style={`grid-template-columns: ${w1.end_ms - w1.start_ms}fr ${w2.end_ms - w2.start_ms}fr`}
+        >
+          {[w1, w2].map((w) => (
+            <div class="win">
+              <span class="label">
+                window {w.window_idx} · {s(w.start_ms)}–{s(w.end_ms)} s
+              </span>
+              <span class="win-text">{w.caption}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="lane">
+        <span class="lane-name label">events</span>
+        <div class="track track-events">
+          <div class="ev ev-split" style={`left:0;width:${pct(w1.end_ms)}%`}>
+            {e.task_step}
+          </div>
+          <div class="ev ev-split" style={`left:${pct(w2.start_ms)}%;width:${100 - pct(w2.start_ms)}%`}>
+            {e.task_step}
+          </div>
+          <div
+            class="ev ev-merged"
+            style={`left:${pct(e.start_ms)}%;width:${pct(e.end_ms) - pct(e.start_ms)}%`}
+          >
+            event {e.event_idx} · {e.task_step} · {s(e.start_ms)}–{s(e.end_ms)} s
+          </div>
+        </div>
+      </div>
+      <p class="label note note-off">One continuous action, counted as two events.</p>
+      <p class="label note note-on">
+        One event, pointing back to windows {e.source_window_indices.join(' and ')}. The raw window outputs
+        stay the source of truth.
+      </p>
+    </div>
+
+    <div class="checks">
+      <p class="label mb-2">the merge test: every structured field must match</p>
+      <ul>
+        {fields.map(([k, v]) => (
+          <li>
+            <span class="ok" aria-hidden="true">
+              ✓
+            </span>
+            <span class="k">{k}</span>
+            <span class="v">{v}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="label mt-3 leading-relaxed">
+        Only structured fields are compared, so different wording in the free-text captions never blocks or
+        forces a merge. No merged event can cross a privacy cut. In v1, {stats.totals.merged_events} of{' '}
+        {stats.totals.events} events are merges like this one.
+      </p>
+      <a
+        href={`#explore=${merge.clip}&t=${s(e.start_ms)}`}
+        class="link-u label mt-3 inline-block"
+        style="color: var(--accent)"
+      >
+        watch it in the explorer ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .merge {
+    padding: 1.3rem 1.4rem 1.4rem;
+  }
+  .merge-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+  }
+  .merge-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    margin-top: 1.3rem;
+  }
+  .lane + .lane {
+    margin-top: 0.8rem;
+  }
+  .lane-name {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  .track {
+    position: relative;
+  }
+  .track-events {
+    height: 2.1rem;
+  }
+  .wins {
+    display: grid;
+    gap: 3px;
+  }
+  .win {
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .win + .win {
+    border-left-style: dashed;
+  }
+  .win-text {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .ev {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    padding: 0 0.6rem;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 2.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition:
+      opacity 0.35s var(--ease-expo),
+      transform 0.45s var(--ease-expo);
+  }
+  .ev-split {
+    background: color-mix(in oklab, #b91c1c 10%, var(--surface));
+    border: 1px solid color-mix(in oklab, #b91c1c 45%, var(--line));
+    color: #991b1b;
+  }
+  .ev-split + .ev-split {
+    margin-left: 3px;
+  }
+  .ev-merged {
+    background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+    border: 1px solid var(--accent);
+    color: var(--ink);
+  }
+  .note {
+    margin-top: 0.7rem;
+  }
+  /* toggle */
+  .merge:has(#merge-on:checked) .ev-split,
+  .merge:has(#merge-off:checked) .ev-merged {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+  .merge:has(#merge-on:checked) .note-off,
+  .merge:has(#merge-off:checked) .note-on {
+    display: none;
+  }
+  .checks ul {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .checks li {
+    display: grid;
+    grid-template-columns: 1.2rem 7.4rem 1fr;
+    align-items: baseline;
+    padding: 0.32rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+  .ok {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .k {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .v {
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .merge-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+/**
+ * EgoAnnotate microsite. The project's frontmatter (src/content/projects/egoannotate.md) still feeds the home card,
+ * the skill graph and the résumé; everything here is built from the published v1 data (src/data/egoannotate/,
+ * public/data/egoannotate/, written by `npm run data:ego`) plus the evaluation figures in src/data/egoannotate/eval.ts.
+ */
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import Hero from '@/components/egoannotate/Hero.astro';
+import Why from '@/components/egoannotate/Why.astro';
+import Collect from '@/components/egoannotate/Collect.astro';
+import Clean from '@/components/egoannotate/Clean.astro';
+import Hands from '@/components/egoannotate/Hands.astro';
+import Captions from '@/components/egoannotate/Captions.astro';
+import Explore from '@/components/egoannotate/Explore.astro';
+import Evaluate from '@/components/egoannotate/Evaluate.astro';
+import Release from '@/components/egoannotate/Release.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+import stats from '@/data/egoannotate/stats.json';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'egoannotate');
+if (!project) throw new Error('src/content/projects/egoannotate.md is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+
+const chapters = [
+  { id: 'why', n: '01', label: 'why' },
+  { id: 'collect', n: '02', label: 'collect' },
+  { id: 'clean', n: '03', label: 'clean' },
+  { id: 'hands', n: '04', label: 'hands' },
+  { id: 'captions', n: '05', label: 'captions' },
+  { id: 'explore', n: '06', label: 'explore' },
+  { id: 'evaluate', n: '07', label: 'evaluate' },
+  { id: 'release', n: '08', label: 'release' },
+];
+
+const t = stats.totals;
+const HF = 'https://huggingface.co/datasets/TaherPanbiharwala/EgoAnnotate';
+const datasetLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'EgoAnnotate v1: face-free egocentric activity annotations',
+  description: `${t.clips} manually reviewed, face-free first-person videos (${t.frames.toLocaleString('en-US')} frames) with MediaPipe hand landmarks for every frame and dense three-layer activity captions: ${t.events} atomic action events with per-hand verb, object, target and contact type.`,
+  url: HF,
+  sameAs: 'https://github.com/TaherPanbiharwala/EgoAnnotate',
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  isAccessibleForFree: true,
+  creator: [
+    { '@type': 'Person', name: 'Taher Panbiharwala', url: Astro.site?.href },
+    { '@type': 'Person', name: 'Zainab Barwaniwala' },
+  ],
+  keywords: [
+    'egocentric video',
+    'first-person video',
+    'hand tracking',
+    'hand landmarks',
+    'activity recognition',
+    'dense video captioning',
+    'robot learning',
+  ],
+  datePublished: project.data.sortDate.toISOString().slice(0, 10),
+  variableMeasured: [
+    'hand landmarks: 21 x, y, z points per hand, per frame',
+    'atomic action events with start and end times',
+    'per-hand verb, object, target and contact type',
+    'six-second activity captions',
+  ],
+  distribution: [
+    { '@type': 'DataDownload', encodingFormat: 'video/mp4', contentUrl: `${HF}/tree/main/videos` },
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/json',
+      contentUrl: `${HF}/tree/main/annotations`,
+    },
+  ],
+};
+---
+
+<MicrositeLayout project={project} chapters={chapters} jsonLd={[datasetLd]}>
+  <Hero project={project} slot="hero" />
+  <Why project={project} />
+  <Collect />
+  <Clean />
+  <Hands />
+  <Captions />
+  <Explore />
+  <Evaluate />
+  <Release project={project} />
+
+  <nav class="container-x mt-28 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {[
+      { p: prev, dir: 'previous', icon: 'arrow-left' },
+      { p: next, dir: 'next', icon: 'arrow-right' },
+    ].map(({ p, dir, icon }) => (
+      <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+        <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+          <Icon name={icon} size={13} /> {dir}
+        </span>
+        <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+        <span class="label mt-1 block">{p.data.kicker}</span>
+      </a>
+    ))}
+  </nav>
+</MicrositeLayout>

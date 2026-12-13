@@ -1,0 +1,93 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro';
+import Icon from '@/components/site/Icon.astro';
+import { profile } from '@/data/profile';
+import { obfuscate } from '@/lib/obfuscate';
+
+const email = obfuscate(profile.email);
+const phone = obfuscate(profile.phone);
+const phoneDisplay = obfuscate(profile.phoneDisplay);
+// what no-JS visitors see: readable by people, not by naive regex scrapers
+const emailHint = profile.email.replace('@', ' [at] ').replace(/\.(?=[^.]+$)/, ' [dot] ');
+
+const socials = [
+  { label: 'GitHub', href: profile.links.github, icon: 'si:github', handle: 'TaherPanbiharwala' },
+  { label: 'LinkedIn', href: profile.links.linkedin, icon: 'si:linkedin', handle: 'taher-panbiharwala' },
+  { label: 'Hugging Face', href: profile.links.huggingface, icon: 'si:huggingface', handle: 'TaherPanbiharwala' },
+];
+---
+
+<section id="contact" class="contact container-x py-24 md:py-36" aria-labelledby="contact-title">
+  <SectionHeading index="07" label="contact" />
+  <h2 id="contact-title" class="h-display reveal max-w-[14ch] text-[clamp(2.4rem,6vw,4.8rem)] font-medium">
+    Let's build something <span class="serif-accent text-cyan">that holds up.</span>
+  </h2>
+  <p class="lead reveal mt-6" style="--d:80ms">{profile.status}. The fastest way to reach me is email.</p>
+
+  <div class="mt-12 grid gap-4 lg:grid-cols-2">
+    <div class="card reveal p-6 md:p-7" data-obf={email} data-kind="email" style="--d:120ms">
+      <p class="label">email</p>
+      <a href="#contact" data-obf-href class="contact-value link-u mt-2 block break-all">
+        <span data-obf-text>{emailHint}</span>
+      </a>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="#contact" data-obf-href class="btn btn-primary h-10 text-sm"><Icon name="mail" size={16} /> Write to me</a>
+        <button type="button" class="btn btn-ghost h-10 text-sm" data-obf-copy data-copy="">
+          <Icon name="copy" size={16} /><span data-copy-label>copy</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card reveal p-6 md:p-7" data-obf={phone} data-display={phoneDisplay} data-kind="phone" style="--d:180ms">
+      <p class="label">phone</p>
+      <a href="#contact" data-obf-href class="contact-value link-u mt-2 block">
+        <span data-obf-text>enable JavaScript to show</span>
+      </a>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="#contact" data-obf-href class="btn btn-ghost h-10 text-sm"><Icon name="phone" size={16} /> Call</a>
+        <button type="button" class="btn btn-ghost h-10 text-sm" data-obf-copy data-copy="">
+          <Icon name="copy" size={16} /><span data-copy-label>copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      socials.map((s, i) => (
+        <a href={s.href} rel="me" class="card spot reveal flex items-center gap-3 p-5" style={`--d:${220 + i * 50}ms`}>
+          <Icon name={s.icon} size={20} />
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-ink">{s.label}</span>
+            <span class="label block truncate">{s.handle}</span>
+          </span>
+          <Icon name="arrow-up-right" size={16} class="ml-auto text-ink-3" />
+        </a>
+      ))
+    }
+    <a href={profile.resumePdf} download class="card spot reveal flex items-center gap-3 p-5" style="--d:370ms">
+      <Icon name="file-type-pdf" size={20} />
+      <span class="min-w-0">
+        <span class="block text-sm font-medium text-ink">Résumé</span>
+        <span class="label block">PDF · 1 page</span>
+      </span>
+      <Icon name="download" size={16} class="ml-auto text-ink-3" />
+    </a>
+  </div>
+</section>
+
+<style>
+  .contact-value {
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  [data-copied] {
+    border-color: var(--live);
+    color: var(--live);
+  }
+</style>
+
+<script>
+  import '@/scripts/contact';
+</script>

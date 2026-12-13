@@ -1,0 +1,541 @@
+{
+ "model": "qwen3.8-max",
+ "detector": "mediapipe-0.10.35-hand_landmarker.task",
+ "release_bytes": 3505577842,
+ "examples": {
+  "clip": "GX010077",
+  "activity": "Cutting watermelon",
+  "window": {
+   "window_idx": 0,
+   "caption": "The camera wearer slices a watermelon wedge on a round metal plate with a red-handled knife while steadying it with the right hand, then lifts the cut piece.",
+   "segment_id": 0,
+   "start_ms": 0,
+   "end_ms": 6000
+  },
+  "event": {
+   "task_step": "slice_watermelon",
+   "action_caption": "The camera wearer presses a red-handled knife down through a watermelon wedge on a metal plate, holding the wedge steady with the right hand until the cut is complete.",
+   "left_hand": {
+    "verb": "cutting",
+    "object": "red-handled knife",
+    "target": "watermelon wedge",
+    "contact_type": "grip",
+    "visible": true,
+    "caption": "The left hand grips the red-handled knife and pushes the blade downward through the watermelon wedge."
+   },
+   "right_hand": {
+    "verb": "holding",
+    "object": "watermelon wedge",
+    "target": null,
+    "contact_type": "grip",
+    "visible": true,
+    "caption": "The right hand holds the right edge of the watermelon wedge to keep it steady during the cut."
+   },
+   "tool_in_use": "knife",
+   "coordination": "supporting",
+   "handover_event": false,
+   "scene": {},
+   "source_schema_ok": true,
+   "source_window_indices": [
+    0
+   ],
+   "source_actions": [
+    {
+     "window_idx": 0,
+     "action_idx": 0
+    }
+   ],
+   "event_idx": 0,
+   "segment_id": 0,
+   "start_ms": 0,
+   "end_ms": 5250
+  }
+ },
+ "totals": {
+  "clips": 13,
+  "frames": 30287,
+  "duration_s": 1010.6,
+  "windows": 174,
+  "events": 248,
+  "labels": 130,
+  "hand_states": 496,
+  "steps": 63,
+  "merged_events": 2,
+  "handovers": 1,
+  "minutes": 16.8
+ },
+ "groups": [
+  {
+   "name": "Kitchen prep",
+   "clips": [
+    "GX010077",
+    "GX010059",
+    "GX010073",
+    "GX010072",
+    "GX010078",
+    "GX010075",
+    "GX010076"
+   ],
+   "events": 153
+  },
+  {
+   "name": "Sorting",
+   "clips": [
+    "GX010063"
+   ],
+   "events": 59
+  },
+  {
+   "name": "Pouring and transfer",
+   "clips": [
+    "GX010082",
+    "GX010084",
+    "GX010087"
+   ],
+   "events": 23
+  },
+  {
+   "name": "Folding laundry",
+   "clips": [
+    "GX010081",
+    "GX010079"
+   ],
+   "events": 13
+  }
+ ],
+ "activities": [
+  {
+   "id": "GX010059",
+   "activity": "Plucking herb leaves",
+   "group": "Kitchen prep",
+   "events": 62,
+   "labels": 17,
+   "example": {
+    "clip": "GX010059",
+    "t": 120.15,
+    "label": "pluck_leaves_from_stems"
+   }
+  },
+  {
+   "id": "GX010073",
+   "activity": "Peeling and slicing cucumber",
+   "group": "Kitchen prep",
+   "events": 23,
+   "labels": 8,
+   "example": {
+    "clip": "GX010073",
+    "t": 120.15,
+    "label": "slice_cucumber"
+   }
+  },
+  {
+   "id": "GX010072",
+   "activity": "Onion and cucumber prep",
+   "group": "Kitchen prep",
+   "events": 18,
+   "labels": 12,
+   "example": {
+    "clip": "GX010072",
+    "t": 0.15,
+    "label": "slice_onion"
+   }
+  },
+  {
+   "id": "GX010078",
+   "activity": "Peeling and slicing melon",
+   "group": "Kitchen prep",
+   "events": 18,
+   "labels": 13,
+   "example": {
+    "clip": "GX010078",
+    "t": 33.15,
+    "label": "pick_melon_slice"
+   }
+  },
+  {
+   "id": "GX010077",
+   "activity": "Cutting watermelon",
+   "group": "Kitchen prep",
+   "events": 16,
+   "labels": 10,
+   "example": {
+    "clip": "GX010077",
+    "t": 0.15,
+    "label": "slice_watermelon"
+   }
+  },
+  {
+   "id": "GX010075",
+   "activity": "Slicing tomato",
+   "group": "Kitchen prep",
+   "events": 13,
+   "labels": 2,
+   "example": {
+    "clip": "GX010075",
+    "t": 0.15,
+    "label": "slice_tomato"
+   }
+  },
+  {
+   "id": "GX010076",
+   "activity": "Slicing watermelon",
+   "group": "Kitchen prep",
+   "events": 3,
+   "labels": 2,
+   "example": {
+    "clip": "GX010076",
+    "t": 0.15,
+    "label": "slice_watermelon_wedge"
+   }
+  },
+  {
+   "id": "GX010063",
+   "activity": "Sorting plastic sticks",
+   "group": "Sorting",
+   "events": 59,
+   "labels": 41,
+   "example": {
+    "clip": "GX010063",
+    "t": 153.15,
+    "label": "transfer_green_pieces"
+   }
+  },
+  {
+   "id": "GX010082",
+   "activity": "Pouring into a cup",
+   "group": "Pouring and transfer",
+   "events": 12,
+   "labels": 7,
+   "example": {
+    "clip": "GX010082",
+    "t": 0.15,
+    "label": "reach_for_container_lid"
+   }
+  },
+  {
+   "id": "GX010084",
+   "activity": "Pouring from a pitcher",
+   "group": "Pouring and transfer",
+   "events": 6,
+   "labels": 6,
+   "example": {
+    "clip": "GX010084",
+    "t": 0.15,
+    "label": "rest_hands"
+   }
+  },
+  {
+   "id": "GX010087",
+   "activity": "Transferring food to a container",
+   "group": "Pouring and transfer",
+   "events": 5,
+   "labels": 4,
+   "example": {
+    "clip": "GX010087",
+    "t": 0.9,
+    "label": "transfer_food_to_contain"
+   }
+  },
+  {
+   "id": "GX010081",
+   "activity": "Folding jeans",
+   "group": "Folding laundry",
+   "events": 7,
+   "labels": 5,
+   "example": {
+    "clip": "GX010081",
+    "t": 0.15,
+    "label": "fold_jeans_lengthwise"
+   }
+  },
+  {
+   "id": "GX010079",
+   "activity": "Folding a shirt",
+   "group": "Folding laundry",
+   "events": 6,
+   "labels": 6,
+   "example": {
+    "clip": "GX010079",
+    "t": 0.15,
+    "label": "flatten_shirt"
+   }
+  }
+ ],
+ "coordination": [
+  {
+   "key": "supporting",
+   "count": 121,
+   "share": 48.8,
+   "example": {
+    "clip": "GX010077",
+    "t": 0.15,
+    "label": "slice_watermelon"
+   }
+  },
+  {
+   "key": "coordinated",
+   "count": 68,
+   "share": 27.4,
+   "example": {
+    "clip": "GX010077",
+    "t": 4.65,
+    "label": "lift_cut_watermelon"
+   }
+  },
+  {
+   "key": "independent",
+   "count": 52,
+   "share": 21.0,
+   "example": {
+    "clip": "GX010059",
+    "t": 129.15,
+    "label": "gather_herb_stems"
+   }
+  },
+  {
+   "key": "none",
+   "count": 7,
+   "share": 2.8,
+   "example": {
+    "clip": "GX010063",
+    "t": 164.4,
+    "label": "place_empty_tray"
+   }
+  }
+ ],
+ "contact": [
+  {
+   "key": "grip",
+   "count": 324,
+   "share": 65.3,
+   "example": {
+    "clip": "GX010077",
+    "t": 0.15,
+    "label": "slice_watermelon"
+   }
+  },
+  {
+   "key": "pinch",
+   "count": 56,
+   "share": 11.3,
+   "example": {
+    "clip": "GX010059",
+    "t": 120.15,
+    "label": "pluck_leaves_from_stems"
+   }
+  },
+  {
+   "key": "push",
+   "count": 56,
+   "share": 11.3,
+   "example": {
+    "clip": "GX010078",
+    "t": 46.65,
+    "label": "arrange_melon_slices"
+   }
+  },
+  {
+   "key": "release",
+   "count": 16,
+   "share": 3.2,
+   "example": {
+    "clip": "GX010078",
+    "t": 39.15,
+    "label": "place_melon_slice"
+   }
+  },
+  {
+   "key": "slide",
+   "count": 16,
+   "share": 3.2,
+   "example": {
+    "clip": "GX010078",
+    "t": 34.65,
+    "label": "peel_melon_rind"
+   }
+  },
+  {
+   "key": "none",
+   "count": 10,
+   "share": 2.0,
+   "example": {
+    "clip": "GX010084",
+    "t": 0.15,
+    "label": "rest_hands"
+   }
+  },
+  {
+   "key": "reach",
+   "count": 8,
+   "share": 1.6,
+   "example": {
+    "clip": "GX010082",
+    "t": 0.15,
+    "label": "reach_for_container_lid"
+   }
+  },
+  {
+   "key": "not recorded",
+   "count": 5,
+   "share": 1.0,
+   "example": {
+    "clip": "GX010063",
+    "t": 164.4,
+    "label": "place_empty_tray"
+   }
+  },
+  {
+   "key": "pull",
+   "count": 3,
+   "share": 0.6,
+   "example": {
+    "clip": "GX010079",
+    "t": 1.65,
+    "label": "fold_left_side"
+   }
+  },
+  {
+   "key": "twist",
+   "count": 2,
+   "share": 0.4,
+   "example": {
+    "clip": "GX010084",
+    "t": 3.9,
+    "label": "pour_from_pitcher"
+   }
+  }
+ ],
+ "tools": [
+  {
+   "key": "none",
+   "count": 157
+  },
+  {
+   "key": "knife",
+   "count": 89
+  },
+  {
+   "key": "cloth",
+   "count": 1
+  },
+  {
+   "key": "lid",
+   "count": 1
+  }
+ ],
+ "verbs": [
+  {
+   "key": "holding",
+   "count": 189
+  },
+  {
+   "key": "grasping",
+   "count": 68
+  },
+  {
+   "key": "pinching",
+   "count": 41
+  },
+  {
+   "key": "cutting",
+   "count": 33
+  },
+  {
+   "key": "slicing",
+   "count": 20
+  },
+  {
+   "key": "pushing",
+   "count": 19
+  },
+  {
+   "key": "resting",
+   "count": 14
+  },
+  {
+   "key": "sweeping",
+   "count": 13
+  },
+  {
+   "key": "plucking",
+   "count": 12
+  },
+  {
+   "key": "reaching",
+   "count": 11
+  },
+  {
+   "key": "pressing",
+   "count": 11
+  },
+  {
+   "key": "peeling",
+   "count": 10
+  }
+ ],
+ "merge": {
+  "clip": "GX010073",
+  "activity": "Peeling and slicing cucumber",
+  "event": {
+   "task_step": "slice_cucumber",
+   "action_caption": "The camera wearer repeatedly cuts the green cucumber into rounds on the pink plate, gripping the knife in the left hand and steadying the vegetable with the right hand.",
+   "left_hand": {
+    "verb": "slicing",
+    "object": "knife",
+    "target": "cucumber",
+    "contact_type": "grip",
+    "visible": true,
+    "caption": "The left hand grips the knife and presses it down to slice the cucumber into rounds on the pink plate."
+   },
+   "right_hand": {
+    "verb": "holding",
+    "object": "cucumber",
+    "target": null,
+    "contact_type": "grip",
+    "visible": true,
+    "caption": "The right hand holds the right end of the cucumber steady on the pink plate while it is being sliced."
+   },
+   "tool_in_use": "knife",
+   "coordination": "supporting",
+   "handover_event": false,
+   "scene": {},
+   "source_schema_ok": true,
+   "source_window_indices": [
+    20,
+    21
+   ],
+   "source_actions": [
+    {
+     "window_idx": 20,
+     "action_idx": 0
+    },
+    {
+     "window_idx": 21,
+     "action_idx": 0
+    }
+   ],
+   "event_idx": 22,
+   "segment_id": 0,
+   "start_ms": 120000,
+   "end_ms": 131064,
+   "end_clamped_to_segment": true
+  },
+  "windows": [
+   {
+    "window_idx": 20,
+    "caption": "The camera wearer slices a peeled green cucumber into rounds on a pink plate, holding the vegetable with the right hand while cutting with a knife in the left hand.",
+    "segment_id": 0,
+    "start_ms": 120000,
+    "end_ms": 126000
+   },
+   {
+    "window_idx": 21,
+    "caption": "The camera wearer slices a green cucumber into rounds on a magenta plate, driving a knife with the left hand while the right hand steadies the vegetable.",
+    "segment_id": 0,
+    "start_ms": 126000,
+    "end_ms": 131064,
+    "end_clamped_to_segment": true
+   }
+  ]
+ }
+}

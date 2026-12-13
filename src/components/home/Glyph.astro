@@ -1,0 +1,281 @@
+---
+/**
+ * "Data glyph" covers: a tiny diagram of each project's core idea instead of a stock image.
+ *   hand     – a real MediaPipe frame from the EgoAnnotate dataset (src/data/hand-glyph.json)
+ *   rrf      – four ranked lists fusing into one (CompanyBrain's weighted RRF)
+ *   unfreeze – MobileNetV2 blocks, last three unfrozen, then the 1280→640→320→28 head
+ *   graph    – a LangGraph-style agent flow ending in a JSON order
+ * Hover animations are driven by the parent `.project-card`.
+ */
+import hand from '@/data/hand-glyph.json';
+
+interface Props {
+  kind: 'hand' | 'rrf' | 'unfreeze' | 'graph';
+  cluster: string;
+}
+const { kind, cluster } = Astro.props;
+
+// ---- hand: MediaPipe's 21-landmark skeleton ----
+const BONES = [
+  [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
+  [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20],
+];
+const hands = Object.entries(hand.hands).map(([side, pts]) => ({
+  side,
+  pts: (pts as number[][]).map(([x, y]) => [x * hand.aspect * 100, y * 100] as [number, number]),
+}));
+const all = hands.flatMap((h) => h.pts);
+const minX = Math.min(...all.map((p) => p[0]));
+const maxX = Math.max(...all.map((p) => p[0]));
+const minY = Math.min(...all.map((p) => p[1]));
+const maxY = Math.max(...all.map((p) => p[1]));
+const padX = (maxX - minX) * 0.14;
+const padY = (maxY - minY) * 0.18;
+const handBox = `${(minX - padX).toFixed(2)} ${(minY - padY).toFixed(2)} ${(maxX - minX + 2 * padX).toFixed(2)} ${(maxY - minY + 2 * padY).toFixed(2)}`;
+const stroke = ((maxX - minX) / 160).toFixed(3);
+
+// ---- rrf: deterministic "ranked lists" ----
+const arms = [0, 1, 2, 3];
+const hits = [
+  [1, 0], [0, 1], [3, 2], [2, 0], [1, 3], [0, 4],
+]; // [arm, rank] pairs that flow into the fused list
+---
+
+<div class="glyph" style={`--gc: var(--c-${cluster})`} aria-hidden="true">
+  {
+    kind === 'hand' && (
+      <svg viewBox={handBox} preserveAspectRatio="xMidYMid meet" class="h-full w-full">
+        {hands.map((h) => (
+          <g class={`hand hand-${h.side}`}>
+            {BONES.map(([a, b]) => (
+              <line
+                class="bone"
+                x1={h.pts[a][0].toFixed(2)}
+                y1={h.pts[a][1].toFixed(2)}
+                x2={h.pts[b][0].toFixed(2)}
+                y2={h.pts[b][1].toFixed(2)}
+                stroke-width={stroke}
+              />
+            ))}
+            {h.pts.map(([x, y], i) => (
+              <circle class:list={['joint', { tip: [4, 8, 12, 16, 20].includes(i) }]} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(Number(stroke) * 1.7).toFixed(3)} style={`--j:${i}`} />
+            ))}
+          </g>
+        ))}
+      </svg>
+    )
+  }
+
+  {
+    kind === 'rrf' && (
+      <svg viewBox="0 0 320 180" class="h-full w-full">
+        {arms.map((a) => (
+          <g>
+            {[0, 1, 2, 3, 4].map((r) => (
+              <rect
+                class:list={['item', { hit: hits.some(([ha, hr]) => ha === a && hr === r) }]}
+                x={28 + a * 42}
+                y={34 + r * 24}
+                width="30"
+                height="8"
+                rx="4"
+              />
+            ))}
+          </g>
+        ))}
+        {hits.map(([a, r], k) => (
+          <path
+            class="flow"
+            d={`M ${58 + a * 42} ${38 + r * 24} C 230 ${38 + r * 24}, 220 ${44 + k * 20}, 252 ${44 + k * 20}`}
+            style={`--k:${k}`}
+          />
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((k) => (
+          <rect class="fused" x="254" y={40 + k * 20} width={44 - k * 4} height="8" rx="4" style={`--k:${k}`} />
+        ))}
+        <text x="28" y="22" class="gl-label">keyword · or · vector · title</text>
+        <text x="254" y="22" class="gl-label">fused</text>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'unfreeze' && (
+      <svg viewBox="0 0 320 180" class="h-full w-full">
+        {[0, 1, 2, 3, 4, 5, 6].map((b) => (
+          <rect
+            class:list={['block', { live: b >= 4 }]}
+            x={22 + b * 27}
+            y={60 - (b % 2) * 6}
+            width="19"
+            height={60 + (b % 2) * 12}
+            rx="5"
+            style={`--k:${b}`}
+          />
+        ))}
+        {[
+          [222, 80],
+          [246, 56],
+          [270, 40],
+          [294, 18],
+        ].map(([x, hgt], k) => (
+          <rect class="head" x={x} y={90 - hgt / 2} width="14" height={hgt} rx="4" style={`--k:${k}`} />
+        ))}
+        <line class="split" x1="129" y1="38" x2="129" y2="142" />
+        <text x="22" y="160" class="gl-label">frozen</text>
+        <text x="136" y="160" class="gl-label">unfrozen</text>
+        <text x="222" y="160" class="gl-label">1280 → 28</text>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'graph' && (
+      <svg viewBox="0 0 320 180" class="h-full w-full">
+        <path class="flow" d="M 40 90 C 70 90, 70 52, 100 52" style="--k:0" />
+        <path class="flow" d="M 112 52 C 140 52, 140 90, 160 90" style="--k:1" />
+        <path class="flow" d="M 118 134 C 140 134, 140 98, 158 96" style="--k:2" />
+        <path class="flow" d="M 172 84 C 190 60, 205 52, 222 52" style="--k:3" />
+        <path class="flow" d="M 222 60 C 205 75, 195 88, 176 92" style="--k:4" />
+        <path class="flow" d="M 178 92 L 246 92" style="--k:5" />
+        <circle class="node" cx="34" cy="90" r="7" />
+        <circle class="node" cx="106" cy="52" r="7" />
+        <circle class="node" cx="112" cy="134" r="7" />
+        <circle class="node hub" cx="166" cy="90" r="11" />
+        <circle class="node" cx="228" cy="52" r="7" />
+        <rect class="json" x="248" y="72" width="50" height="40" rx="8" />
+        <text x="273" y="96" text-anchor="middle" class="json-text">{'{ }'}</text>
+        <text x="20" y="112" class="gl-label">guest</text>
+        <text x="86" y="34" class="gl-label">asr</text>
+        <text x="92" y="156" class="gl-label">menu rag</text>
+        <text x="210" y="34" class="gl-label">gemma</text>
+        <text x="248" y="130" class="gl-label">order</text>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .glyph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 8% 10%;
+    color: var(--gc);
+  }
+  .gl-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--ink-3);
+  }
+
+  /* hand */
+  .bone {
+    stroke: color-mix(in oklab, var(--gc) 70%, transparent);
+    stroke-linecap: round;
+  }
+  .hand-right .bone {
+    stroke: color-mix(in oklab, var(--cyan) 70%, transparent);
+  }
+  .joint {
+    fill: var(--bg);
+    stroke: var(--gc);
+    stroke-width: 0.25;
+    transition: transform 0.6s var(--ease-expo);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .hand-right .joint {
+    stroke: var(--cyan);
+  }
+  .joint.tip {
+    fill: var(--gc);
+  }
+  .hand-right .joint.tip {
+    fill: var(--cyan);
+  }
+  :global(.project-card:hover) .joint {
+    transform: scale(1.5);
+    transition-delay: calc(var(--j) * 18ms);
+  }
+
+  /* rrf */
+  .item {
+    fill: var(--raised);
+    stroke: var(--line-strong);
+    stroke-width: 0.6;
+  }
+  .item.hit {
+    fill: color-mix(in oklab, var(--gc) 35%, var(--raised));
+    stroke: var(--gc);
+  }
+  .fused {
+    fill: var(--gc);
+    opacity: calc(1 - var(--k) * 0.12);
+  }
+  .flow {
+    fill: none;
+    stroke: var(--gc);
+    stroke-width: 1;
+    opacity: 0.55;
+    stroke-dasharray: 3 4;
+  }
+  :global(.project-card:hover) .flow {
+    animation: flow 1.2s linear infinite;
+    opacity: 0.95;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -14;
+    }
+  }
+
+  /* unfreeze */
+  .block {
+    fill: var(--raised);
+    stroke: var(--line-strong);
+    stroke-width: 0.8;
+  }
+  .block.live {
+    fill: color-mix(in oklab, var(--gc) 30%, var(--raised));
+    stroke: var(--gc);
+    transition: filter 0.5s;
+  }
+  :global(.project-card:hover) .block.live {
+    filter: drop-shadow(0 0 6px var(--gc));
+  }
+  .head {
+    fill: var(--gc);
+    opacity: 0.85;
+  }
+  .split {
+    stroke: var(--line-strong);
+    stroke-dasharray: 2 3;
+  }
+
+  /* graph */
+  .node {
+    fill: var(--bg);
+    stroke: var(--gc);
+    stroke-width: 1.4;
+  }
+  .node.hub {
+    fill: color-mix(in oklab, var(--gc) 30%, var(--bg));
+  }
+  .json {
+    fill: color-mix(in oklab, var(--gc) 14%, var(--bg));
+    stroke: var(--gc);
+    stroke-width: 1.2;
+  }
+  .json-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    fill: var(--gc);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.project-card:hover) .flow {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+/** Three short loops from the three camera rigs, played together while in view (scripts/ego/rigs.ts). */
+import Icon from '@/components/site/Icon.astro';
+
+const rigs = [
+  {
+    id: 'iphone-chest',
+    n: 'rig 01',
+    name: 'iPhone · chest harness',
+    verdict: 'hands leave the frame',
+    text: 'My first setup. Whenever I moved, my hands drifted out of frame, and the low chest angle is not what a robot’s head camera sees.',
+  },
+  {
+    id: 'iphone-head',
+    n: 'rig 02',
+    name: 'iPhone · head mount',
+    verdict: 'too heavy',
+    text: 'A far better view of the hands and what they hold. But phone plus mount is heavy: three minutes in, I had a headache.',
+  },
+  {
+    id: 'gopro-head',
+    n: 'rig 03',
+    name: 'GoPro · head mount',
+    verdict: 'chosen for v1',
+    text: 'About 40% lighter than the phone, a wide 100° field of view, comfortable for long takes: the setup most egocentric research starts from.',
+    chosen: true,
+  },
+];
+---
+
+<div class="rigs" data-rigs>
+  <div class="rig-grid">
+    {rigs.map((r, i) => (
+      <figure class:list={['rig ego-card reveal', { chosen: r.chosen }]} style={`--d:${i * 90}ms`}>
+        <div class="ego-stage" style="--ar: 16 / 9">
+          <video
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster={`/data/egoannotate/rigs/${r.id}.jpg`}
+            data-rig-video
+            aria-label={`${r.name}: sample footage`}
+          >
+            <source src={`/data/egoannotate/rigs/${r.id}.mp4`} type="video/mp4" />
+          </video>
+          <span class="stage-tag label">{r.n}</span>
+        </div>
+        <figcaption class="p-4 md:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-medium tracking-tight text-ink">{r.name}</span>
+            <span class:list={['chip', { 'chip-chosen': r.chosen }]}>
+              {r.chosen && <Icon name="check" size={13} />}
+              {r.verdict}
+            </span>
+          </div>
+          <p class="mt-2.5 text-[0.9rem] leading-relaxed text-ink-2">{r.text}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="label max-w-[70ch]">
+      Muted samples from each rig. A phone’s 0.5× lens widens the view, but its distortion makes footage
+      harder to preprocess and annotate.
+    </p>
+    <button type="button" class="btn btn-ghost h-9 px-4 text-sm" data-rigs-toggle aria-pressed="false">
+      <Icon name="player-pause" size={14} /> <span data-rigs-label>pause all</span>
+    </button>
+  </div>
+</div>
+
+<style>
+  .rig-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .rig {
+    margin: 0;
+    overflow: hidden;
+  }
+  .rig .ego-stage {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .rig.chosen {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .chip-chosen {
+    border-color: color-mix(in oklab, var(--accent) 50%, var(--line));
+    color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+  }
+  @media (max-width: 900px) {
+    .rig-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/rigs';
+</script>

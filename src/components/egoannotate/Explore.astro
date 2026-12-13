@@ -1,0 +1,20 @@
+---
+import Chapter from './Chapter.astro';
+import Explorer from './Explorer.astro';
+import stats from '@/data/egoannotate/stats.json';
+---
+
+<Chapter
+  id="explore"
+  n="06"
+  label="explore"
+  title={'Every clip, every frame, <span class="serif-accent">every label.</span>'}
+  lead={`All ${stats.totals.clips} clips of the v1 release. Pick one, scrub through it, and inspect the exact records that were published. The hand landmarks are drawn live from the data, not burned into the video.`}
+>
+  <Explorer />
+  <p class="label mt-5 max-w-[80ch] leading-relaxed">
+    Clips longer than 20 seconds show an 18-second excerpt (three caption windows); the bar under the timeline
+    shows where it sits in the full clip. Keyboard: focus the video, then space to play, ← → to step one
+    frame, [ ] for 0.5× and 1×.
+  </p>
+</Chapter>

@@ -1,0 +1,223 @@
+[
+ {
+  "id": "GX010077",
+  "activity": "Cutting watermelon",
+  "group": "Kitchen prep",
+  "duration_s": 81.4,
+  "frames": 2440,
+  "events": 16,
+  "windows": 14,
+  "labels": 10,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 18.02
+  },
+  "excerpt_events": 5,
+  "whole": false,
+  "summary": "The camera wearer cuts a watermelon into bite-sized cubes using a red-handled knife over a round metal plate, repeatedly slicing wedges and halves held in the right hand and then dicing the accumulated pieces on the plate."
+ },
+ {
+  "id": "GX010059",
+  "activity": "Plucking herb leaves",
+  "group": "Kitchen prep",
+  "duration_s": 285.9,
+  "frames": 8567,
+  "events": 62,
+  "windows": 48,
+  "labels": 17,
+  "excerpt": {
+   "start_s": 114.01,
+   "end_s": 132.03
+  },
+  "excerpt_events": 6,
+  "whole": false,
+  "summary": "The camera wearer repeatedly plucks small green leaves from bundles of rooted herb stems, collecting the stripped leaves in a blue bowl and a metal pot while discarding bare stems. Near the end, the camera wearer empties remaining greens from the blue cloth into a yellow bowl and sweeps scattered leaf fragments from the countertop."
+ },
+ {
+  "id": "GX010073",
+  "activity": "Peeling and slicing cucumber",
+  "group": "Kitchen prep",
+  "duration_s": 131.1,
+  "frames": 3928,
+  "events": 23,
+  "windows": 22,
+  "labels": 8,
+  "excerpt": {
+   "start_s": 114.01,
+   "end_s": 131.06
+  },
+  "excerpt_events": 2,
+  "whole": false,
+  "summary": "The camera wearer prepares a cucumber by first making an initial cut, then peeling off its skin with a red-handled knife, and finally slicing the peeled cucumber into rounds on a pink plate."
+ },
+ {
+  "id": "GX010072",
+  "activity": "Onion and cucumber prep",
+  "group": "Kitchen prep",
+  "duration_s": 55.7,
+  "frames": 1669,
+  "events": 18,
+  "windows": 10,
+  "labels": 12,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 18.02
+  },
+  "excerpt_events": 9,
+  "whole": false,
+  "summary": "The camera wearer slices, peels, and trims a small red onion on a pink plate using a red-handled knife, then picks up a green cucumber, cuts its end, and peels it before setting it down."
+ },
+ {
+  "id": "GX010078",
+  "activity": "Peeling and slicing melon",
+  "group": "Kitchen prep",
+  "duration_s": 70.9,
+  "frames": 2125,
+  "events": 18,
+  "windows": 12,
+  "labels": 13,
+  "excerpt": {
+   "start_s": 30.03,
+   "end_s": 48.02
+  },
+  "excerpt_events": 9,
+  "whole": false,
+  "summary": "The camera wearer prepares melon on a metal plate by first slicing wedges into thinner pieces, then peeling off the green rind, and finally dicing the peeled fruit into small cubes using a red-handled knife."
+ },
+ {
+  "id": "GX010075",
+  "activity": "Slicing tomato",
+  "group": "Kitchen prep",
+  "duration_s": 72.6,
+  "frames": 2176,
+  "events": 13,
+  "windows": 13,
+  "labels": 2,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 18.02
+  },
+  "excerpt_events": 4,
+  "whole": false,
+  "summary": "The camera wearer slices a red tomato with a red-handled knife on a small plate at the kitchen counter, then arranges the resulting slices on a plate."
+ },
+ {
+  "id": "GX010076",
+  "activity": "Slicing watermelon",
+  "group": "Kitchen prep",
+  "duration_s": 16.6,
+  "frames": 497,
+  "events": 3,
+  "windows": 3,
+  "labels": 2,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 16.58
+  },
+  "excerpt_events": 3,
+  "whole": true,
+  "summary": "The camera wearer slices a watermelon wedge resting on a metal plate using a red-handled knife while steadying the fruit with the other hand."
+ },
+ {
+  "id": "GX010063",
+  "activity": "Sorting plastic sticks",
+  "group": "Sorting",
+  "duration_s": 183.6,
+  "frames": 5503,
+  "events": 59,
+  "windows": 31,
+  "labels": 41,
+  "excerpt": {
+   "start_s": 150.02,
+   "end_s": 168.0
+  },
+  "excerpt_events": 9,
+  "whole": false,
+  "summary": "The camera wearer repeatedly transfers small green plastic stick pieces between stacked blue trays by dropping handfuls, sweeping scattered pieces into piles, scooping or tilting trays to pour contents into another tray, and spreading the pieces evenly across the receiving tray."
+ },
+ {
+  "id": "GX010082",
+  "activity": "Pouring into a cup",
+  "group": "Pouring and transfer",
+  "duration_s": 47.7,
+  "frames": 1429,
+  "events": 12,
+  "windows": 8,
+  "labels": 7,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 18.02
+  },
+  "excerpt_events": 6,
+  "whole": false,
+  "summary": "The camera wearer lifts a black lid from a white container and uses it to pour liquid into copper cups on a white table, then places the lid back on the container."
+ },
+ {
+  "id": "GX010084",
+  "activity": "Pouring from a pitcher",
+  "group": "Pouring and transfer",
+  "duration_s": 14.8,
+  "frames": 443,
+  "events": 6,
+  "windows": 3,
+  "labels": 6,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 14.78
+  },
+  "excerpt_events": 6,
+  "whole": true,
+  "summary": "The camera wearer, seated at a glass coffee table, pours liquid from a lidded pitcher into stacked clear glasses using the left hand, then sets the pitcher down and reaches toward a glass."
+ },
+ {
+  "id": "GX010087",
+  "activity": "Transferring food to a container",
+  "group": "Pouring and transfer",
+  "duration_s": 19.1,
+  "frames": 573,
+  "events": 5,
+  "windows": 4,
+  "labels": 4,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 19.12
+  },
+  "excerpt_events": 5,
+  "whole": true,
+  "summary": "The camera wearer transfers yellow food items from a blue tray into a clear square plastic container using the left hand while the right hand steadies the tray, then reaches for the blue lid to cover the container."
+ },
+ {
+  "id": "GX010081",
+  "activity": "Folding jeans",
+  "group": "Folding laundry",
+  "duration_s": 16.4,
+  "frames": 493,
+  "events": 7,
+  "windows": 3,
+  "labels": 5,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 16.45
+  },
+  "excerpt_events": 7,
+  "whole": true,
+  "summary": "The camera wearer folds two pairs of jeans on a white table, first folding a pair of grey jeans lengthwise and smoothing them, then folding a pair of light-blue jeans into a compact bundle through multiple folds and smoothing passes."
+ },
+ {
+  "id": "GX010079",
+  "activity": "Folding a shirt",
+  "group": "Folding laundry",
+  "duration_s": 14.8,
+  "frames": 444,
+  "events": 6,
+  "windows": 3,
+  "labels": 6,
+  "excerpt": {
+   "start_s": 0.0,
+   "end_s": 14.81
+  },
+  "excerpt_events": 6,
+  "whole": true,
+  "summary": "The camera wearer folds a white t-shirt on a white table by flattening it, folding both sides inward, then folding the bottom hem up to create a compact bundle, finishing with a final press and adjustment."
+ }
+]

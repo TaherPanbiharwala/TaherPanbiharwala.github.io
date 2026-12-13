@@ -1,0 +1,179 @@
+---
+/**
+ * "Grade MediaPipe yourself": the hand-evaluation protocol in miniature, on the four real frames from the deck.
+ * 1) blind: click where each hand is (or say it isn't visible); 2) MediaPipe's published landmarks appear;
+ * 3) grade them; 4) compare with my grade, and check whether your clicks fall in the right box on the right side.
+ */
+import items from '@/data/egoannotate/eval-frames.json';
+import Icon from '@/components/site/Icon.astro';
+
+const first = items[0];
+---
+
+<div class="blind ego-card reveal" data-blind>
+  <div class="bt-head">
+    <p class="label">
+      grade MediaPipe yourself · frame <span data-bt-n>1</span> of {items.length}
+    </p>
+    <p class="bt-prompt" data-bt-prompt aria-live="polite">
+      Step 1 of 3 · Without any overlay: click the centre of the wearer’s <strong class="hand-l">left</strong>{' '}
+      hand.
+    </p>
+  </div>
+
+  <div class="bt-main">
+    <div class="ego-stage bt-stage" data-bt-stage style="--ar: 16 / 9">
+      <img
+        data-bt-img
+        src={first.src}
+        alt={`${first.activity}: a first-person frame showing the wearer's hands`}
+        width="960"
+        height="540"
+        loading="lazy"
+        decoding="async"
+      />
+      <svg data-bt-svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <span class="stage-tag label" data-bt-tag>
+        {first.clip} · frame {first.frame}
+      </span>
+    </div>
+
+    <div class="bt-side">
+      <div class="bt-step" data-bt-step="locate">
+        <p class="label mb-2">blind label</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-absent>
+            <span data-bt-absent-label>left hand not visible</span>
+          </button>
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-skip>
+            skip to the overlay
+          </button>
+        </div>
+        <p class="label mt-3 leading-relaxed">
+          In my real tool, this answer is locked before the overlay appears, so the model can’t bias it.
+        </p>
+      </div>
+
+      <div class="bt-step" data-bt-step="grade" hidden>
+        <p class="label mb-2">
+          grade MediaPipe · <span class="hand-l">green = left slot</span> ·{' '}
+          <span class="hand-r">pink = right slot</span>
+        </p>
+        <div class="bt-grades">
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-grade="ok">
+            OK
+          </button>
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-grade="poor-skeleton">
+            Poor skeleton
+          </button>
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-grade="wrong-side">
+            Wrong side
+          </button>
+          <button type="button" class="btn btn-ghost bt-btn" data-bt-grade="missed">
+            Missed
+          </button>
+        </div>
+      </div>
+
+      <div class="bt-step" data-bt-step="result" hidden>
+        <p class="bt-verdict" data-bt-verdict></p>
+        <ul class="bt-checks" data-bt-checks></ul>
+        <button type="button" class="btn btn-primary mt-4" data-bt-next>
+          <span data-bt-next-label>next frame</span>
+          <Icon name="arrow-right" size={16} />
+        </button>
+      </div>
+
+      <div class="bt-step" data-bt-step="done" hidden>
+        <p class="bt-verdict" data-bt-summary></p>
+        <button type="button" class="btn btn-ghost mt-4" data-bt-restart>
+          <Icon name="refresh" size={16} /> try again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-bt-data set:html={JSON.stringify(items)} />
+</div>
+
+<style>
+  .blind {
+    padding: 1.3rem 1.4rem 1.4rem;
+  }
+  .bt-prompt {
+    margin-top: 0.4rem;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--ink);
+    min-height: 3em;
+  }
+  .bt-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 1.3rem;
+    margin-top: 1rem;
+    align-items: start;
+  }
+  .bt-stage {
+    cursor: crosshair;
+  }
+  .bt-stage[data-mode='locked'] {
+    cursor: default;
+  }
+  .bt-stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .bt-btn {
+    height: 2.4rem;
+    padding: 0 0.95rem;
+    font-size: 0.86rem;
+  }
+  .bt-grades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .bt-grades [aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .bt-verdict {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .bt-checks {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .bt-checks :global(li) {
+    display: grid;
+    grid-template-columns: 1.2rem 1fr;
+  }
+  .bt-checks :global(.yes) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .bt-checks :global(.no) {
+    color: #b91c1c;
+    font-weight: 600;
+  }
+  @media (max-width: 900px) {
+    .bt-main {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/blind-test';
+</script>

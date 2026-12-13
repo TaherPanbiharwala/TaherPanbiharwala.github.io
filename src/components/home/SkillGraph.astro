@@ -1,0 +1,311 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro';
+import { categories, type Category } from '@/data/skills';
+import { buildGraph, layout, type Layout } from '@/lib/skill-graph';
+
+const graph = await buildGraph();
+const layouts = [
+  { key: 'wide', data: layout(graph, 1000, 560) },
+  { key: 'tall', data: layout(graph, 480, 720) },
+];
+const skillNodes = graph.nodes.filter((n) => n.kind === 'skill');
+const projectCount = graph.nodes.length - skillNodes.length;
+const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+
+// list view: skills grouped by category, each with the projects that use it
+const list = (Object.keys(categories) as Category[]).map((cat) => ({
+  cat,
+  title: categories[cat],
+  skills: skillNodes
+    .filter((s) => s.category === cat)
+    .sort((a, b) => b.degree - a.degree || a.label.localeCompare(b.label))
+    .map((s) => ({ ...s, used: s.neighbors.map((id) => byId.get(id)!) })),
+}));
+
+const filters = [{ key: 'all', label: 'all' }, ...(Object.keys(categories) as Category[]).map((c) => ({ key: c, label: c === 'ml' ? 'ai / ml' : `${c}s` }))];
+// flagships and the internship are always labelled; archive repos and rarer skills on hover
+const labelAlways = (n: Layout['nodes'][number]) => n.kind === 'flagship' || n.kind === 'role' || (n.kind === 'skill' && n.degree >= 3);
+const color = (n: Layout['nodes'][number]) =>
+  n.kind === 'skill' ? `var(--k-${n.category})` : n.kind === 'archive' ? 'var(--ink-3)' : 'var(--ink)';
+---
+
+<section id="skills" class="container-x py-24 md:py-32" aria-labelledby="skills-title" data-graph-root>
+  <SectionHeading
+    index="04"
+    label="skills"
+    id="skills-title"
+    title="Every skill, traced to the <span class='serif-accent text-cyan'>work</span> that used it."
+    lead="Generated from the projects themselves, so it can't overstate anything. Hover a node to see its connections."
+  />
+
+  <div class="reveal flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter skills by category">
+      {
+        filters.map((f, i) => (
+          <button type="button" class="filter" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.key !== 'all' && <span class="swatch" style={`background: var(--k-${f.key})`} />}
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="graph" aria-pressed="true">graph</button>
+      <button type="button" data-view="list" aria-pressed="false">list</button>
+    </div>
+  </div>
+
+  <div class="card reveal mt-5 overflow-hidden" data-panel="graph">
+    <div class="graph-info label" aria-live="polite" data-graph-info>
+      {skillNodes.length} skills · {projectCount} projects · hover or tap a node
+    </div>
+    {
+      layouts.map(({ key, data }) => (
+        <svg
+          class:list={['graph', `graph-${key}`]}
+          viewBox={`0 0 ${data.width} ${data.height}`}
+          role="img"
+          aria-label={`Graph of ${skillNodes.length} skills linked to ${projectCount} projects. A list view is available.`}
+          data-graph
+        >
+          <g class="edges">
+            {data.links.map((l) => (
+              <line x1={l.x1.toFixed(1)} y1={l.y1.toFixed(1)} x2={l.x2.toFixed(1)} y2={l.y2.toFixed(1)} data-a={l.a} data-b={l.b} />
+            ))}
+          </g>
+          <g class="nodes">
+            {data.nodes.map((n) => {
+              const right = n.x < data.width - 130;
+              return (
+                <g
+                  class:list={['node', `k-${n.kind}`]}
+                  data-id={n.id}
+                  data-cat={n.category ?? 'project'}
+                  data-label={n.label}
+                  data-kind={n.kind}
+                  data-href={n.href}
+                  transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}
+                >
+                  <circle r={n.r.toFixed(1)} style={`--nc: ${color(n)}`} />
+                  <text
+                    class:list={['lbl', { minor: !labelAlways(n) }]}
+                    x={(right ? n.r + 5 : -n.r - 5).toFixed(1)}
+                    y="3.5"
+                    text-anchor={right ? 'start' : 'end'}
+                  >
+                    {n.label}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      ))
+    }
+    <div class="legend label">
+      <span><span class="lg-dot" style="background: var(--ink)"></span>project</span>
+      <span><span class="lg-dot sm" style="background: var(--ink-3)"></span>archive repo</span>
+      <span>size = number of connections</span>
+    </div>
+  </div>
+
+  <div class="mt-5 grid gap-5 md:grid-cols-2" data-panel="list" hidden>
+    {
+      list.map((group) => (
+        <div class="card p-6" data-list-cat={group.cat}>
+          <h3 class="label flex items-center gap-2">
+            <span class="swatch" style={`background: var(--k-${group.cat})`} />
+            {group.title}
+          </h3>
+          <ul class="mt-4 space-y-2.5">
+            {group.skills.map((s) => (
+              <li class="grid grid-cols-[9rem_1fr] gap-3 text-sm">
+                <span class="text-ink">{s.label}</span>
+                <span class="text-ink-2">
+                  {s.used.map((u, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={u.href} class="link-u">{u.label}</a>
+                    </>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .filter,
+  .seg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.1rem;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .filter:hover,
+  .seg button:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .filter[aria-pressed='true'],
+  .seg button[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .seg {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .swatch {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  .graph-info {
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+    min-height: 2.9rem;
+  }
+  .graph-info :global(b) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .graph {
+    display: block;
+    width: 100%;
+    height: auto;
+    background-color: var(--bg);
+  }
+  .graph-tall {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .graph-wide {
+      display: none;
+    }
+    .graph-tall {
+      display: block;
+    }
+  }
+  .edges line {
+    stroke: var(--line-strong);
+    stroke-width: 0.8;
+    transition:
+      stroke 0.25s,
+      opacity 0.25s;
+  }
+  .node {
+    cursor: pointer;
+    transition: opacity 0.25s;
+  }
+  .node circle {
+    fill: color-mix(in oklab, var(--nc) 22%, var(--bg));
+    stroke: var(--nc);
+    stroke-width: 1.3;
+    transition:
+      fill 0.25s,
+      stroke-width 0.25s;
+  }
+  .k-flagship circle,
+  .k-role circle {
+    fill: var(--nc);
+    stroke: var(--bg);
+    stroke-width: 2;
+  }
+  .lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink-2);
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    transition: opacity 0.2s;
+  }
+  .k-flagship .lbl,
+  .k-role .lbl {
+    fill: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .lbl.minor {
+    opacity: 0;
+  }
+  .graph-tall .lbl {
+    font-size: 14px;
+  }
+
+  /* focus mode: one node + its neighbours stay lit */
+  .graph.is-focus .node:not(.is-on) {
+    opacity: 0.14;
+  }
+  .graph.is-focus .edges line:not(.is-on) {
+    opacity: 0.06;
+  }
+  .graph .edges line.is-on {
+    stroke: var(--cyan);
+    stroke-width: 1.2;
+  }
+  .graph .node.is-on .lbl {
+    opacity: 1;
+    fill: var(--ink);
+  }
+  .graph .node.is-on circle {
+    stroke-width: 2;
+  }
+  /* category filter */
+  .graph .node.is-dim {
+    opacity: 0.1;
+  }
+  .graph .edges line.is-dim {
+    opacity: 0.04;
+  }
+  [data-list-cat].is-dim {
+    opacity: 0.35;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 0.8rem 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .lg-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    display: inline-block;
+  }
+  .lg-dot.sm {
+    width: 0.45rem;
+    height: 0.45rem;
+  }
+</style>
+
+<script>
+  import '@/scripts/skill-graph';
+</script>

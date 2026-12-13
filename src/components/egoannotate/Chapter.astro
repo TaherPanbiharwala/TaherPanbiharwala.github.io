@@ -1,0 +1,18 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro';
+
+interface Props {
+  id: string;
+  n: string;
+  label: string;
+  /** may contain a <span class="serif-accent"> */
+  title: string;
+  lead?: string;
+}
+const { id, n, label, title, lead } = Astro.props;
+---
+
+<section id={id} class="ego-chapter container-x" data-chapter aria-labelledby={`${id}-title`}>
+  <SectionHeading index={n} label={label} title={title} lead={lead} id={`${id}-title`} />
+  <slot />
+</section>

@@ -1,0 +1,144 @@
+---
+import { Picture } from 'astro:assets';
+import Chapter from './Chapter.astro';
+import Steps from './Steps.astro';
+import BlindTest from './BlindTest.astro';
+import ScoreCards from './ScoreCards.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { handEval, captionEval } from '@/data/egoannotate/eval';
+import handShot from '@/assets/egoannotate/hand-eval-dashboard.png';
+import captionShot from '@/assets/egoannotate/caption-eval-dashboard.png';
+
+const n = (v: number) => v.toLocaleString('en-US');
+---
+
+<Chapter
+  id="evaluate"
+  n="07"
+  label="evaluate"
+  title={'Blind first, <span class="serif-accent">then</span> grade.'}
+  lead="Annotations you can’t measure are annotations you can’t trust. I built two small grading tools, one for hands and one for captions, around a single rule: I commit my own answer before I’m allowed to see the model’s."
+>
+  <h3 class="ego-h3 reveal">Hands</h3>
+  <div class="mt-5">
+    <Steps
+      label="Hand evaluation protocol"
+      steps={[
+        {
+          title: 'Sample frames',
+          sub: `about 1 per second · ${n(handEval.frames)} frames from all 13 clips`,
+          kind: 'input',
+        },
+        { title: 'Blind label', sub: 'raw frame only: is each hand visible? click its centre' },
+        {
+          title: 'Grade MediaPipe',
+          sub: 'overlay shown after: OK, poor skeleton, wrong side, missed',
+          kind: 'check',
+        },
+        { title: 'Score', sub: 'right place + right side · per clip, duration-weighted', kind: 'output' },
+      ]}
+    />
+  </div>
+
+  <div class="mt-10">
+    <BlindTest />
+  </div>
+
+  <div class="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+    <div>
+      <p class="label mb-3">
+        results · {n(handEval.hands)} visible hands in {n(handEval.frames)} frames · {handEval.weighting}
+      </p>
+      <ScoreCards cards={handEval.headline} label="Hand annotation results" />
+    </div>
+    <BarChart
+      title="How good are the hand annotations?"
+      subtitle="share of visible hands, by grade"
+      rows={handEval.breakdown.map((b) => ({ label: b.label, value: b.value, display: `${b.value}%` }))}
+      max={100}
+    />
+  </div>
+
+  <figure class="shot reveal mt-10">
+    <Picture
+      src={handShot}
+      alt="My hand-grading tool: a herb-plucking frame with MediaPipe's left hand in green and right hand in pink, my blind answers on the right, and keyboard shortcuts for OK, poor, wrong side and missed."
+      widths={[640, 960, 1400]}
+      sizes="(min-width: 1200px) 1100px, 100vw"
+      formats={['avif', 'webp']}
+      loading="lazy"
+    />
+    <figcaption class="label mt-3">
+      The hand-grading tool: item 848 of 1,012. CVAT was too slow for this, so I built my own; all 1,012
+      frames took about {handEval.minutes} minutes.
+    </figcaption>
+  </figure>
+
+  <h3 class="ego-h3 reveal mt-20">Captions</h3>
+  <div class="mt-5">
+    <Steps
+      label="Caption evaluation protocol"
+      steps={[
+        {
+          title: 'Sample events',
+          sub: `${captionEval.events} of ${captionEval.of}, about one per 6 s, from all 13 clips`,
+          kind: 'input',
+        },
+        { title: 'Blind answers', sub: 'watch the clip only: which hands are visible? which tool?' },
+        { title: 'Grade the caption', sub: 'correct, partly or wrong · every field · flags', kind: 'check' },
+        { title: 'Score', sub: 'share of video time · per clip · by event length', kind: 'output' },
+      ]}
+    />
+  </div>
+
+  <div class="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+    <div>
+      <p class="label mb-3">
+        results · {captionEval.events} events from 13 clips · self-graded · share of video time
+      </p>
+      <ScoreCards cards={captionEval.headline} label="Caption results" />
+      <p class="ego-callout mt-5">
+        <strong>Read these as preliminary.</strong>
+        {captionEval.caveat}
+      </p>
+    </div>
+    <div>
+      <BarChart
+        title="Accuracy of each caption field"
+        subtitle="share of video time where the field is right"
+        rows={captionEval.fields.map((f) => ({ label: f.label, value: f.value, display: `${f.value}%` }))}
+        max={100}
+      />
+      <p class="label mt-3">{captionEval.blindNote}</p>
+    </div>
+  </div>
+
+  <figure class="shot reveal mt-10">
+    <Picture
+      src={captionShot}
+      alt="My caption-grading tool: a six-second loop of onion slicing next to the model's caption, with the action label, tool and each hand's verb, object, target and contact type marked ok, plus hallucination and omission flags."
+      widths={[640, 960, 1400]}
+      sizes="(min-width: 1200px) 1100px, 100vw"
+      formats={['avif', 'webp']}
+      loading="lazy"
+    />
+    <figcaption class="label mt-3">
+      The caption-grading tool: the caption stays hidden until my blind answers are saved and the clip has
+      played through.
+    </figcaption>
+  </figure>
+</Chapter>
+
+<style>
+  .shot {
+    margin-inline: 0;
+  }
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 40px -26px rgb(17 19 23 / 0.45);
+  }
+</style>

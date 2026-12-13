@@ -1,0 +1,48 @@
+import { onPage, prefersReducedMotion } from '../lifecycle';
+
+/** Rig comparison: the three loops play together while the section is in view, unless paused or reduced motion. */
+onPage((signal) => {
+  const root = document.querySelector<HTMLElement>('[data-rigs]');
+  if (!root) return;
+  const videos = [...root.querySelectorAll<HTMLVideoElement>('[data-rig-video]')];
+  const toggle = root.querySelector<HTMLButtonElement>('[data-rigs-toggle]');
+  const label = root.querySelector<HTMLElement>('[data-rigs-label]');
+  let userPaused = prefersReducedMotion();
+  let inView = false;
+
+  const apply = () => {
+    const run = inView && !userPaused;
+    for (const v of videos) {
+      if (run) {
+        if (v.preload === 'none') v.preload = 'auto';
+        v.play().catch(() => {});
+      } else v.pause();
+    }
+    toggle?.setAttribute('aria-pressed', String(userPaused));
+    if (label) label.textContent = userPaused ? 'play all' : 'pause all';
+  };
+
+  toggle?.addEventListener(
+    'click',
+    () => {
+      userPaused = !userPaused;
+      if (!userPaused) videos.forEach((v) => (v.currentTime = 0)); // restart in sync
+      apply();
+    },
+    { signal },
+  );
+
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      inView = entry.isIntersecting;
+      apply();
+    },
+    { threshold: 0.35 },
+  );
+  io.observe(root);
+  apply();
+  signal.addEventListener('abort', () => {
+    io.disconnect();
+    videos.forEach((v) => v.pause());
+  });
+});

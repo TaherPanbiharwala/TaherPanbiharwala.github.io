@@ -1,0 +1,197 @@
+---
+/**
+ * The three caption layers, each with the dataset it follows and a real example from the hero clip, shown as
+ * plain text rather than JSON.
+ * Tabs are radio inputs (no JavaScript).
+ */
+import stats from '@/data/egoannotate/stats.json';
+
+const { window: w, event: e } = stats.examples;
+
+type Row = [string, string];
+const secs = (ms: number) => `${+(ms / 1000).toFixed(2)} s`;
+const span = (a: number, b: number) => `${secs(a)} – ${secs(b)}`;
+interface HandState {
+  verb: string | null;
+  object: string | null;
+  target: string | null;
+  contact_type: string | null;
+}
+const hand = (h: HandState): string =>
+  [h.verb, h.object, h.target && `→ ${h.target}`, h.contact_type && `(${h.contact_type})`]
+    .filter(Boolean)
+    .join(' ');
+
+const layers = [
+  {
+    id: 'holistic',
+    name: 'Holistic',
+    what: 'One caption for the whole window: what the wearer is doing, the visible goal (or none, if it can’t be seen), the phase (preparing, executing, checking, finishing…) and whether the activity starts, continues, changes or completes inside the window.',
+    paper: 'Ego4D',
+    arxiv: '2110.07058',
+    refs: 'dense, timestamped narrations · 1–3 sentence summaries',
+    quote: w.caption,
+    rows: [['window', span(w.start_ms, w.end_ms)]] as Row[],
+  },
+  {
+    id: 'atomic',
+    name: 'Atomic actions',
+    what: 'An ordered list of every distinct action, each with start and end frames, a complete action caption and a stable snake_case label, such as slice_cucumber or pour_into_cup, that stays the same across clips.',
+    paper: 'Ego-Exo4D',
+    arxiv: '2311.18259',
+    refs: 'keysteps with a start, an end, a label and a description',
+    quote: e.action_caption,
+    rows: [
+      ['label', e.task_step.replaceAll('_', ' ')],
+      ['time', span(e.start_ms, e.end_ms)],
+      ['tool', e.tool_in_use ?? '—'],
+    ] as Row[],
+  },
+  {
+    id: 'hands',
+    name: 'Per hand',
+    what: 'For each hand: what it is doing, the verb, the object and its target, the contact type (grip, push, pull, pinch, twist, reach, release…), and how the two hands coordinate: one supporting the other, both on one object, or independent.',
+    paper: 'HD-EPIC',
+    arxiv: '2502.04144',
+    refs: 'per-hand verbs and nouns · left, right or both',
+    quote: null,
+    rows: [
+      ['left hand', hand(e.left_hand)],
+      ['right hand', hand(e.right_hand)],
+      ['together', e.coordination ?? '—'],
+    ] as Row[],
+  },
+];
+---
+
+<div class="layers ego-card reveal">
+  {layers.map((l, i) => (
+    <input
+      type="radio"
+      name="caption-layer"
+      id={`layer-${l.id}`}
+      class="sr-only layer-input"
+      checked={i === 0}
+    />
+  ))}
+  <div class="layer-tabs seg" role="presentation">
+    {layers.map((l, i) => (
+      <label for={`layer-${l.id}`} class={`tab-${l.id}`}>
+        <span class="label">{String(i + 1).padStart(2, '0')}</span> {l.name}
+      </label>
+    ))}
+  </div>
+  {layers.map((l) => (
+    <div class={`layer-panel panel-${l.id}`}>
+      <div>
+        <p class="text-[0.98rem] leading-relaxed text-ink-2">{l.what}</p>
+        <p class="mt-4 label">builds on</p>
+        <a href={`https://arxiv.org/abs/${l.arxiv}`} class="paper" target="_blank" rel="noopener">
+          <span class="font-medium text-ink">{l.paper}</span>
+          <span class="label">arXiv {l.arxiv} ↗</span>
+          <span class="label block">{l.refs}</span>
+        </a>
+      </div>
+      <div class="layer-example">
+        <p class="label mb-2">example · watermelon clip</p>
+        {l.quote && <p class="ex-quote">“{l.quote}”</p>}
+        <dl class="ex-rows">
+          {l.rows.map(([k, v]) => (
+            <div>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .layers {
+    padding: 1.2rem 1.3rem 1.3rem;
+  }
+  .layer-tabs {
+    flex-wrap: wrap;
+  }
+  .layer-panel {
+    display: none;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1.5rem;
+    margin-top: 1.1rem;
+  }
+  #layer-holistic:checked ~ .panel-holistic,
+  #layer-atomic:checked ~ .panel-atomic,
+  #layer-hands:checked ~ .panel-hands {
+    display: grid;
+  }
+  #layer-holistic:checked ~ .layer-tabs .tab-holistic,
+  #layer-atomic:checked ~ .layer-tabs .tab-atomic,
+  #layer-hands:checked ~ .layer-tabs .tab-hands {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #layer-holistic:checked ~ .layer-tabs .tab-holistic .label,
+  #layer-atomic:checked ~ .layer-tabs .tab-atomic .label,
+  #layer-hands:checked ~ .layer-tabs .tab-hands .label {
+    color: color-mix(in oklab, var(--bg) 70%, transparent);
+  }
+  #layer-holistic:focus-visible ~ .layer-tabs .tab-holistic,
+  #layer-atomic:focus-visible ~ .layer-tabs .tab-atomic,
+  #layer-hands:focus-visible ~ .layer-tabs .tab-hands {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .paper {
+    display: block;
+    margin-top: 0.45rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    transition: border-color 0.2s;
+  }
+  .paper:hover {
+    border-color: var(--accent);
+  }
+  .paper .label:first-of-type {
+    margin-left: 0.4rem;
+  }
+  .layer-example {
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ex-quote {
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .ex-rows {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.9rem 0 0;
+  }
+  .ex-quote + .ex-rows {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  .ex-rows > div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.6rem;
+    align-items: baseline;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .layer-example > .label + .ex-rows {
+    margin-top: 0.2rem;
+  }
+  @media (max-width: 860px) {
+    .layer-panel {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

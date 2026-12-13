@@ -1,0 +1,178 @@
+---
+/**
+ * Horizontal bar chart rendered at build time as a real <table>, so it reads correctly without CSS,
+ * in screen readers and in print. Bars grow in when the chart scrolls into view (.reveal from site.ts).
+ *
+ *   <BarChart title="…" rows={[{ label, value, display?, note?, href?, group? }]} />
+ */
+interface Row {
+  label: string;
+  value: number;
+  /** text shown at the end of the bar; defaults to the value */
+  display?: string;
+  /** small secondary text under the label */
+  note?: string;
+  /** optional "see an example" link */
+  href?: string;
+  hrefLabel?: string;
+  /** rows with a new group value get a group header row */
+  group?: string;
+}
+interface Props {
+  title: string;
+  subtitle?: string;
+  rows: Row[];
+  /** value that fills the whole bar (defaults to the largest value) */
+  max?: number;
+  color?: string;
+  class?: string;
+}
+const { title, subtitle, rows, max, color = 'var(--accent, var(--cyan))', class: className } = Astro.props;
+const top = max ?? Math.max(...rows.map((r) => r.value));
+const hasLinks = rows.some((r) => r.href);
+---
+
+<figure class:list={['bar-chart reveal', className]} style={`--bar: ${color}`}>
+  <figcaption>
+    <span class="bc-title">{title}</span>
+    {subtitle && <span class="label mt-1 block">{subtitle}</span>}
+  </figcaption>
+  <table>
+    <thead class="sr-only">
+      <tr>
+        <th scope="col">Item</th>
+        <th scope="col">Value</th>
+        {hasLinks && <th scope="col">Example</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r, i) => (
+        <>
+          {r.group && r.group !== rows[i - 1]?.group && (
+            <tr class="bc-group">
+              <th colspan={hasLinks ? 3 : 2} scope="colgroup">
+                {r.group}
+              </th>
+            </tr>
+          )}
+          <tr style={`--i:${i}`}>
+            <th scope="row" class="bc-label">
+              {r.label}
+              {r.note && <span class="bc-note">{r.note}</span>}
+            </th>
+            <td class="bc-cell">
+              <div class="bc-cell-in">
+                <span class="bc-bar" style={`--f:${Math.max(0.006, r.value / top)}`} aria-hidden="true" />
+                <span class="bc-value tnum">{r.display ?? r.value}</span>
+              </div>
+            </td>
+            {hasLinks && (
+              <td class="bc-link">
+                {r.href && (
+                  <a href={r.href} class="link-u" data-explore-link>
+                    {r.hrefLabel ?? 'see one'} ↗
+                  </a>
+                )}
+              </td>
+            )}
+          </tr>
+        </>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .bar-chart {
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  figcaption {
+    margin-bottom: 1rem;
+  }
+  .bc-title {
+    display: block;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .bc-group th {
+    padding: 0.9rem 0 0.35rem;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .bc-label {
+    width: 38%;
+    padding: 0.3rem 0.9rem 0.3rem 0;
+    text-align: left;
+    font-weight: 400;
+    font-size: 0.86rem;
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+  .bc-note {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+  .bc-cell {
+    padding: 0.3rem 0;
+    white-space: nowrap;
+  }
+  .bc-cell-in {
+    display: flex;
+    align-items: center;
+  }
+  .bc-bar {
+    flex: none;
+    /* leave room for the value label so the longest bar never runs into the next column */
+    width: calc((100% - 6.4rem) * var(--f));
+    height: 0.62rem;
+    border-radius: 3px;
+    background: var(--bar);
+    transform-origin: left center;
+    transition: transform 0.9s var(--ease-expo) calc(var(--i) * 45ms);
+  }
+  :global(.js) .bar-chart:not(.is-in) .bc-bar {
+    transform: scaleX(0);
+  }
+  .bc-value {
+    flex: none;
+    margin-left: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink);
+  }
+  .bc-link {
+    width: 1%;
+    padding-left: 0.75rem;
+    white-space: nowrap;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+  .bc-link a {
+    color: var(--accent, var(--cyan));
+  }
+  @media (max-width: 640px) {
+    .bar-chart {
+      padding: 1.1rem 1rem 1rem;
+    }
+    .bc-label {
+      width: 44%;
+    }
+  }
+</style>

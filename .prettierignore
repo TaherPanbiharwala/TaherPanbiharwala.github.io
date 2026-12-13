@@ -1,0 +1,7 @@
+dist
+node_modules
+.astro
+.tooling
+tools/.venv
+public/data
+package-lock.json

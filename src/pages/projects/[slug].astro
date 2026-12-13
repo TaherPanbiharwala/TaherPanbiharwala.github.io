@@ -1,0 +1,154 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/site/Icon.astro';
+import Glyph from '@/components/home/Glyph.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import PipelineDiagram from '@/components/kit/PipelineDiagram.astro';
+import { getProjects, projectHref, type Project } from '@/lib/content';
+import { skillShort } from '@/data/skills';
+import { profile } from '@/data/profile';
+
+/** Standard-tier projects use this template; microsites get their own page file instead. */
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all
+    .filter((p) => p.data.tier === 'standard')
+    .map((project) => {
+      const i = all.indexOf(project);
+      return {
+        params: { slug: project.id },
+        props: { project, prev: all[(i - 1 + all.length) % all.length], next: all[(i + 1) % all.length] },
+      };
+    });
+}
+
+interface Props {
+  project: Project;
+  prev: Project;
+  next: Project;
+}
+const { project, prev, next } = Astro.props;
+const d = project.data;
+const { Content, headings } = await render(project);
+const toc = headings.filter((h) => h.depth === 2);
+const accent = `var(--c-${d.cluster})`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  description: d.summary,
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+  dateCreated: d.sortDate.toISOString().slice(0, 10),
+  keywords: d.skills.map(skillShort).join(', '),
+};
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd} page="project">
+  <article style={`--accent: ${accent}`}>
+    <header class="container-x pt-10 md:pt-16">
+      <a href="/#work" class="label link-u inline-flex items-center gap-1.5"><Icon name="arrow-left" size={13} /> all work</a>
+
+      <div class="mt-10 grid items-end gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p class="label"><span style={`color:${accent}`}>{d.kicker}</span> · {d.date}</p>
+          <h1 class="h-display mt-4 text-[clamp(2.6rem,6vw,4.9rem)] font-semibold" transition:name={`title-${project.id}`}>
+            {d.title}
+          </h1>
+          <p class="lead mt-6">{d.summary}</p>
+          <p class="label mt-5">{d.context}</p>
+          <div class="mt-8 flex flex-wrap gap-2">
+            {
+              d.links.map((l, i) => (
+                <a href={l.href} class:list={['btn', i === 0 ? 'btn-primary' : 'btn-ghost']}>
+                  <Icon name={l.icon} size={16} />
+                  {l.label}
+                  {l.note && <span class="label hidden sm:inline">· {l.note}</span>}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <div class="cover grid-bg" transition:name={`glyph-${project.id}`}>
+          <Glyph kind={d.glyph} cluster={d.cluster} />
+        </div>
+      </div>
+    </header>
+
+    <section class="container-x mt-16 md:mt-20" aria-label="Key results">
+      <MetricGrid metrics={d.metrics} />
+    </section>
+
+    {
+      d.diagram && (
+        <section class="container-x mt-20 md:mt-24" aria-labelledby="arch-title">
+          <p class="label mb-5" id="arch-title">
+            <span style={`color:${accent}`}>◆</span> architecture
+          </p>
+          <PipelineDiagram diagram={d.diagram} accent={accent} />
+        </section>
+      )
+    }
+
+    <div class="container-x mt-20 grid gap-14 md:mt-24 lg:grid-cols-[1fr_15rem]">
+      <div class="prose-lab reveal">
+        <Content />
+      </div>
+      <aside class="lg:order-last">
+        <div class="sticky top-24 space-y-8">
+          {
+            toc.length > 0 && (
+              <nav aria-label="On this page">
+                <p class="label mb-3">on this page</p>
+                <ul class="space-y-2 text-sm">
+                  {toc.map((h) => (
+                    <li>
+                      <a href={`#${h.slug}`} class="link-u text-ink-2 hover:text-ink">
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
+          }
+          <div>
+            <p class="label mb-3">stack</p>
+            <ul class="flex flex-wrap gap-1.5">
+              {d.skills.map((s) => <li class="chip">{skillShort(s)}</li>)}
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="container-x mt-28 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+      {
+        [
+          { p: prev, dir: 'previous', icon: 'arrow-left' },
+          { p: next, dir: 'next', icon: 'arrow-right' },
+        ].map(({ p, dir, icon }) => (
+          <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+            <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+              <Icon name={icon} size={13} /> {dir}
+            </span>
+            <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+            <span class="label mt-1 block">{p.data.kicker}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background-color: var(--bg);
+    overflow: hidden;
+  }
+</style>

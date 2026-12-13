@@ -1,0 +1,188 @@
+---
+/**
+ * Chapter navigation for the EgoAnnotate microsite: a quiet dot rail on the right edge of wide screens,
+ * and a sticky strip of chapter chips under the site nav on smaller ones. scripts/ego/chapters.ts marks
+ * the chapter in view and fills the progress line.
+ */
+interface Props {
+  chapters: { id: string; n: string; label: string }[];
+}
+const { chapters } = Astro.props;
+---
+
+<nav class="rail" aria-label="Chapters" data-chapter-nav>
+  <ol>
+    {chapters.map((c) => (
+      <li>
+        <a href={`#${c.id}`} data-chapter-link={c.id}>
+          <span class="rail-label">{c.label}</span>
+          <span class="rail-n label">{c.n}</span>
+          <span class="rail-dot" aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<nav class="strip" aria-label="Chapters" data-chapter-nav>
+  <div class="strip-scroll" data-strip>
+    <ol class="container-x">
+      {chapters.map((c) => (
+        <li>
+          <a href={`#${c.id}`} data-chapter-link={c.id}>
+            <span class="label">{c.n}</span> {c.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <span class="strip-progress" data-chapter-progress aria-hidden="true"></span>
+</nav>
+
+<style>
+  /* ---------- wide screens: right-edge rail ---------- */
+  .rail {
+    position: fixed;
+    right: clamp(0.6rem, 1.4vw, 1.4rem);
+    top: 50%;
+    z-index: 40;
+    transform: translateY(-50%);
+    display: none;
+    /* only the narrow index + dot column takes clicks; labels float outside the box */
+    pointer-events: none;
+  }
+  .rail ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    padding: 0.32rem 0;
+    color: var(--ink-3);
+    pointer-events: auto;
+  }
+  .rail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    transition:
+      background-color 0.3s,
+      transform 0.4s var(--ease-expo);
+  }
+  .rail-n {
+    font-size: 0.66rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .rail-label {
+    position: absolute;
+    right: calc(100% + 0.45rem);
+    top: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition:
+      opacity 0.25s,
+      transform 0.35s var(--ease-expo);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .rail:hover .rail-n,
+  .rail a:focus-visible .rail-n {
+    opacity: 1;
+  }
+  .rail a:hover .rail-label,
+  .rail a:focus-visible .rail-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .rail a[aria-current='true'] .rail-dot {
+    background: var(--accent);
+    transform: scale(1.6);
+  }
+  .rail a[aria-current='true'] .rail-n {
+    opacity: 1;
+    color: var(--accent);
+  }
+  @media (min-width: 1180px) {
+    .rail {
+      display: block;
+    }
+  }
+
+  /* ---------- smaller screens: sticky chip strip under the nav ---------- */
+  .strip {
+    position: sticky;
+    top: 4rem;
+    z-index: 30;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .strip-scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .strip-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .strip ol {
+    display: flex;
+    gap: 0.35rem;
+    padding-block: 0.5rem;
+    width: max-content;
+    min-width: 100%;
+  }
+  .strip a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-2);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .strip a[aria-current='true'] {
+    color: var(--ink);
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  .strip a[aria-current='true'] .label {
+    color: var(--accent);
+  }
+  .strip-progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(var(--p, 0));
+  }
+  @media (min-width: 1180px) {
+    .strip {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/chapters';
+</script>

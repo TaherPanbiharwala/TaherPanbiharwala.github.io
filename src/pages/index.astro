@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import About from '@/components/home/About.astro';
+import Experience from '@/components/home/Experience.astro';
+import Work from '@/components/home/Work.astro';
+import SkillGraph from '@/components/home/SkillGraph.astro';
+import Updates from '@/components/home/Updates.astro';
+import Archive from '@/components/home/Archive.astro';
+import Contact from '@/components/home/Contact.astro';
+import { profile } from '@/data/profile';
+
+const site = Astro.site!.href.replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: site,
+  jobTitle: profile.role,
+  description: profile.description,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: profile.education.school },
+  knowsAbout: ['Large language models', 'Retrieval-augmented generation', 'Computer vision', 'Edge inference', 'Multi-agent systems'],
+  sameAs: Object.values(profile.links),
+};
+---
+
+<BaseLayout jsonLd={jsonLd} page="home">
+  <Hero />
+  <About />
+  <Experience />
+  <Work />
+  <SkillGraph />
+  <Updates />
+  <Archive />
+  <Contact />
+</BaseLayout>

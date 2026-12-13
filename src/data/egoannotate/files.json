@@ -1,0 +1,359 @@
+{
+ "total_bytes": 3505577842,
+ "folders": [
+  {
+   "path": "annotated-videos/",
+   "bytes": 1832157678,
+   "count": 13
+  },
+  {
+   "path": "annotations/",
+   "bytes": 132376871,
+   "count": 39
+  },
+  {
+   "path": "manifests/",
+   "bytes": 24445,
+   "count": 13
+  },
+  {
+   "path": "videos/",
+   "bytes": 1541007045,
+   "count": 13
+  }
+ ],
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 2776
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 347
+  },
+  {
+   "path": "README.md",
+   "bytes": 2341
+  },
+  {
+   "path": "annotated-videos/GX010059.mp4",
+   "bytes": 669565496
+  },
+  {
+   "path": "annotated-videos/GX010063.mp4",
+   "bytes": 457641925
+  },
+  {
+   "path": "annotated-videos/GX010072.mp4",
+   "bytes": 68281176
+  },
+  {
+   "path": "annotated-videos/GX010073.mp4",
+   "bytes": 156672426
+  },
+  {
+   "path": "annotated-videos/GX010075.mp4",
+   "bytes": 89162008
+  },
+  {
+   "path": "annotated-videos/GX010076.mp4",
+   "bytes": 22456710
+  },
+  {
+   "path": "annotated-videos/GX010077.mp4",
+   "bytes": 109259849
+  },
+  {
+   "path": "annotated-videos/GX010078.mp4",
+   "bytes": 86032146
+  },
+  {
+   "path": "annotated-videos/GX010079.mp4",
+   "bytes": 22729513
+  },
+  {
+   "path": "annotated-videos/GX010081.mp4",
+   "bytes": 26103309
+  },
+  {
+   "path": "annotated-videos/GX010082.mp4",
+   "bytes": 59946183
+  },
+  {
+   "path": "annotated-videos/GX010084.mp4",
+   "bytes": 36442906
+  },
+  {
+   "path": "annotated-videos/GX010087.mp4",
+   "bytes": 27864031
+  },
+  {
+   "path": "annotations/GX010059/captions.json",
+   "bytes": 104038
+  },
+  {
+   "path": "annotations/GX010059/hands.json",
+   "bytes": 34094421
+  },
+  {
+   "path": "annotations/GX010059/hands.parquet",
+   "bytes": 5547911
+  },
+  {
+   "path": "annotations/GX010063/captions.json",
+   "bytes": 94626
+  },
+  {
+   "path": "annotations/GX010063/hands.json",
+   "bytes": 17765128
+  },
+  {
+   "path": "annotations/GX010063/hands.parquet",
+   "bytes": 3127950
+  },
+  {
+   "path": "annotations/GX010072/captions.json",
+   "bytes": 28829
+  },
+  {
+   "path": "annotations/GX010072/hands.json",
+   "bytes": 5388600
+  },
+  {
+   "path": "annotations/GX010072/hands.parquet",
+   "bytes": 1077627
+  },
+  {
+   "path": "annotations/GX010073/captions.json",
+   "bytes": 39934
+  },
+  {
+   "path": "annotations/GX010073/hands.json",
+   "bytes": 12811918
+  },
+  {
+   "path": "annotations/GX010073/hands.parquet",
+   "bytes": 2279422
+  },
+  {
+   "path": "annotations/GX010075/captions.json",
+   "bytes": 22433
+  },
+  {
+   "path": "annotations/GX010075/hands.json",
+   "bytes": 8852256
+  },
+  {
+   "path": "annotations/GX010075/hands.parquet",
+   "bytes": 1773949
+  },
+  {
+   "path": "annotations/GX010076/captions.json",
+   "bytes": 5883
+  },
+  {
+   "path": "annotations/GX010076/hands.json",
+   "bytes": 2031975
+  },
+  {
+   "path": "annotations/GX010076/hands.parquet",
+   "bytes": 379245
+  },
+  {
+   "path": "annotations/GX010077/captions.json",
+   "bytes": 28367
+  },
+  {
+   "path": "annotations/GX010077/hands.json",
+   "bytes": 9003002
+  },
+  {
+   "path": "annotations/GX010077/hands.parquet",
+   "bytes": 1808528
+  },
+  {
+   "path": "annotations/GX010078/captions.json",
+   "bytes": 29984
+  },
+  {
+   "path": "annotations/GX010078/hands.json",
+   "bytes": 8620438
+  },
+  {
+   "path": "annotations/GX010078/hands.parquet",
+   "bytes": 1777216
+  },
+  {
+   "path": "annotations/GX010079/captions.json",
+   "bytes": 10785
+  },
+  {
+   "path": "annotations/GX010079/hands.json",
+   "bytes": 1713982
+  },
+  {
+   "path": "annotations/GX010079/hands.parquet",
+   "bytes": 323170
+  },
+  {
+   "path": "annotations/GX010081/captions.json",
+   "bytes": 11546
+  },
+  {
+   "path": "annotations/GX010081/hands.json",
+   "bytes": 1732835
+  },
+  {
+   "path": "annotations/GX010081/hands.parquet",
+   "bytes": 324276
+  },
+  {
+   "path": "annotations/GX010082/captions.json",
+   "bytes": 19772
+  },
+  {
+   "path": "annotations/GX010082/hands.json",
+   "bytes": 5635673
+  },
+  {
+   "path": "annotations/GX010082/hands.parquet",
+   "bytes": 1114942
+  },
+  {
+   "path": "annotations/GX010084/captions.json",
+   "bytes": 9865
+  },
+  {
+   "path": "annotations/GX010084/hands.json",
+   "bytes": 1817137
+  },
+  {
+   "path": "annotations/GX010084/hands.parquet",
+   "bytes": 335100
+  },
+  {
+   "path": "annotations/GX010087/captions.json",
+   "bytes": 9180
+  },
+  {
+   "path": "annotations/GX010087/hands.json",
+   "bytes": 2204493
+  },
+  {
+   "path": "annotations/GX010087/hands.parquet",
+   "bytes": 420435
+  },
+  {
+   "path": "manifests/GX010059.json",
+   "bytes": 1887
+  },
+  {
+   "path": "manifests/GX010063.json",
+   "bytes": 1886
+  },
+  {
+   "path": "manifests/GX010072.json",
+   "bytes": 1882
+  },
+  {
+   "path": "manifests/GX010073.json",
+   "bytes": 1887
+  },
+  {
+   "path": "manifests/GX010075.json",
+   "bytes": 1882
+  },
+  {
+   "path": "manifests/GX010076.json",
+   "bytes": 1876
+  },
+  {
+   "path": "manifests/GX010077.json",
+   "bytes": 1883
+  },
+  {
+   "path": "manifests/GX010078.json",
+   "bytes": 1882
+  },
+  {
+   "path": "manifests/GX010079.json",
+   "bytes": 1875
+  },
+  {
+   "path": "manifests/GX010081.json",
+   "bytes": 1877
+  },
+  {
+   "path": "manifests/GX010082.json",
+   "bytes": 1882
+  },
+  {
+   "path": "manifests/GX010084.json",
+   "bytes": 1873
+  },
+  {
+   "path": "manifests/GX010087.json",
+   "bytes": 1873
+  },
+  {
+   "path": "release-approval.json",
+   "bytes": 2019
+  },
+  {
+   "path": "release-manifest.json",
+   "bytes": 4320
+  },
+  {
+   "path": "videos/GX010059.mp4",
+   "bytes": 535087403
+  },
+  {
+   "path": "videos/GX010063.mp4",
+   "bytes": 390177422
+  },
+  {
+   "path": "videos/GX010072.mp4",
+   "bytes": 60056781
+  },
+  {
+   "path": "videos/GX010073.mp4",
+   "bytes": 139223403
+  },
+  {
+   "path": "videos/GX010075.mp4",
+   "bytes": 78775863
+  },
+  {
+   "path": "videos/GX010076.mp4",
+   "bytes": 19931571
+  },
+  {
+   "path": "videos/GX010077.mp4",
+   "bytes": 97336322
+  },
+  {
+   "path": "videos/GX010078.mp4",
+   "bytes": 74830387
+  },
+  {
+   "path": "videos/GX010079.mp4",
+   "bytes": 18636947
+  },
+  {
+   "path": "videos/GX010081.mp4",
+   "bytes": 21743827
+  },
+  {
+   "path": "videos/GX010082.mp4",
+   "bytes": 50106967
+  },
+  {
+   "path": "videos/GX010084.mp4",
+   "bytes": 32122986
+  },
+  {
+   "path": "videos/GX010087.mp4",
+   "bytes": 22977166
+  }
+ ]
+}

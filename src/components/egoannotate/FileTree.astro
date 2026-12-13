@@ -1,0 +1,181 @@
+---
+/** The v1 release as an expandable tree with real file sizes (src/data/egoannotate/files.json). No JavaScript. */
+import files from '@/data/egoannotate/files.json';
+
+const size = (b: number) =>
+  b >= 1e9
+    ? `${(b / 1e9).toFixed(2)} GB`
+    : b >= 1e6
+      ? `${(b / 1e6).toFixed(1)} MB`
+      : b >= 1e3
+        ? `${(b / 1e3).toFixed(1)} KB`
+        : `${b} B`;
+
+const DESC: Record<string, string> = {
+  'videos/': 'clean, normalised, face-free videos',
+  'annotated-videos/': 'the same videos with landmarks and captions burned in',
+  'annotations/': 'per clip: hand records (JSON + Parquet) and captions',
+  'manifests/': 'per clip: hashes, curation metadata, annotation counts',
+  'README.md': 'dataset card',
+  LICENSE: 'CC-BY-4.0',
+  'release-manifest.json': 'which clips are in v1, with hashes',
+  'release-approval.json': 'release sign-off per clip',
+};
+const FILE_DESC: Record<string, string> = {
+  'hands.json': 'one hand record per frame',
+  'hands.parquet': 'the same records, columnar',
+  'captions.json': 'windows, events, per-hand states, summary',
+};
+
+const top = files.files.filter((f) => !f.path.includes('/') && f.path !== '.gitattributes');
+const inFolder = (folder: string) => files.files.filter((f) => f.path.startsWith(folder));
+const clipsIn = (folder: string) => [...new Set(inFolder(folder).map((f) => f.path.split('/')[1]))];
+---
+
+<div class="tree ego-card reveal" aria-label="Files in the v1 release">
+  <p class="tree-root">
+    <span class="font-medium text-ink">TaherPanbiharwala/EgoAnnotate</span>
+    <span class="label">
+      {size(files.total_bytes)} · {files.files.length} files
+    </span>
+  </p>
+  <ul>
+    {files.folders.map((d) => (
+      <li>
+        <details>
+          <summary>
+            <span class="name">{d.path}</span>
+            <span class="meta label">
+              {d.count} files · {size(d.bytes)}
+            </span>
+            <span class="desc">{DESC[d.path]}</span>
+          </summary>
+          {d.path === 'annotations/' ? (
+            <ul>
+              {clipsIn(d.path).map((clip) => (
+                <li>
+                  <details>
+                    <summary>
+                      <span class="name">{clip}/</span>
+                      <span class="meta label">
+                        {size(inFolder(`${d.path}${clip}/`).reduce((s, f) => s + f.bytes, 0))}
+                      </span>
+                    </summary>
+                    <ul>
+                      {inFolder(`${d.path}${clip}/`).map((f) => (
+                        <li class="file">
+                          <span class="name">{f.path.split('/').pop()}</span>
+                          <span class="meta label">{size(f.bytes)}</span>
+                          <span class="desc">{FILE_DESC[f.path.split('/').pop() as string]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul>
+              {inFolder(d.path).map((f) => (
+                <li class="file">
+                  <span class="name">{f.path.slice(d.path.length)}</span>
+                  <span class="meta label">{size(f.bytes)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+      </li>
+    ))}
+    {top.map((f) => (
+      <li class="file">
+        <span class="name">{f.path}</span>
+        <span class="meta label">{size(f.bytes)}</span>
+        <span class="desc">{DESC[f.path]}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .tree {
+    padding: 1.1rem 1.2rem 1.2rem;
+    font-size: 0.86rem;
+    overflow-x: auto;
+  }
+  .tree-root {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  ul {
+    display: grid;
+    gap: 0.1rem;
+  }
+  ul ul {
+    margin: 0.2rem 0 0.4rem 1.1rem;
+    padding-left: 0.7rem;
+    border-left: 1px solid var(--line);
+  }
+  .tree > ul {
+    margin-top: 0.5rem;
+  }
+  summary,
+  .file {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, auto) auto 1fr;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.32rem 0.4rem;
+    border-radius: 8px;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    background: var(--raised);
+  }
+  summary .name::before {
+    content: '▸';
+    display: inline-block;
+    width: 1rem;
+    color: var(--ink-3);
+    transition: transform 0.2s;
+  }
+  details[open] > summary .name::before {
+    transform: rotate(90deg);
+  }
+  .file .name {
+    padding-left: 1rem;
+  }
+  .name {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .meta {
+    white-space: nowrap;
+  }
+  .desc {
+    color: var(--ink-3);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 640px) {
+    summary,
+    .file {
+      grid-template-columns: 1fr auto;
+    }
+    .desc {
+      grid-column: 1 / -1;
+      padding-left: 1rem;
+    }
+  }
+</style>

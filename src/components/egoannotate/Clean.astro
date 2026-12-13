@@ -1,0 +1,61 @@
+---
+import Chapter from './Chapter.astro';
+import Steps from './Steps.astro';
+import CutLedger from './CutLedger.astro';
+---
+
+<Chapter
+  id="clean"
+  n="03"
+  label="clean"
+  title={'Privacy first: <span class="serif-accent">cut</span>, don’t blur.'}
+  lead="Before any annotation, every clip is probed, reviewed for faces, cut, normalised and fingerprinted."
+>
+  <Steps
+    label="Preprocessing pipeline"
+    steps={[
+      { title: 'Raw GoPro video', sub: 'as recorded', kind: 'input' },
+      { title: 'Probe', sub: 'ffprobe: duration, frames, size' },
+      { title: 'Review & cut', sub: 'manual face review · frame-exact ffmpeg cuts', kind: 'check' },
+      { title: 'Normalise', sub: '29.97 fps · audio and GPS metadata stripped' },
+      { title: 'Verify & hash', sub: 're-check · SHA-256 per file' },
+      { title: 'Clean video', sub: 'one clock for hands and captions', kind: 'output' },
+    ]}
+  />
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Every raw clip first goes through <code>ffprobe</code>, which records its duration, frame count and
+        size. Later stages use that one clock to line up hand tracking and captions frame by frame.
+      </p>
+      <p>
+        Then I watch each clip for faces. Wherever one appears, <code>ffmpeg</code> cuts those frames out. The
+        pieces before and after a cut become separate segments of the same clip, and hand tracks and caption
+        windows restart at every cut, so no annotation can silently span footage that was removed.
+      </p>
+      <p>
+        Finally the video is normalised to 29.97 fps, audio and GoPro metadata such as GPS are stripped, and
+        every file gets a SHA-256 fingerprint. If a video ever changes, its old labels can’t attach themselves
+        to the new one.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <CutLedger />
+    </div>
+  </div>
+
+  <div class="ego-prose reveal mt-14">
+    <h3 class="ego-h3">Why not blur?</h3>
+    <p>
+      I tried that first. <strong>EgoBlur</strong>, Meta’s Faster R-CNN model for blurring faces and licence
+      plates in egocentric video, kept firing on hands, covering exactly the pixels this dataset is about with
+      grey boxes. Tuning it meant trading false positives against missed faces, and every false positive
+      risked teaching a model that grey boxes are part of the world.
+    </p>
+    <p>
+      Cutting the frames was simpler and safer. At a larger scale, manual review won’t keep up; the next thing
+      I want to try is detecting faces with a vision-language model and blurring only those regions.
+    </p>
+  </div>
+</Chapter>

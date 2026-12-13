@@ -1,0 +1,123 @@
+[
+  {
+    "id": "VR-Room",
+    "title": "VR Room",
+    "description": "An interactive virtual-reality room built in Unity for Meta Quest 3, with grabbable objects and room-scale interaction.",
+    "repo": "https://github.com/TaherPanbiharwala/VR-Room",
+    "domain": "xr",
+    "language": "C#",
+    "year": 2025,
+    "skills": ["csharp", "unity"]
+  },
+  {
+    "id": "CrazyWorld-VR",
+    "title": "CrazyWorld VR",
+    "description": "A playful Unity VR world that uses inverse kinematics to give characters a deliberately limp, Picasso-style body.",
+    "repo": "https://github.com/TaherPanbiharwala/CrazyWorld-VR",
+    "domain": "xr",
+    "language": "C#",
+    "year": 2024,
+    "skills": ["csharp", "unity"]
+  },
+  {
+    "id": "Cardiac-Arrhythmia",
+    "title": "Cardiac Arrhythmia Classification",
+    "description": "Classifies arrhythmia from clinical ECG features, comparing Random Forest and XGBoost with Boruta feature selection.",
+    "repo": "https://github.com/TaherPanbiharwala/Cardiac-Arrhythmia",
+    "domain": "ai-ml",
+    "language": "Python",
+    "year": 2025,
+    "skills": ["python", "classical-ml", "jupyter"]
+  },
+  {
+    "id": "Deepfake-Detection",
+    "title": "Deepfake Detection",
+    "description": "Detects manipulated face images with a Meso4 convolutional network built in Keras.",
+    "repo": "https://github.com/TaherPanbiharwala/Deepfake-Detection",
+    "domain": "vision",
+    "language": "Python",
+    "year": 2024,
+    "skills": ["python", "computer-vision", "keras", "tensorflow", "jupyter"]
+  },
+  {
+    "id": "RunWalkClassifier",
+    "title": "Run / Walk Classifier",
+    "description": "VGG16 transfer learning with Keras Tuner to tell running from walking in images, reaching 83.59% validation accuracy.",
+    "repo": "https://github.com/TaherPanbiharwala/RunWalkClassifier",
+    "domain": "vision",
+    "language": "Python",
+    "year": 2025,
+    "skills": ["python", "computer-vision", "transfer-learning", "keras", "tensorflow", "opencv"]
+  },
+  {
+    "id": "cpu-scheduling-visualizer",
+    "title": "CPU Scheduling Visualizer",
+    "description": "An in-browser visualiser for FCFS, SJF and Round-Robin scheduling that draws a live Gantt chart on canvas.",
+    "repo": "https://github.com/TaherPanbiharwala/cpu-scheduling-visualizer",
+    "domain": "systems",
+    "language": "JavaScript",
+    "year": 2025,
+    "skills": ["javascript"]
+  },
+  {
+    "id": "GPU-Programming",
+    "title": "GPU Programming",
+    "description": "Coursework notebooks on GPU computation, memory hierarchies and parallel kernels.",
+    "repo": "https://github.com/TaherPanbiharwala/GPU-Programming",
+    "domain": "systems",
+    "language": "Python",
+    "year": 2026,
+    "skills": ["python", "jupyter"]
+  },
+  {
+    "id": "Cattle-Fleet-Monitoring",
+    "title": "Cattle Fleet Monitoring",
+    "description": "A Python herd simulator paired with ESP32 collar firmware in C++, sharing one telemetry contract between both sides.",
+    "repo": "https://github.com/TaherPanbiharwala/Cattle-Fleet-Monitoring",
+    "domain": "systems",
+    "language": "Python",
+    "year": 2026,
+    "skills": ["python", "cpp"]
+  },
+  {
+    "id": "ColabTracker",
+    "title": "ColabTracker",
+    "description": "A pip-installable helper that sends Telegram alerts when long-running Google Colab jobs finish or fail.",
+    "repo": "https://github.com/TaherPanbiharwala/ColabTracker",
+    "domain": "systems",
+    "language": "Python",
+    "year": 2026,
+    "skills": ["python"]
+  },
+  {
+    "id": "IoT-Fire-Alarm-System",
+    "title": "IoT Fire Alarm System",
+    "description": "ESP32 sensor nodes with a React Native (Expo) companion app for real-time fire and smoke alerts.",
+    "repo": "https://github.com/TaherPanbiharwala/IoT-Fire-Alarm-System",
+    "domain": "systems",
+    "language": "TypeScript",
+    "year": 2025,
+    "skills": ["typescript", "cpp"]
+  },
+  {
+    "id": "BlogHub",
+    "title": "BlogHub",
+    "description": "A blogging web app in vanilla JavaScript backed by Firebase authentication and storage.",
+    "repo": "https://github.com/TaherPanbiharwala/BlogHub",
+    "domain": "web",
+    "language": "JavaScript",
+    "year": 2025,
+    "skills": ["javascript"]
+  },
+  {
+    "id": "Etch-A-Sketch",
+    "title": "Etch-A-Sketch",
+    "description": "A small browser drawing toy built while learning DOM manipulation.",
+    "repo": "https://github.com/TaherPanbiharwala/Etch-A-Sketch",
+    "domain": "web",
+    "language": "JavaScript",
+    "year": 2025,
+    "skills": ["javascript"],
+    "hidden": true
+  }
+]

@@ -1,0 +1,24 @@
+---
+import { profile } from '@/data/profile';
+import Icon from './Icon.astro';
+
+const now = new Date();
+const built = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-x flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-1.5">
+      <p class="text-sm text-ink">© {now.getFullYear()} {profile.name}</p>
+      <p class="label">built with astro · last updated {built}</p>
+    </div>
+    <div class="flex items-center gap-1">
+      <a class="icon-btn" href={profile.links.github} aria-label="GitHub"><Icon name="si:github" size={16} /></a>
+      <a class="icon-btn" href={profile.links.linkedin} aria-label="LinkedIn"><Icon name="si:linkedin" size={16} /></a>
+      <a class="icon-btn" href={profile.links.huggingface} aria-label="Hugging Face"
+        ><Icon name="si:huggingface" size={16} /></a
+      >
+      <a class="btn btn-ghost ml-2 h-10! px-4! text-sm!" href="#main">back to top <Icon name="arrow-up" size={15} /></a>
+    </div>
+  </div>
+</footer>

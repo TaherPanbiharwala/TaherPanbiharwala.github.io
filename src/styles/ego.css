@@ -1,0 +1,183 @@
+/* Shared styles for the EgoAnnotate microsite (imported by src/layouts/MicrositeLayout.astro). */
+
+/* ---------- chapters ---------- */
+.ego-chapter {
+  padding-block: clamp(5rem, 10vw, 8.5rem) 0;
+}
+.ego-chapter + .ego-chapter {
+  border-top: 1px solid var(--line);
+  margin-top: clamp(5rem, 10vw, 8.5rem);
+}
+/* Grid items default to min-width: auto, so one long unbreakable line (a SHA-256, a file name) would widen the
+   whole column past a phone's screen. Let them shrink; their own boxes scroll instead. */
+.ego-chapter .grid > * {
+  min-width: 0;
+}
+.ego-prose {
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.78;
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.ego-prose > * + * {
+  margin-top: 1.05em;
+}
+.ego-prose strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+.ego-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  text-underline-offset: 4px;
+}
+.ego-prose code,
+.ego-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 0.1em 0.38em;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink);
+}
+.ego-h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: 560;
+  color: var(--ink);
+}
+.ego-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.ego-callout {
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--accent) 5%, var(--surface));
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.ego-callout strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+
+/* ---------- hand slot colours (text on the light page) ---------- */
+.hand-l {
+  color: var(--hand-left);
+}
+.hand-r {
+  color: var(--hand-right);
+}
+.hand-dot-l,
+.hand-dot-r {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  vertical-align: 0.05em;
+}
+.hand-dot-l {
+  background: var(--hand-left);
+}
+.hand-dot-r {
+  background: var(--hand-right);
+}
+
+/* ---------- video stage: a dark "monitor" for footage; everything around it stays light ---------- */
+.ego-stage {
+  position: relative;
+  aspect-ratio: var(--ar, 16 / 9);
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--stage);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 40px -24px rgb(17 19 23 / 0.45);
+}
+.ego-stage > video,
+.ego-stage > canvas,
+.ego-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ego-stage > canvas {
+  pointer-events: none;
+}
+.stage-tag {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.65rem;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(12 14 17 / 0.62);
+  color: #e8eaed;
+  font-size: 0.68rem;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.stage-btn {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: rgb(12 14 17 / 0.62);
+  color: #e8eaed;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s;
+}
+.stage-btn:hover {
+  background: rgb(12 14 17 / 0.85);
+}
+
+/* ---------- segmented controls ---------- */
+.seg {
+  display: inline-flex;
+  padding: 0.2rem;
+  gap: 0.15rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.seg button,
+.seg label {
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.seg button[aria-pressed='true'],
+.seg button[aria-selected='true'],
+.seg input:checked + label {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg input:focus-visible + label {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}

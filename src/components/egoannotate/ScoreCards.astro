@@ -1,0 +1,57 @@
+---
+import { countAttrs } from '@/lib/content';
+
+interface Props {
+  cards: readonly { value: string; label: string; note: string; primary?: boolean }[];
+  label: string;
+}
+const { cards, label } = Astro.props;
+---
+
+<dl class="scores" aria-label={label}>
+  {cards.map((c, i) => (
+    <div class:list={['score reveal', { primary: c.primary }]} style={`--d:${i * 70}ms`}>
+      <dt class="order-2 mt-1.5 font-medium tracking-tight text-ink">{c.label}</dt>
+      <dd class="order-1 tnum score-v" {...countAttrs(c.value)}>
+        {c.value}
+      </dd>
+      <dd class="order-3 label mt-1.5 leading-relaxed">{c.note}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .scores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 0;
+  }
+  .score {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.15rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .score.primary {
+    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+    background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  }
+  .score-v {
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .score.primary .score-v {
+    color: var(--accent);
+  }
+  @media (max-width: 900px) {
+    .scores {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

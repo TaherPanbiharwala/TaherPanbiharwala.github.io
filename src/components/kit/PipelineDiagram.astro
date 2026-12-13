@@ -1,0 +1,221 @@
+---
+/**
+ * Architecture diagram from frontmatter: nodes sit on a column/row grid, edges are routed
+ * between their ports. Edges draw themselves when scrolled into view, then a pulse travels
+ * along each one to show the direction of data flow.
+ */
+interface Node {
+  id: string;
+  label: string;
+  sub?: string;
+  col: number;
+  row: number;
+  kind: 'input' | 'step' | 'store' | 'output' | 'guard';
+}
+interface Props {
+  diagram: {
+    caption?: string;
+    columns: number;
+    nodes: Node[];
+    edges: { from: string; to: string }[];
+  };
+  accent?: string;
+}
+const { diagram, accent = 'var(--cyan)' } = Astro.props;
+
+const W = 232;
+const H = 66;
+const GX = 64;
+const GY = 40;
+const PAD = 14;
+const rows = Math.max(...diagram.nodes.map((n) => n.row)) + 1;
+const width = diagram.columns * W + (diagram.columns - 1) * GX + PAD * 2;
+const height = rows * H + (rows - 1) * GY + PAD * 2;
+const pos = (n: Node) => ({ x: PAD + n.col * (W + GX), y: PAD + n.row * (H + GY) });
+const byId = new Map(diagram.nodes.map((n) => [n.id, n]));
+
+const route = (a: Node, b: Node) => {
+  const A = pos(a);
+  const B = pos(b);
+  if (a.col === b.col) {
+    // vertical
+    const down = b.row > a.row;
+    const x = A.x + W / 2;
+    const y1 = down ? A.y + H : A.y;
+    const y2 = down ? B.y : B.y + H;
+    return `M ${x} ${y1} L ${x} ${y2}`;
+  }
+  const forward = b.col > a.col;
+  const x1 = forward ? A.x + W : A.x;
+  const x2 = forward ? B.x : B.x + W;
+  const y1 = A.y + H / 2;
+  const y2 = B.y + H / 2;
+  if (y1 === y2) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const mx = (x1 + x2) / 2;
+  return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+};
+// deterministic id (stable builds) that is unique per diagram on a page
+const uid = `pd-${diagram.nodes.map((n) => n.id).join('-')}`.slice(0, 48);
+---
+
+<figure class="diagram reveal" style={`--accent: ${accent}`}>
+  <div class="diagram-scroll">
+    <svg viewBox={`0 0 ${width} ${height}`} style={`min-width: ${Math.min(width, 760)}px`} role="img" aria-labelledby={`${uid}-desc`}>
+      <desc id={`${uid}-desc`}>
+        {diagram.edges.map((e) => `${byId.get(e.from)?.label} → ${byId.get(e.to)?.label}`).join('; ')}
+      </desc>
+      <defs>
+        <marker id={`${uid}-arrow`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 8 4 L 0 8 z" class="arrow" />
+        </marker>
+      </defs>
+      {
+        diagram.edges.map((e, k) => {
+          const a = byId.get(e.from);
+          const b = byId.get(e.to);
+          if (!a || !b) throw new Error(`Diagram edge ${e.from} → ${e.to} references a missing node`);
+          const d = route(a, b);
+          return (
+            <g style={`--k:${k}`}>
+              <path class="edge" d={d} pathLength="1" marker-end={`url(#${uid}-arrow)`} />
+              <path class="pulse" d={d} pathLength="1" />
+            </g>
+          );
+        })
+      }
+      {
+        diagram.nodes.map((n, k) => {
+          const { x, y } = pos(n);
+          return (
+            <g class:list={['nd', `nd-${n.kind}`]} style={`--k:${k}`} transform={`translate(${x} ${y})`}>
+              <rect width={W} height={H} rx="12" />
+              {n.kind === 'store' && <line x1="0" x2={W} y1="12" y2="12" class="store-line" />}
+              <text x="16" y={n.sub ? 29 : 38} class="nd-label">
+                {n.label}
+              </text>
+              {n.sub && (
+                <text x="16" y="48" class="nd-sub">
+                  {n.sub}
+                </text>
+              )}
+              <text x={W - 14} y="20" text-anchor="end" class="nd-kind">
+                {n.kind === 'step' ? '' : n.kind}
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+  {diagram.caption && <figcaption class="label mt-4 max-w-[70ch] leading-relaxed">{diagram.caption}</figcaption>}
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+  }
+  .diagram-scroll {
+    overflow-x: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .nd rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .nd-input rect {
+    stroke-dasharray: 4 4;
+  }
+  .nd-store rect,
+  .store-line {
+    stroke: var(--violet);
+  }
+  .nd-output rect {
+    stroke: var(--accent);
+    fill: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  }
+  .nd-guard rect {
+    stroke: var(--c-edge);
+    stroke-dasharray: 5 3;
+  }
+  .nd-label {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 560;
+    fill: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .nd-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    fill: var(--ink-3);
+  }
+  .nd-kind {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .arrow {
+    fill: var(--ink-3);
+  }
+  .pulse {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 0.05 0.95;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  /* entrance: nodes fade in, edges draw, then pulses start */
+  :global(.js) .diagram:not(.is-in) .nd {
+    opacity: 0;
+  }
+  :global(.js) .diagram:not(.is-in) .edge {
+    stroke-dashoffset: 1;
+  }
+  .nd {
+    transition: opacity 0.6s var(--ease-expo) calc(var(--k) * 70ms);
+  }
+  .edge {
+    transition: stroke-dashoffset 1s var(--ease-expo) calc(300ms + var(--k) * 90ms);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .diagram.is-in .pulse {
+      opacity: 1;
+      animation: pulse 2.6s linear infinite;
+      animation-delay: calc(1.2s + var(--k) * 0.35s);
+    }
+  }
+  @keyframes pulse {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

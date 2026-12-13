@@ -1,0 +1,155 @@
+---
+import Chapter from './Chapter.astro';
+import FileTree from './FileTree.astro';
+import Icon from '@/components/site/Icon.astro';
+import stats from '@/data/egoannotate/stats.json';
+import { handEval, captionEval } from '@/data/egoannotate/eval';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const t = stats.totals;
+const n = (v: number) => v.toLocaleString('en-US');
+const dataset = project.data.links.find((l) => l.href.includes('huggingface'))?.href;
+const code = project.data.links.find((l) => l.href.includes('github'))?.href;
+
+const contributions = [
+  {
+    title: 'An open egocentric dataset',
+    text: `${t.clips} face-free clips from a head-mounted GoPro: ${n(t.frames)} annotated frames, with hand landmarks for every frame and dense captions (${t.events} events, ${t.clips} clip summaries). Clean videos, overlay videos and hash-verified manifests, under CC-BY-4.0.`,
+    href: dataset,
+    cta: 'Hugging Face',
+    icon: 'si:huggingface',
+  },
+  {
+    title: 'An end-to-end, reproducible pipeline',
+    text: 'Privacy-first preparation, hand tracking with a left/right fix, and a three-layer caption format grounded in Ego4D, Ego-Exo4D and HD-EPIC. Every model call is checked, logged and resumable.',
+    href: code,
+    cta: 'GitHub',
+    icon: 'si:github',
+  },
+  {
+    title: 'Blind-first evaluation tools',
+    text: `Hands: ${n(handEval.frames)} frames checked, ${handEval.headline[0].value} of hands in the right place on the right side. Captions: ${captionEval.events} events checked, ${captionEval.headline[0].value} correct (self-graded, preliminary). Any future model can be scored with the same tools, without re-labelling.`,
+    href: '#evaluate',
+    cta: 'results',
+    icon: 'chart-bar',
+  },
+];
+
+const bibtex = `@dataset{panbiharwala2026egoannotate,
+  author    = {Panbiharwala, Taher and Barwaniwala, Zainab},
+  title     = {EgoAnnotate: A Dense Multi-Level Annotation Dataset for Egocentric Video},
+  year      = {2026},
+  publisher = {Hugging Face},
+  url       = {https://huggingface.co/datasets/TaherPanbiharwala/EgoAnnotate}
+}`;
+
+const next = [
+  ['Compare hand models', 'Score HaMeR and WiLoR with the same blind tool, against the same 1,012 frames.'],
+  [
+    'Face redaction at scale',
+    'Detect faces with a vision-language model and blur only those regions, instead of cutting by hand.',
+  ],
+  [
+    'Harden the caption numbers',
+    'Run the re-label check and a model comparison, so the caption results stop being preliminary.',
+  ],
+  [
+    'More tasks, more rigs',
+    'Longer procedures, more people and environments, and eventually glasses-style cameras.',
+  ],
+];
+---
+
+<Chapter
+  id="release"
+  n="08"
+  label="release"
+  title={'Open data, <span class="serif-accent">open</span> pipeline.'}
+  lead="Everything on this page is public: the dataset on Hugging Face and the pipeline on GitHub."
+>
+  <div class="grid gap-5 md:grid-cols-3">
+    {contributions.map((c, i) => (
+      <a href={c.href} class="card spot reveal contrib" style={`--d:${i * 80}ms`}>
+        <span class="label">{String(i + 1).padStart(2, '0')}</span>
+        <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{c.title}</span>
+        <span class="mt-3 block text-[0.92rem] leading-relaxed text-ink-2">{c.text}</span>
+        <span class="label mt-4 inline-flex items-center gap-1.5" style="color: var(--accent)">
+          <Icon name={c.icon} size={14} /> {c.cta} ↗
+        </span>
+      </a>
+    ))}
+  </div>
+
+  <div class="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <FileTree />
+    <div class="grid content-start gap-6">
+      <div class="ego-card reveal p-5">
+        <p class="label">license · use · limits</p>
+        <p class="mt-2 text-[0.9rem] leading-relaxed text-ink-2">
+          <strong class="text-ink">CC-BY-4.0.</strong> Built for research on hand-object interaction, activity
+          recognition and robot learning from human video. It is a small, owner-curated release: the captions
+          are model-generated and should be treated as annotations rather than ground truth, and each clip’s
+          manifest is the source of truth for curation boundaries.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="cite" class="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <div class="ego-card reveal p-5">
+      <p class="label">cite the dataset</p>
+      <p class="mt-2 text-[0.95rem] leading-relaxed text-ink-2">
+        Panbiharwala, T. &amp; Barwaniwala, Z. (2026).{' '}
+        <em class="text-ink">EgoAnnotate: A Dense Multi-Level Annotation Dataset for Egocentric Video.</em>{' '}
+        Hugging Face.
+      </p>
+      <button type="button" class="label copy-btn mt-4" data-copy={bibtex}>
+        <span data-copy-label>copy BibTeX</span>
+      </button>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <p class="label mb-3">what’s next</p>
+      <ol class="next">
+        {next.map(([title, text], i) => (
+          <li>
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+            <span>
+              <span class="font-medium text-ink">{title}.</span> <span class="text-ink-2">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .contrib {
+    display: block;
+    padding: 1.4rem 1.4rem 1.3rem;
+  }
+  .copy-btn {
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .copy-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .next {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .next li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    align-items: baseline;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+</style>

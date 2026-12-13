@@ -1,0 +1,183 @@
+---
+import Icon from './Icon.astro';
+
+const links = [
+  { href: '/#about', label: 'about', id: 'about' },
+  { href: '/#work', label: 'work', id: 'work' },
+  { href: '/#experience', label: 'experience', id: 'experience' },
+  { href: '/#updates', label: 'updates', id: 'updates' },
+  { href: '/resume', label: 'résumé', id: 'resume' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="site-nav" data-nav>
+  <div class="container-x flex h-16 items-center justify-between gap-6">
+    <a href="/" class="brand" aria-label="taher.p — Taher Panbiharwala, home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>
+        taher<span class="text-cyan">.</span>p
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex items-center gap-0.5">
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="nav-link"
+              data-spy={l.id === 'resume' ? undefined : l.id}
+              aria-current={path === `/${l.id}` ? 'page' : undefined}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1 md:hidden">
+      <button
+        class="icon-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+        data-menu-open
+      >
+        <Icon name="menu-2" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden data-menu>
+    <div class="container-x flex h-16 items-center justify-between">
+      <span class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          taher<span class="text-cyan">.</span>p
+        </span>
+      </span>
+      <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+    <ul class="container-x mt-10">
+      {links.map((l, i) => (
+        <li class="mobile-item" style={`--d:${80 + i * 55}ms`}>
+          <a href={l.href} class="mobile-link">
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  /* The glass lives on a pseudo-element: backdrop-filter on the header itself would make it the
+     containing block for the position:fixed mobile menu and clip the menu to the header's height. */
+  .site-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--bg) 62%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    transition: background-color 0.3s;
+  }
+  .site-nav:global(.is-scrolled) {
+    border-bottom-color: var(--line);
+  }
+  .site-nav:global(.is-scrolled)::before {
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 18px var(--glow);
+  }
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .nav-link:hover {
+    color: var(--ink);
+    background: var(--raised);
+  }
+  .nav-link[data-active],
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+  }
+  .nav-link[data-active]::after,
+  .nav-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.15rem;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: var(--cyan);
+  }
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+  }
+  .mobile-menu:not([hidden]) .mobile-item {
+    animation: menu-in 0.6s var(--ease-expo) both;
+    animation-delay: var(--d);
+  }
+  .mobile-link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/nav';
+</script>

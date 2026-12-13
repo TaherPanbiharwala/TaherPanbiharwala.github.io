@@ -1,0 +1,186 @@
+---
+/**
+ * Privacy cuts, drawn as a schematic from the deck's "Privacy cuts" slide. Totals are the deck's;
+ * cut positions are approximate. Both clips were held back from the v1 release, so no frames are shown.
+ */
+const clips = [
+  {
+    id: 'GX010057',
+    total: 271,
+    removed: 19.6,
+    segments: 13,
+    cuts: [
+      [22, 1.1],
+      [66, 1.1],
+      [84, 1.1],
+      [90, 1.1],
+      [127, 1.1],
+      [148, 1.1],
+      [151, 1.1],
+      [154, 1.1],
+      [158, 1.1],
+      [202, 7.5],
+      [215, 1.1],
+      [220, 1.1],
+    ],
+  },
+  {
+    id: 'GX010061',
+    total: 495,
+    removed: 6.7,
+    segments: 6,
+    cuts: [
+      [60, 1.0],
+      [235, 1.0],
+      [424, 1.7],
+      [429, 1.5],
+      [434, 1.5],
+    ],
+  },
+];
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+---
+
+<figure class="ledger ego-card reveal">
+  <figcaption class="mb-5">
+    <span class="font-medium tracking-tight text-ink">
+      Cut, don’t blur: removing every frame where a face is visible
+    </span>
+    <span class="label mt-1 block">Two raw clips, before release review · cut positions approximate</span>
+  </figcaption>
+  {clips.map((c) => (
+    <div class="row">
+      <div class="who">
+        <span class="font-medium text-ink">{c.id}</span>
+        <span class="label">{mmss(c.total)} min</span>
+      </div>
+      <div>
+        <p class="label mb-1.5">
+          <span class="cut-txt">{c.cuts.length} cuts</span> · {c.removed} s removed ·{' '}
+          <span class="keep-txt">{c.segments} segments kept</span>
+        </p>
+        <div
+          class="bar"
+          role="img"
+          aria-label={`${c.id}: ${c.cuts.length} cuts removing ${c.removed} seconds, leaving ${c.segments} segments`}
+        >
+          {c.cuts.map(([at, w], i) => (
+            <span
+              class="cut"
+              style={`left:${(at / c.total) * 100}%;width:${Math.max(0.45, (w / c.total) * 100)}%`}
+              title={`cut ${i + 1} · ≈${mmss(at)}`}
+            />
+          ))}
+        </div>
+        <div class="ticks" aria-hidden="true">
+          {Array.from({ length: Math.floor(c.total / 60) + 1 }, (_, m) => (
+            <span style={`left:${((m * 60) / c.total) * 100}%`}>{m}:00</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  ))}
+  <div class="legend label">
+    <span>
+      <i class="sw sw-cut"></i>removed (face visible)
+    </span>
+    <span>
+      <i class="sw sw-keep"></i>kept, annotated as separate segments
+    </span>
+    <span>Both clips were held back from the v1 release.</span>
+  </div>
+</figure>
+
+<style>
+  .ledger {
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.2rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding-block: 0.9rem 0.4rem;
+  }
+  .row + .row {
+    border-top: 1px dashed var(--line);
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-top: 1.3rem;
+  }
+  .bar {
+    position: relative;
+    height: 1.9rem;
+    border-radius: 6px;
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line));
+    background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+    overflow: hidden;
+  }
+  .cut {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #b91c1c;
+    transition: filter 0.2s;
+  }
+  .cut:hover {
+    filter: brightness(1.3);
+  }
+  .ticks {
+    position: relative;
+    height: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--ink-3);
+  }
+  .ticks span {
+    position: absolute;
+    top: 0.2rem;
+    transform: translateX(-50%);
+  }
+  .ticks span:first-child {
+    transform: none;
+  }
+  .cut-txt {
+    color: #b91c1c;
+  }
+  .keep-txt {
+    color: var(--accent);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-top: 0.9rem;
+  }
+  .sw {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    margin-right: 0.35rem;
+    vertical-align: -0.08rem;
+  }
+  .sw-cut {
+    background: #b91c1c;
+  }
+  .sw-keep {
+    background: color-mix(in oklab, var(--accent) 20%, var(--surface));
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--line));
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .who {
+      flex-direction: row;
+      gap: 0.6rem;
+      padding-top: 0;
+    }
+  }
+</style>

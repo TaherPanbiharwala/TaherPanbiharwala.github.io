@@ -1,0 +1,40 @@
+---
+import { countAttrs } from '@/lib/content';
+
+interface Props {
+  metrics: { value: string; label: string }[];
+  class?: string;
+}
+const { metrics, class: className } = Astro.props;
+---
+
+<dl class:list={['metric-grid', className]}>
+  {
+    metrics.map((m, i) => (
+      <div class="metric reveal" style={`--d:${i * 70}ms`}>
+        <dt class="label order-2 mt-2 leading-snug">{m.label}</dt>
+        <dd class="tnum order-1 text-[clamp(1.6rem,3vw,2.2rem)] font-medium tracking-tight text-ink" {...countAttrs(m.value)}>
+          {m.value}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--line);
+    gap: 1px;
+  }
+  .metric {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 1.4rem 1.3rem;
+    background: var(--surface);
+  }
+</style>

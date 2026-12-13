@@ -1,0 +1,242 @@
+---
+/**
+ * One real MediaPipe hand (src/data/egoannotate/keypoints.json, written by the prep script) as an explorable
+ * diagram: hover a finger group or a point to see its published x, y, z. scripts/ego/hand-keypoints.ts adds
+ * the hover readout; the full table is always available below.
+ */
+import kp from '@/data/egoannotate/keypoints.json';
+import { HAND_CONNECTIONS } from '@/scripts/ego/data';
+
+const GROUPS = [
+  { id: 'wrist', label: 'wrist', range: '0', idx: [0] },
+  { id: 'thumb', label: 'thumb', range: '1–4', idx: [1, 2, 3, 4] },
+  { id: 'index', label: 'index', range: '5–8', idx: [5, 6, 7, 8] },
+  { id: 'middle', label: 'middle', range: '9–12', idx: [9, 10, 11, 12] },
+  { id: 'ring', label: 'ring', range: '13–16', idx: [13, 14, 15, 16] },
+  { id: 'pinky', label: 'pinky', range: '17–20', idx: [17, 18, 19, 20] },
+];
+const JOINT = [
+  'wrist',
+  'CMC',
+  'MCP',
+  'IP',
+  'tip',
+  'MCP',
+  'PIP',
+  'DIP',
+  'tip',
+  'MCP',
+  'PIP',
+  'DIP',
+  'tip',
+  'MCP',
+  'PIP',
+  'DIP',
+  'tip',
+  'MCP',
+  'PIP',
+  'DIP',
+  'tip',
+];
+const groupOf = (i: number) => GROUPS.find((g) => g.idx.includes(i))!.id;
+
+// Image-space coordinates, keeping the 16:9 frame's proportions; fit into a padded viewBox.
+const P = kp.points.map(([x, y]) => [x * kp.aspect * 1000, y * 1000]);
+const xs = P.map((p) => p[0]);
+const ys = P.map((p) => p[1]);
+const pad = 34;
+const minX = Math.min(...xs) - pad;
+const minY = Math.min(...ys) - pad;
+const w = Math.max(...xs) - Math.min(...xs) + pad * 2;
+const h = Math.max(...ys) - Math.min(...ys) + pad * 2;
+const r = Math.max(w, h) / 80;
+
+const palm = new Set(['5-9', '9-13', '13-17']);
+const bones = HAND_CONNECTIONS.map(([a, b]) => ({ a, b, g: palm.has(`${a}-${b}`) ? 'palm' : groupOf(b) }));
+---
+
+<div class="kp ego-card reveal" data-keypoints style={`--kp: var(--hand-${kp.side})`}>
+  <div class="kp-grid">
+    <figure class="kp-fig">
+      <svg viewBox={`${minX} ${minY} ${w} ${h}`} role="img" aria-labelledby="kp-title" data-kp-svg>
+        <title id="kp-title">The 21 MediaPipe landmarks of a {kp.side} hand in frame {kp.frame} of {kp.clip}</title>
+        {bones.map((b) => (
+          <line x1={P[b.a][0]} y1={P[b.a][1]} x2={P[b.b][0]} y2={P[b.b][1]} class="bone" data-g={b.g} />
+        ))}
+        {P.map(([x, y], i) => (
+          <g class="pt" data-g={groupOf(i)} data-i={i}>
+            <circle cx={x} cy={y} r={i === 0 ? r * 1.35 : r} />
+            <circle cx={x} cy={y} r={r * 3} class="hit" />
+            <text x={x + r * 1.7} y={y - r * 1.1} style={`font-size:${r * 2.4}px`}>
+              {i}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <figcaption class="label mt-2">
+        {kp.clip} · frame {kp.frame} · {kp.side} hand · confidence {kp.confidence}
+      </figcaption>
+    </figure>
+
+    <div class="kp-side">
+      <div class="kp-legend" role="group" aria-label="Highlight a finger">
+        {GROUPS.map((g) => (
+          <button type="button" data-kp-group={g.id}>
+            <span class="label">{g.range}</span> {g.label}
+          </button>
+        ))}
+      </div>
+      <p class="kp-readout" data-kp-readout aria-live="polite">
+        Hover a point or a finger. Each point is x, y in image space (0–1) plus a relative depth z.
+      </p>
+      <div class="anatomy">
+        <p class="label mb-2">one hand, one frame</p>
+        <p class="anatomy-eq tnum">
+          21 × (x, y, z) = <strong>63</strong> numbers
+        </p>
+        <p class="label mt-1.5">+ confidence · + left/right slot · + track ID, × 30 frames a second</p>
+      </div>
+    </div>
+  </div>
+  <script
+    type="application/json"
+    data-kp-data
+    set:html={JSON.stringify({
+      points: kp.points,
+      joints: JOINT,
+      groups: GROUPS.map((g) => ({ id: g.id, range: g.range })),
+    })}
+  />
+</div>
+
+<style>
+  .kp {
+    padding: 1.3rem;
+  }
+  .kp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+  }
+  .kp-fig {
+    margin: 0;
+    padding: 0.6rem;
+    border-radius: 14px;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 22rem;
+  }
+  .bone {
+    stroke: var(--kp);
+    stroke-width: 3;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.25s;
+  }
+  .pt circle {
+    fill: var(--surface);
+    stroke: var(--kp);
+    stroke-width: 2.2;
+    vector-effect: non-scaling-stroke;
+    transition:
+      fill 0.2s,
+      opacity 0.25s;
+  }
+  .pt .hit {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
+  }
+  .pt text {
+    font-family: var(--font-mono);
+    fill: var(--ink-3);
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .pt {
+    transition: opacity 0.25s;
+  }
+  /* a finger is active: dim everything, then bring that finger's points and bones back */
+  svg[data-active] .bone,
+  svg[data-active] .pt {
+    opacity: 0.18;
+  }
+  svg[data-active='wrist'] [data-g='wrist'],
+  svg[data-active='thumb'] [data-g='thumb'],
+  svg[data-active='index'] [data-g='index'],
+  svg[data-active='middle'] [data-g='middle'],
+  svg[data-active='ring'] [data-g='ring'],
+  svg[data-active='pinky'] [data-g='pinky'] {
+    opacity: 1;
+  }
+  svg[data-active='wrist'] .pt[data-g='wrist'] circle:first-child,
+  svg[data-active='thumb'] .pt[data-g='thumb'] circle:first-child,
+  svg[data-active='index'] .pt[data-g='index'] circle:first-child,
+  svg[data-active='middle'] .pt[data-g='middle'] circle:first-child,
+  svg[data-active='ring'] .pt[data-g='ring'] circle:first-child,
+  svg[data-active='pinky'] .pt[data-g='pinky'] circle:first-child,
+  svg .pt.is-hot circle:first-child {
+    fill: var(--kp);
+  }
+  .kp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .kp-legend button {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .kp-legend button:hover,
+  .kp-legend button:focus-visible,
+  .kp-legend button[aria-pressed='true'] {
+    border-color: var(--kp);
+  }
+  .kp-readout {
+    margin-top: 1rem;
+    min-height: 3.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .anatomy {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .anatomy-eq {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .anatomy-eq strong {
+    color: var(--kp);
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .kp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/hand-keypoints';
+</script>

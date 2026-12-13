@@ -1,0 +1,601 @@
+---
+/**
+ * The dataset explorer: every v1 clip with the published hand landmarks drawn live, a multi-lane timeline of
+ * the published caption windows / events / hand states / track IDs / confidence, and a plain-language readout
+ * of what is happening at the current moment. All behaviour lives in scripts/ego/explorer.ts.
+ */
+import Icon from '@/components/site/Icon.astro';
+import clips from '@/data/egoannotate/clips.json';
+
+const INITIAL = 'GX010063';
+const first = clips.find((c) => c.id === INITIAL) ?? clips[0];
+const groups = [...new Set(clips.map((c) => c.group))];
+---
+
+<div class="explorer" data-explorer data-initial={first.id}>
+  <div class="gallery" role="group" aria-label="Choose a clip">
+    {groups.map((g) => (
+      <div class="g-group">
+        <span class="label g-label">{g}</span>
+        <div class="g-row">
+          {clips
+            .filter((c) => c.group === g)
+            .map((c) => (
+              <button
+                type="button"
+                class="g-item"
+                data-clip={c.id}
+                aria-pressed={c.id === first.id ? 'true' : 'false'}
+              >
+                <img
+                  src={`/data/egoannotate/${c.id}/thumb.jpg`}
+                  alt=""
+                  width="320"
+                  height="180"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="g-name">{c.activity}</span>
+                <span class="g-meta">
+                  {c.duration_s < 60
+                    ? `${c.duration_s} s`
+                    : `${Math.floor(c.duration_s / 60)}:${String(Math.round(c.duration_s % 60)).padStart(2, '0')} min`}{' '}
+                  · {c.events} events
+                </span>
+              </button>
+            ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="ex-main">
+    <div class="ex-left">
+      <div
+        class="ego-stage ex-stage"
+        data-ex-stage
+        style="--ar: 16 / 9"
+        tabindex="0"
+        aria-label="Clip player. Space plays or pauses; left and right arrows step one frame."
+      >
+        <video
+          muted
+          playsinline
+          preload="none"
+          poster={`/data/egoannotate/${first.id}/poster.jpg`}
+          aria-hidden="true"
+        ></video>
+        <canvas aria-hidden="true"></canvas>
+        <span class="stage-tag label" data-ex-tag>
+          {first.id} · {first.activity.toLowerCase()}
+        </span>
+        <span class="ex-loading label" data-ex-loading hidden>
+          loading…
+        </span>
+      </div>
+
+      <div class="ex-controls">
+        <button type="button" class="icon-btn ex-play" data-ex-play aria-label="Play">
+          <span data-icon-play>
+            <Icon name="player-play" size={18} />
+          </span>
+          <span data-icon-pause hidden>
+            <Icon name="player-pause" size={18} />
+          </span>
+        </button>
+        <button type="button" class="icon-btn" data-ex-step="-1" aria-label="Previous frame">
+          <Icon name="chevron-left" size={18} />
+        </button>
+        <button type="button" class="icon-btn" data-ex-step="1" aria-label="Next frame">
+          <Icon name="chevron-right" size={18} />
+        </button>
+        <span class="ex-time label tnum" data-ex-time aria-live="off">
+          00:00.0
+        </span>
+        <div class="seg ex-rate" role="group" aria-label="Playback speed">
+          <button type="button" data-ex-rate="0.5" aria-pressed="false">
+            0.5×
+          </button>
+          <button type="button" data-ex-rate="1" aria-pressed="true">
+            1×
+          </button>
+        </div>
+        <fieldset class="ex-toggles">
+          <legend class="sr-only">Overlay</legend>
+          <label>
+            <input type="checkbox" data-ex-overlay="landmarks" checked /> points
+          </label>
+          <label>
+            <input type="checkbox" data-ex-overlay="skeleton" checked /> skeleton
+          </label>
+          <label>
+            <input type="checkbox" data-ex-overlay="labels" checked /> L/R
+          </label>
+        </fieldset>
+      </div>
+    </div>
+
+    <aside class="ex-inspector ego-card" aria-label="What is happening at the current moment">
+      <p class="label ins-head" data-ins-head>
+        frame — · —
+      </p>
+      <p class="ins-now" data-ins-now>
+        Pick a clip and press play.
+      </p>
+      <dl class="ins-rows" data-ins-rows hidden>
+        <div>
+          <dt class="label">action</dt>
+          <dd data-ins="step"></dd>
+        </div>
+        <div>
+          <dt class="label hl">left hand</dt>
+          <dd data-ins="left"></dd>
+        </div>
+        <div>
+          <dt class="label hr">right hand</dt>
+          <dd data-ins="right"></dd>
+        </div>
+        <div>
+          <dt class="label">together</dt>
+          <dd data-ins="together"></dd>
+        </div>
+        <div>
+          <dt class="label">tool</dt>
+          <dd data-ins="tool"></dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="ex-timeline ego-card" data-ex-timeline>
+    <noscript>
+      <p class="label p-4">The timeline needs JavaScript.</p>
+    </noscript>
+  </div>
+
+  <div class="ex-minimap" data-ex-minimap></div>
+
+  <div class="ex-about">
+    <div>
+      <p class="label mb-2">clip summary · written by a text-only model from the window captions</p>
+      <p class="ex-summary" data-ex-summary>
+        {first.summary}
+      </p>
+    </div>
+    <div>
+      <p class="label mb-2">procedure steps</p>
+      <ol class="ex-steps" data-ex-steps></ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .explorer {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  /* ---------- gallery ---------- */
+  .gallery {
+    display: flex;
+    gap: 1.1rem;
+    overflow-x: auto;
+    padding-bottom: 0.6rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .g-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: none;
+  }
+  .g-label {
+    padding-left: 0.2rem;
+  }
+  .g-row {
+    display: flex;
+    gap: 0.55rem;
+  }
+  .g-item {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    width: 9.6rem;
+    padding: 0.35rem 0.35rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    text-align: left;
+    scroll-snap-align: start;
+    transition:
+      border-color 0.2s,
+      transform 0.4s var(--ease-expo);
+  }
+  .g-item img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--stage);
+  }
+  .g-name {
+    margin-top: 0.25rem;
+    padding-inline: 0.15rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .g-meta {
+    padding-inline: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+  .g-item:hover {
+    border-color: var(--line-strong);
+  }
+  .g-item[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  /* ---------- player + inspector ---------- */
+  .ex-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: start;
+  }
+  .ex-stage:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .ex-loading {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.65rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(12 14 17 / 0.62);
+    color: #e8eaed;
+  }
+  .ex-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.55rem;
+    margin-top: 0.65rem;
+  }
+  .ex-play {
+    border-color: var(--line-strong);
+  }
+  .ex-time {
+    min-width: 9.5rem;
+    color: var(--ink-2);
+  }
+  .ex-toggles {
+    display: flex;
+    gap: 0.7rem;
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-2);
+  }
+  .ex-toggles label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+  }
+  .ex-toggles input {
+    accent-color: var(--accent);
+  }
+
+  .ex-inspector {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    max-height: 34rem;
+    padding: 1rem 1rem 0.9rem;
+  }
+  .ins-head {
+    color: var(--ink-2);
+  }
+  .ins-now {
+    margin-top: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink);
+    min-height: 4.1em;
+  }
+  .ins-rows {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0.9rem 0 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+  }
+  .ins-rows > div {
+    display: grid;
+    grid-template-columns: 5.6rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .ins-rows .hl {
+    color: var(--hand-left);
+  }
+  .ins-rows .hr {
+    color: var(--hand-right);
+  }
+
+  /* ---------- timeline (lanes are built by the script) ---------- */
+  .ex-timeline {
+    --lane-label: 5.9rem;
+    position: relative;
+    padding: 0.9rem 1rem 0.8rem;
+  }
+  @media (max-width: 640px) {
+    .ex-timeline {
+      --lane-label: 4.3rem;
+      padding-inline: 0.7rem;
+    }
+  }
+  .ex-timeline :global(.tl-axis) {
+    position: relative;
+    height: 1.1rem;
+    margin-left: var(--lane-label);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-3);
+  }
+  .ex-timeline :global(.tl-tick) {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+  }
+  .ex-timeline :global(.tl-lane) {
+    display: grid;
+    grid-template-columns: var(--lane-label) minmax(0, 1fr);
+    align-items: center;
+    min-height: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+  .ex-timeline :global(.tl-name) {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-3);
+    padding-right: 0.6rem;
+    line-height: 1.2;
+  }
+  .ex-timeline :global(.tl-track) {
+    position: relative;
+    height: 1.45rem;
+    cursor: pointer;
+  }
+  .ex-timeline :global(.tl-track.tall) {
+    height: 2.3rem;
+  }
+  .ex-timeline :global(.tl-seg) {
+    position: absolute;
+    top: 0.12rem;
+    bottom: 0.12rem;
+    min-width: 3px;
+    overflow: hidden;
+    padding: 0 0.35rem;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    line-height: 1.22rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: left;
+    border: 1px solid transparent;
+  }
+  .ex-timeline :global(.tl-w) {
+    background: var(--raised);
+    color: var(--ink-2);
+    border-color: var(--line);
+  }
+  .ex-timeline :global(.tl-e) {
+    background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+    border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+    color: var(--ink);
+  }
+  .ex-timeline :global(.tl-seg.is-current) {
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+  .ex-timeline :global(.tl-c) {
+    color: #fff;
+  }
+  .ex-timeline :global(.tl-track-row) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0.95rem;
+  }
+  .ex-timeline :global(.tl-run) {
+    position: absolute;
+    top: 0.1rem;
+    bottom: 0.1rem;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 0.75rem;
+    padding-left: 0.25rem;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #fff;
+  }
+  .ex-timeline :global(.tl-run.l) {
+    background: var(--hand-left);
+  }
+  .ex-timeline :global(.tl-run.r) {
+    background: var(--hand-right);
+  }
+  .ex-timeline :global(.tl-run.alt) {
+    opacity: 0.62;
+  }
+  .ex-timeline :global(.tl-conf) {
+    position: absolute;
+    inset: 0.1rem 0;
+    width: 100%;
+    height: calc(100% - 0.2rem);
+    overflow: visible;
+  }
+  .ex-timeline :global(.tl-playhead) {
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0;
+    width: 0;
+    border-left: 1.5px solid var(--ink);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .ex-timeline :global(.tl-legend) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.8rem;
+    margin: 0.7rem 0 0 var(--lane-label);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-3);
+  }
+  .ex-timeline :global(.tl-legend i) {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    margin-right: 0.25rem;
+    vertical-align: -0.05rem;
+  }
+  /* contact-type palette (distinct from the green/pink hand colours) */
+  .explorer :global(.ct-grip) {
+    background: #0e7490;
+  }
+  .explorer :global(.ct-pinch) {
+    background: #6d28d9;
+  }
+  .explorer :global(.ct-push) {
+    background: #b45309;
+  }
+  .explorer :global(.ct-pull) {
+    background: #7c2d12;
+  }
+  .explorer :global(.ct-twist) {
+    background: #0f766e;
+  }
+  .explorer :global(.ct-slide) {
+    background: #475569;
+  }
+  .explorer :global(.ct-reach) {
+    background: #1d4ed8;
+  }
+  .explorer :global(.ct-release) {
+    background: #64748b;
+  }
+  .explorer :global(.ct-tap) {
+    background: #9333ea;
+  }
+  .explorer :global(.ct-none),
+  .explorer :global(.ct-null) {
+    background: repeating-linear-gradient(135deg, #cbd5e1 0 3px, #e2e8f0 3px 6px);
+    color: var(--ink-2) !important;
+  }
+
+  /* ---------- minimap ---------- */
+  .ex-minimap :global(.mm) {
+    position: relative;
+    height: 1.6rem;
+    border-radius: 8px;
+    background: var(--raised);
+    overflow: hidden;
+  }
+  .ex-minimap :global(.mm-e) {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    min-width: 2px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--ink-3) 55%, transparent);
+  }
+  .ex-minimap :global(.mm-e.in) {
+    background: var(--accent);
+  }
+  .ex-minimap :global(.mm-bracket) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .ex-minimap :global(.mm-pos) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1.5px solid var(--ink);
+    pointer-events: none;
+  }
+  .ex-minimap :global(.mm-caption) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-top: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+  .ex-minimap :global(.mm-caption a) {
+    color: var(--accent);
+  }
+
+  .ex-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.4rem;
+    margin-top: 0.4rem;
+  }
+  .ex-summary {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--ink);
+    max-width: 62ch;
+  }
+  .ex-steps {
+    list-style: decimal;
+    padding-left: 1.2rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .ex-steps :global(li + li) {
+    margin-top: 0.2rem;
+  }
+
+  @media (max-width: 960px) {
+    .ex-main,
+    .ex-about {
+      grid-template-columns: 1fr;
+    }
+    .ex-inspector {
+      max-height: 26rem;
+    }
+    .ex-toggles {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/explorer';
+</script>

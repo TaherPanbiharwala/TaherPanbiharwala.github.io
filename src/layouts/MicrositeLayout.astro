@@ -1,0 +1,37 @@
+---
+/**
+ * Layout for project microsites (tier: microsite): the shared site chrome from BaseLayout, the project's accent
+ * colour, chapter navigation and structured data. Each microsite page supplies its own hero and chapters.
+ */
+import BaseLayout from './BaseLayout.astro';
+import '@/styles/ego.css';
+import ChapterRail from '@/components/egoannotate/ChapterRail.astro';
+import type { Project } from '@/lib/content';
+import { profile } from '@/data/profile';
+
+interface Props {
+  project: Project;
+  chapters: { id: string; n: string; label: string }[];
+  /** extra JSON-LD objects (e.g. a schema.org Dataset) */
+  jsonLd?: object[];
+}
+const { project, chapters, jsonLd = [] } = Astro.props;
+const d = project.data;
+
+const work = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: d.title,
+  description: d.summary,
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+  dateCreated: d.sortDate.toISOString().slice(0, 10),
+};
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={[work, ...jsonLd]} page="microsite">
+  <div class="microsite" style={`--accent: var(--c-${d.cluster})`}>
+    <slot name="hero" />
+    <ChapterRail chapters={chapters} />
+    <slot />
+  </div>
+</BaseLayout>

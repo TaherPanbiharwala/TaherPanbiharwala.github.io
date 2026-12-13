@@ -1,0 +1,72 @@
+---
+import Chapter from './Chapter.astro';
+import Steps from './Steps.astro';
+import HandKeypoints from './HandKeypoints.astro';
+---
+
+<Chapter
+  id="hands"
+  n="04"
+  label="hands"
+  title={'21 points per hand, <span class="serif-accent">30 times</span> a second.'}
+  lead="A two-minute video looks like plenty of data to us. To a model it is only pixels, so the first annotation layer turns every visible hand into numbers."
+>
+  <Steps
+    label="Hand annotation pipeline"
+    steps={[
+      { title: 'Clean video', sub: '29.97 fps', kind: 'input' },
+      { title: 'MediaPipe Hand Landmarker', sub: '21 landmarks per hand · x, y, z' },
+      { title: 'Left / right assignment', sub: 'wrist continuity first', kind: 'check' },
+      { title: 'Track IDs', sub: 'new ID when a wrist teleports' },
+      { title: 'Hand data', sub: 'JSON + Parquet · one record per frame', kind: 'store' },
+      { title: 'Overlay video', sub: 'landmarks + captions burned in', kind: 'output' },
+    ]}
+  />
+
+  <div class="mt-14">
+    <HandKeypoints />
+  </div>
+
+  <div class="mt-14 grid gap-6 lg:grid-cols-3">
+    <div class="ego-card reveal p-6">
+      <p class="label">don’t trust a single label</p>
+      <p class="mt-3 text-[0.95rem] leading-relaxed text-ink-2">
+        MediaPipe was trained mostly on frontal and third-person views. From the wearer’s eyes it can swap
+        left and right, or call both hands “right”. So its handedness label only breaks the first tie: the
+        main signal is
+        <strong class="text-ink">wrist continuity</strong>, where each hand should stay close to where its
+        wrist was a frame ago.
+      </p>
+    </div>
+    <div class="ego-card reveal p-6" style="--d:80ms">
+      <p class="label">gaps stay gaps</p>
+      <p class="mt-3 text-[0.95rem] leading-relaxed text-ink-2">
+        If a wrist would have to teleport an implausible distance between two frames, a new{' '}
+        <strong class="text-ink">track ID</strong>
+        starts instead of pretending the motion was continuous. Frames with no hand are logged as explicit
+        gaps, never filled in.
+        <a href="#explore=GX010079&t=2" class="link-u" style="color: var(--accent)">
+          See the track lanes ↗
+        </a>
+      </p>
+    </div>
+    <div class="ego-card reveal p-6" style="--d:160ms">
+      <p class="label">thresholds are per clip</p>
+      <p class="mt-3 text-[0.95rem] leading-relaxed text-ink-2">
+        Detection confidence was tuned per clip: <strong class="text-ink">0.4</strong> kept up with
+        fast-moving hands, while <strong class="text-ink">0.55</strong> gave the cleanest skeletons on
+        household chores.
+      </p>
+    </div>
+  </div>
+
+  <div class="ego-callout reveal mt-8 max-w-[78ch]">
+    <strong>Why MediaPipe?</strong> It is small, fast on a CPU and one of the most widely used hand models,
+    which kept the annotation loop quick. Transformer-based GPU models such as HaMeR and WiLoR should do
+    better on hard poses; comparing against them is next.
+    <a href="#evaluate" class="link-u" style="color: var(--accent)">
+      Grade MediaPipe yourself
+    </a>{' '}
+    in chapter 07.
+  </div>
+</Chapter>

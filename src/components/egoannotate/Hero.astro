@@ -1,0 +1,186 @@
+---
+import Icon from '@/components/site/Icon.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import type { Project } from '@/lib/content';
+import stats from '@/data/egoannotate/stats.json';
+import clips from '@/data/egoannotate/clips.json';
+import { handEval, captionEval } from '@/data/egoannotate/eval';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const hero = clips[0];
+const t = stats.totals;
+const n = (v: number) => v.toLocaleString('en-US');
+
+const metrics = [
+  { value: String(t.clips), label: 'face-free clips' },
+  { value: n(t.frames), label: 'annotated frames' },
+  { value: String(t.events), label: 'atomic action events' },
+  { value: String(t.labels), label: 'unique action labels' },
+  { value: handEval.headline[0].value, label: 'hands in the right place, right side*' },
+  { value: captionEval.headline[0].value, label: 'captions correct*' },
+];
+const dataset = d.links.find((l) => l.href.includes('huggingface'));
+const code = d.links.find((l) => l.href.includes('github'));
+---
+
+<header class="ego-hero container-x pt-10 md:pt-14">
+  <a href="/#work" class="label link-u inline-flex items-center gap-1.5">
+    <Icon name="arrow-left" size={13} /> all work
+  </a>
+
+  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
+    <div>
+      <p class="label flex items-center gap-2">
+        <span class="live-dot" aria-hidden="true"></span>
+        project site · {d.kicker.toLowerCase()} · {d.date}
+      </p>
+      <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
+        {d.title}
+      </h1>
+      <p class="pitch mt-5">
+        Turning first-person video into{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">
+          robot-ready data.
+        </span>
+      </p>
+      <p class="lead mt-5">
+        Head-mounted footage of everyday tasks in; frame-level hand landmarks, dense action captions and
+        per-hand states out, plus the blind evaluation tools to check them. Released as an open, CC-BY-4.0
+        dataset.
+      </p>
+      <p class="label mt-5">Pipeline by Taher Panbiharwala · dataset built with Zainab Barwaniwala</p>
+      <div class="mt-7 flex flex-wrap gap-2">
+        {dataset && (
+          <a href={dataset.href} class="btn btn-primary">
+            <Icon name="si:huggingface" size={16} /> Dataset
+          </a>
+        )}
+        {code && (
+          <a href={code.href} class="btn btn-ghost">
+            <Icon name="si:github" size={16} /> Code
+          </a>
+        )}
+        <a href="#cite" class="btn btn-ghost">
+          <Icon name="quote" size={16} /> Cite
+        </a>
+      </div>
+    </div>
+
+    <figure class="teaser" data-ego-teaser data-clip={hero.id} transition:name={`glyph-${project.id}`}>
+      <div class="ego-stage" data-stage style="--ar: 16 / 9">
+        <video
+          muted
+          playsinline
+          loop
+          preload="none"
+          poster={`/data/egoannotate/${hero.id}/poster.jpg`}
+          aria-label={`${hero.activity}, filmed from the wearer's head, with the published hand landmarks drawn on top`}
+        ></video>
+        <canvas aria-hidden="true"></canvas>
+        <span class="stage-tag label">{hero.id} · live landmarks from the data</span>
+        <button class="stage-btn" type="button" data-t-toggle aria-label="Pause the clip">
+          <span data-icon-pause>
+            <Icon name="player-pause" size={16} />
+          </span>
+          <span data-icon-play hidden>
+            <Icon name="player-play" size={16} />
+          </span>
+        </button>
+      </div>
+      <figcaption class="ticker" aria-hidden="true">
+        <span class="ticker-time tnum" data-t-time>
+          00:00.0
+        </span>
+        <span class="ticker-step" data-t-step>
+          {hero.activity.toLowerCase()}
+        </span>
+        <span class="ticker-hands">
+          <span>
+            <span class="hand-dot-l"></span> <span data-t-left>left hand</span>
+          </span>
+          <span>
+            <span class="hand-dot-r"></span> <span data-t-right>right hand</span>
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <section class="mt-14 md:mt-16" aria-label="The v1 release in numbers">
+    <MetricGrid metrics={metrics} class="ego-metrics" />
+    <p class="label mt-4">
+      *{' '}
+      <a href="#evaluate" class="link-u" style="color: var(--accent)">
+        Blind-first evaluation
+      </a>{' '}
+      of
+      {n(handEval.frames)} frames and {captionEval.events} events. Caption grading is self-graded and
+      preliminary.
+    </p>
+  </section>
+</header>
+
+<style>
+  .pitch {
+    font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 22ch;
+  }
+  .teaser {
+    margin: 0;
+  }
+  .ticker {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 0.9rem;
+    align-items: baseline;
+    margin-top: 0.8rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-2);
+    min-height: 4.1rem;
+  }
+  .ticker-time {
+    color: var(--ink-3);
+  }
+  .ticker-step {
+    color: var(--ink);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ticker-hands {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+  }
+  :global(.ego-metrics) {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  @media (max-width: 1024px) {
+    :global(.ego-metrics) {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+  @media (max-width: 560px) {
+    :global(.ego-metrics) {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/ego/teaser';
+</script>

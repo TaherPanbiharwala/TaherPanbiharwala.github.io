@@ -1,0 +1,204 @@
+---
+import Chapter from './Chapter.astro';
+import PipelineDiagram from '@/components/kit/PipelineDiagram.astro';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+
+const solution = [
+  { href: '#collect', text: 'Recorded my own head-mounted footage of real tasks.' },
+  { href: '#hands', text: 'Built automatic hand tracking and dense, per-hand action captioning.' },
+  {
+    href: '#evaluate',
+    text: 'Created a human-labelled gold set to measure how accurate the annotations are.',
+  },
+  { href: '#release', text: 'Published the dataset openly on Hugging Face.' },
+];
+---
+
+<Chapter
+  id="why"
+  n="01"
+  label="why"
+  title={'Robots don’t need more video. They need <span class="serif-accent">annotated</span> video.'}
+>
+  <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Language models learned from the internet, and almost all of the internet’s video is filmed from a
+        third-person point of view. The next wave of AI — wearable assistants and humanoid robots — has to act
+        from its own point of view, where what matters is the hands, the object in them and the next thing to
+        reach for. That is
+        <strong>egocentric</strong> data: video seen through the eyes of the person doing the task.
+      </p>
+      <p>
+        Recording it is the easy part: put a camera on someone’s head and let them work. Collecting my own
+        footage taught me that what makes it useful is the <strong>annotation</strong> — where each hand is,
+        frame by frame, and what it is doing. Annotation is to robot data what RLHF was to language models:
+        the step that makes raw data teachable. The denser it is, the better the dataset.
+      </p>
+    </div>
+
+    <figure class="exo-ego ego-card reveal" aria-labelledby="exo-ego-cap">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="exo-ego-title">
+        <title id="exo-ego-title">
+          Left: a camera on a tripod films a person at a table from outside. Right: a camera on the person’s head looks down
+          at their two hands and the object they are holding.
+        </title>
+        <!-- third person -->
+        <g class="ill">
+          <path class="cone" d="M66 150 L168 82 L236 232 Z" />
+          <rect x="34" y="138" width="30" height="20" rx="4" class="cam" />
+          <circle cx="66" cy="148" r="5" class="cam" />
+          <path d="M49 158 L32 232 M49 158 L49 232 M49 158 L66 232" class="line" />
+          <circle cx="196" cy="108" r="16" class="line" />
+          <path
+            d="M196 124 L196 200 M196 148 L168 214 M196 148 L224 212 M196 200 L180 252 M196 200 L212 252"
+            class="line"
+          />
+          <path d="M120 232 L280 232" class="line" />
+          <rect x="185" y="219" width="24" height="12" rx="3" class="obj" />
+          <text x="150" y="282" text-anchor="middle" class="t">
+            third person
+          </text>
+          <text x="150" y="297" text-anchor="middle" class="ts">
+            the camera sees the person
+          </text>
+        </g>
+        <path d="M320 40 L320 270" class="divider" />
+        <!-- first person -->
+        <g class="ill">
+          <path class="cone cone-ego" d="M428 96 L448 232 L606 232 Z" />
+          <circle cx="404" cy="104" r="18" class="line" />
+          <rect x="414" y="86" width="20" height="13" rx="3" class="cam" />
+          <path d="M404 122 L404 200 M404 200 L392 252 M404 200 L420 252" class="line" />
+          <path d="M404 150 L486 216" class="line" />
+          <path d="M404 150 L534 212" class="line" />
+          <path d="M440 232 L620 232" class="line" />
+          <rect x="497" y="219" width="26" height="12" rx="3" class="obj" />
+          <circle cx="486" cy="216" r="6" class="hl" />
+          <circle cx="534" cy="212" r="6" class="hr" />
+          <text x="480" y="282" text-anchor="middle" class="t">
+            first person · egocentric
+          </text>
+          <text x="480" y="297" text-anchor="middle" class="ts">
+            the camera sees the hands
+          </text>
+        </g>
+      </svg>
+      <figcaption id="exo-ego-cap" class="label mt-3">
+        Robots and wearables see the world like the right-hand view: hands, objects, contact.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="mt-14 grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
+    <div class="ego-card reveal p-6 md:p-7">
+      <p class="label">the problem</p>
+      <p class="mt-3 text-[1.3rem] leading-snug font-medium tracking-tight text-ink">
+        Physical AI is data-starved, and the bottleneck is{' '}
+        <span class="serif-accent" style="color: var(--accent)">
+          annotation
+        </span>
+        , not recording.
+      </p>
+    </div>
+    <div class="ego-card reveal p-6 md:p-7" style="--d:80ms">
+      <p class="label">what I built</p>
+      <ol class="solution mt-3">
+        {solution.map((s, i) => (
+          <li>
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+            <a href={s.href} class="link-u">
+              {s.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  {project.data.diagram && (
+    <div class="mt-14">
+      <p class="label mb-5">
+        <span style="color: var(--accent)">◆</span> the pipeline at a glance
+      </p>
+      <PipelineDiagram diagram={project.data.diagram} accent={`var(--c-${project.data.cluster})`} />
+    </div>
+  )}
+</Chapter>
+
+<style>
+  .exo-ego {
+    margin: 0;
+    padding: 1.2rem 1.2rem 1rem;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .line {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cam {
+    fill: var(--ink);
+  }
+  .obj {
+    fill: var(--c-edge);
+  }
+  .cone {
+    fill: color-mix(in oklab, var(--ink-3) 10%, transparent);
+    stroke: var(--ink-3);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+  }
+  .cone-ego {
+    fill: color-mix(in oklab, var(--accent) 12%, transparent);
+    stroke: var(--accent);
+  }
+  .hl {
+    fill: var(--hand-left);
+  }
+  .hr {
+    fill: var(--hand-right);
+  }
+  .divider {
+    stroke: var(--line-strong);
+    stroke-dasharray: 3 5;
+  }
+  .t {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--ink);
+  }
+  .ts {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink-3);
+  }
+  .solution {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .solution li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr;
+    align-items: baseline;
+    color: var(--ink);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+</style>
