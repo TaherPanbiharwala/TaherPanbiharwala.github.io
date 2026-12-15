@@ -1,6 +1,5 @@
 ---
 import { profile } from '@/data/profile';
-import Icon from './Icon.astro';
 
 interface Props {
   /** Match the narrow reading column of the home and projects pages. */
@@ -10,20 +9,9 @@ const { narrow = false } = Astro.props;
 ---
 
 <footer class="mt-20 border-t border-line">
-  <div class:list={['container-x flex items-center justify-between gap-6 py-8', narrow && 'max-w-[50rem]']}>
+  <div class:list={['container-x py-8 text-center', narrow && 'max-w-[50rem]']}>
     <p class="text-sm text-ink-2">
-      © {new Date().getFullYear()} {profile.name}
+      © Copyright {new Date().getFullYear()} {profile.name}.
     </p>
-    <div class="flex items-center gap-1">
-      <a class="icon-btn" href={profile.links.github} aria-label="GitHub">
-        <Icon name="si:github" size={16} />
-      </a>
-      <a class="icon-btn" href={profile.links.linkedin} aria-label="LinkedIn">
-        <Icon name="si:linkedin" size={16} />
-      </a>
-      <a class="icon-btn" href={profile.links.huggingface} aria-label="Hugging Face">
-        <Icon name="si:huggingface" size={16} />
-      </a>
-    </div>
   </div>
 </footer>

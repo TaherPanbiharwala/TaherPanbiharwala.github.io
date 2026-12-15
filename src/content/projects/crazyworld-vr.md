@@ -11,7 +11,6 @@ glyph: ik
 skills: [csharp, unity, xr-toolkit, blender]
 links:
   - { label: Code, href: 'https://github.com/TaherPanbiharwala/CrazyWorld-VR', icon: 'si:github' }
-  - { label: UTC summer school, href: '/experience/utc', icon: 'school' }
 ---
 
 ## The idea

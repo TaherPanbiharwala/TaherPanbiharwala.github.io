@@ -8,7 +8,7 @@ import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/site/Icon.astro';
 import ProjectRow from '@/components/home/ProjectRow.astro';
-import { getSummerSchools, schoolDates, schoolHref, type SummerSchool } from '@/lib/content';
+import { getSummerSchools, schoolDates, type SummerSchool } from '@/lib/content';
 import { photosFor } from '@/lib/school-photos';
 
 export async function getStaticPaths() {
@@ -37,8 +37,8 @@ const photos = await Promise.all(
 
 <BaseLayout title={`${d.title}, ${d.short}`} description={d.summary} page="experience">
   <article class="container-x max-w-[50rem] pt-12 pb-8 md:pt-16">
-    <a href="/#experience" class="label link-u inline-flex items-center gap-1.5">
-      <Icon name="arrow-left" size={13} /> experience
+    <a href="/projects" class="label link-u inline-flex items-center gap-1.5">
+      <Icon name="arrow-left" size={13} /> all projects
     </a>
 
     <h1 class="title mt-8">
@@ -53,16 +53,11 @@ const photos = await Promise.all(
     {
       project && (
         <section class="mt-14" aria-labelledby="project-title">
-          <h2 id="project-title" class="sec-title">
-            Project
-          </h2>
-          <div class="mt-6">
-            <ProjectRow project={project} exclude={schoolHref(school)} />
-          </div>
+          <h2 id="project-title" class="sec-title">Project</h2>
+          <div class="mt-6"><ProjectRow project={project} /></div>
         </section>
       )
     }
-
     {
       photos.length > 0 && (
         <section class="mt-14" aria-labelledby="photos-title">

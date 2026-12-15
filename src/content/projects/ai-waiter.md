@@ -17,12 +17,6 @@ metrics:
 links:
   - { label: Code, href: 'https://github.com/TaherPanbiharwala/Waiter-chatbot', icon: 'si:github' }
   - {
-      label: Live demo,
-      href: 'https://taherpanbiharwala-samsung-prism-streamlit-app-hl7e7o.streamlit.app/',
-      icon: 'player-play',
-      note: may take ~30 s to wake,
-    }
-  - {
       label: Demo video,
       href: 'https://drive.google.com/drive/folders/1WTXjrST7-KWTxu8nUN0A-owtKpENCHNH?usp=sharing',
       icon: 'video',

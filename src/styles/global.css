@@ -486,3 +486,5 @@
     transition-duration: 0.01ms !important;
   }
 }
+html[data-page='home'] .site-nav > .container-x { max-width: 57rem; }
+html[data-page='home'] footer { margin-top: 2.5rem; }

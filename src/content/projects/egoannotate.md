@@ -13,8 +13,8 @@ cluster: vision
 glyph: hand
 skills: [python, computer-vision, mediapipe, vlms, opencv, ffmpeg, pydantic, sqlite, hf-hub]
 metrics:
-  - { value: '30,287', label: annotated frames }
-  - { value: '248', label: atomic action events }
+  - { value: '52,474', label: frame-level hand records }
+  - { value: '132', label: caption windows }
   - { value: '87.2%', label: hands right place + side (blind eval) }
   - { value: '13', label: face-free clips }
 links:
@@ -43,9 +43,9 @@ resume:
   href: 'https://github.com/TaherPanbiharwala/EgoAnnotate'
   bullets:
     - 'Built an open-source pipeline that transforms egocentric video into temporally grounded hand-motion and activity annotations for robotics and embodied-AI research.'
-    - 'Generated 30,287 frame-level hand records across 13 curated clips using 30-FPS MediaPipe tracking, 21 3D landmarks per hand, and wrist-continuity checks.'
-    - 'Designed a VLM schema for activity, atomic actions, and per-hand state; added validation plus resumable cost, latency, and provenance logging across 174 six-second windows.'
-    - 'Released a 13-video, 3.5GB CC-BY-4.0 dataset on Hugging Face, with face-redacted video, synchronized JSON/Parquet hand landmarks, dense captions, and SHA-256 provenance.'
+    - 'Generated 52,474 frame-level hand records across 13 curated clips using 30-FPS MediaPipe tracking, 21 3D landmarks per hand, and wrist-continuity checks.'
+    - 'Designed a VLM schema for activity, atomic actions, and per-hand state; added validation plus resumable cost, latency, and provenance logging across 132 six-second windows.'
+    - 'Released a 13-video, 4.3GB CC-BY-4.0 dataset on Hugging Face, with face-redacted video, synchronized JSON/Parquet hand landmarks, dense captions, and SHA-256 provenance.'
 ---
 
 EgoAnnotate turns head-mounted video of everyday tasks into frame-level hand landmarks, dense three-layer captions and

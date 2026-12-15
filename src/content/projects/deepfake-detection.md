@@ -15,7 +15,6 @@ metrics:
   - { value: '88.9%', label: validation accuracy }
 links:
   - { label: Code, href: 'https://github.com/TaherPanbiharwala/Deepfake-Detection', icon: 'si:github' }
-  - { label: NUS summer school, href: '/experience/nus', icon: 'school' }
 ---
 
 ## The problem

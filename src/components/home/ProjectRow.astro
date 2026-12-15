@@ -11,12 +11,13 @@ interface Props {
   project: Project;
   /** Leave out a link to this address (a summer-school page doesn't link to itself). */
   exclude?: string;
+  href?: string;
 }
-const { project, exclude } = Astro.props;
+const { project, exclude, href: destination } = Astro.props;
 const d = project.data;
-const href = projectHref(project);
+const href = destination ?? projectHref(project);
 const results = d.metrics.slice(0, 2);
-const links = [{ label: d.tier === 'microsite' ? 'Project site' : 'Project page', href }, ...d.links].filter(
+const links = [{ label: 'Project page', href }, ...d.links].filter(
   (l) => l.href !== exclude,
 );
 ---

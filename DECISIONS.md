@@ -9,13 +9,15 @@
 
 ## Current state
 
-The live site still runs the Dec 12 build (`cfbbb20`). Changes from Dec 13–14 are committed locally on `main` and not yet pushed/deployed.
+The Dec 14 portfolio updates are being published to `main`; GitHub Actions deploys the site after the push. Check the workflow for its current status.
+
+The Dec 14 update includes the revised About and Projects pages, summer school navigation, and recent copy edits.
 
 | Item | Status |
 | --- | --- |
-| Live site | [taherpanbiharwala.github.io](https://taherpanbiharwala.github.io), built from commit `cfbbb20` on Dec 12 |
-| What the live site shows | The old home page: animated hero, skill graph, updates timeline and the "holds up" headings |
-| Committed locally, not yet pushed | The simpler academic-style home page, updated bio/research interests/internship line, `/projects` page, profile photo, updates removed, new share image, NUS and UTC summer schools with photos and `/experience/*` pages, `Deepfake Detection` and `CrazyWorld VR` as main projects, and `DECISIONS.md` |
+| Live site | [taherpanbiharwala.github.io](https://taherpanbiharwala.github.io), published by GitHub Actions from `main` |
+| Deployment | Check the latest GitHub Actions run for the build and deployment status |
+| Website updates | The simpler academic-style home page, updated bio/research interests/internship line, `/projects` page, profile photo, updates removed, new share image, NUS and UTC summer schools with photos and `/experience/*` pages, `Deepfake Detection` and `CrazyWorld VR` as main projects, and `DECISIONS.md` |
 | Repository | [TaherPanbiharwala/TaherPanbiharwala.github.io](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io), public, branch `main` |
 | Project folder | `~/Desktop/Portofolio ` (the name ends with a space) |
 | Run it locally | `npm run dev`, then open http://localhost:4321 |
@@ -54,13 +56,14 @@ These rules apply to every change, in every session, until you change them.
 
 ## Where things live
 
-The site has 12 pages: home, Projects, Résumé, the EgoAnnotate project site, five standard project pages, two summer-school pages, and a 404 page.
+The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate project site, five standard project pages, two summer-school pages, and a 404 page.
 
 | To change | Edit |
 | --- | --- |
 | Name, the line under it, bio paragraphs, research interests, internship line, contact links, education | `src/data/profile.ts` |
 | Your photo | `src/assets/profile/photo.jpg` (the uncropped original is in `.tooling/downloads/photo/`) |
-| Home page layout: intro, Selected projects, Experience & education | `src/pages/index.astro` and `src/components/home/` |
+| About page | `src/pages/index.astro` and `src/components/home/Intro.astro` |
+| Education and experience on About | `src/components/home/Background.astro`; official logo assets and sources in `public/logos/` |
 | The six main projects: title, summary, results, links, dates | `src/content/projects/`: `egoannotate.md`, `companybrain.md`, `plant-disease.md`, `ai-waiter.md`, `deepfake-detection.md`, `crazyworld-vr.md` |
 | Projects page | `src/pages/projects/index.astro` |
 | "More projects" list (9 shown, `Etch-A-Sketch` hidden) | `src/content/archive.json` (`npm run sync:github` adds new public repos there as hidden) |
@@ -79,10 +82,12 @@ The site has 12 pages: home, Projects, Résumé, the EgoAnnotate project site, f
 
 ## Decisions
 
-There are 38 decisions recorded so far: 28 are **In force** and 10 were later **Replaced**. (The standing rules under *Ground rules* are not repeated here.) Newest first.
+There are 39 decisions recorded so far: 28 are **In force** and 11 were later **Replaced**. (The standing rules under *Ground rules* are not repeated here.) Newest first.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 14 | Use robot perception in place of robot learning across the site | Your wording preference | In force |
+| Dec 14 | Compact background on About: VIT centred above Xibotix, NUS and UTC, using official logos; no Experience tab | Your approved preview; summer-school detail pages remain linked | In force |
 | Dec 14 | `Research interests:` set to `Embodied AI, Robot Learning, Video Understanding, Vision-Language Models, and Multimodal Learning` | Your choice — tightens focus around physical AI, robotics, and multimodal video | In force |
 | Dec 14 | `Research interests:` line restored below the bio (`egocentric video, robot-learning data, video understanding, retrieval-augmented generation, LLMs on edge devices`) | Your request — matches the academic homepage layout (list updated later on Dec 14) | Replaced |
 | Dec 14 | Internship line: `"I'm looking for internships in robot learning, video understanding, and applied LLM systems. If you're working on something similar, feel free to reach out by email."` | Your choice (Option 4 without `egocentric`, keeping `video understanding` broad) | In force |
@@ -104,7 +109,7 @@ There are 38 decisions recorded so far: 28 are **In force** and 10 were later **
 | Dec 13 | The phone number appears only on the résumé page and PDF | The big contact block left the home page | In force |
 | Dec 13 | Everything else is on separate pages: a Projects page (`/projects`) with a "More projects" list | Your choice, as on the reference site | In force |
 | Dec 13 | All four main projects are on the home page: EgoAnnotate, CompanyBrain, Plant Disease, AI Waiter | Your choice. Replaced on Dec 14 by six main projects | Replaced |
-| Dec 13 | The home page is organised like `agrawalamod.github.io`: intro, Selected projects, Experience & education | The old page was busy and its slogans said nothing | In force |
+| Dec 13 | The home page is organised like `agrawalamod.github.io`: intro, Selected projects, Experience & education | The old page was busy and its slogans said nothing | Replaced |
 | Dec 13 | Your photo sits beside the bio, cropped to head and upper body | The reference site pairs the bio with a photo, and a full-length shot would be too small there | In force |
 | Dec 13 | No updates anywhere: no home section, no updates page, no nav link | Your request | In force |
 | Dec 13 | Vellore Institute of Technology is plain text, not a link | Your request | In force |
@@ -130,6 +135,28 @@ Changes up to Dec 12 are live, in commit `cfbbb20`. Everything dated Dec 13 or l
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 14 | Plant Disease weighted F1 retained | Your choice: use 50.1% as stated in the résumé, despite the GitHub README reporting 47%. |
+| Dec 14 | EgoAnnotate listing and web résumé aligned with PDF | Per your choice, use 52,474 hand records, 132 caption windows and 4.3 GB as in the PDF. The microsite’s v1 release data remains 30,287 records, 174 windows and 3.5 GB; these figures describe a different set and still need reconciliation. |
+| Dec 14 | EgoAnnotate link label updated | Changed “Project site” to “Project page” on the project listing. |
+| Dec 14 | Summer school project navigation updated | Project entries open the summer-school page, with the project section and link to details above the photos. Removed separate summer-school links from the project entries. |
+| Dec 14 | AI Waiter live demo link removed | Removed the inactive deployment link from the project entry and page. |
+| Dec 14 | Project separators and hover | Reverted compact Projects spacing, added a divider after each project and highlighted the entire row on hover or keyboard focus. |
+| Dec 14 | Projects heading simplified | Removed the introductory sentence and redundant “Main projects” heading. |
+| Dec 14 | More projects removed | Removed the smaller projects list from the Projects page, along with its introductory text. |
+| Dec 14 | Footer simplified | Replaced the footer icons with a centred copyright line, following your reference. |
+| Dec 14 | Summer school links removed from About | Removed the links under NUS and UTC in the background section. |
+| Dec 14 | NUS logo spacing corrected | Limited the logo height so its entry aligns with Xibotix and UTC. |
+| Dec 14 | About layout made more compact | Applied the approved preview: a wider column, tighter spacing and a larger profile photo. |
+| Dec 14 | Contact invitation shortened | Changed the closing sentence to “Feel free to reach out.” |
+| Dec 14 | Research interests punctuation updated | Removed the comma before “and Multimodal Learning.” |
+| Dec 14 | Robot perception wording updated | Changed robot learning references across the bio, internship line, research interests, metadata and EgoAnnotate page. |
+| Dec 14 | Contact links centred | Centred the Email, GitHub, LinkedIn, Hugging Face and CV links beneath the bio. |
+| Dec 14 | Compact background added to About | Added education above three experience entries with official logos, removed Experience navigation and redirected `/experience` to `/#experience`; summer-school return links point there too. |
+| Dec 14 | Xibotix bio wording updated | Described Manoo, its offline RAG pipeline and locally running quantized Qwen 2.5 model using your wording. |
+| Dec 14 | EgoAnnotate bio updated | Used your wording to describe the pipeline and the 13 clips released as a public dataset. |
+| Dec 14 | Bio projects formatted as bullets | Listed EgoAnnotate and CompanyBrain under “My recent projects are” for easier scanning. |
+| Dec 14 | Navigation label simplified | Changed `résumé` to `resume` in the navigation. |
+| Dec 14 | Experience page added | Moved Experience & education to `/experience`, added navigation and updated summer-school return links. Removed Selected projects from About; projects remain on `/projects`. |
 | Dec 14 | Research interests updated | Updated `profile.interests` in `src/data/profile.ts` and Oxford-comma formatting in `src/components/home/Intro.astro` to render `Embodied AI, Robot Learning, Video Understanding, Vision-Language Models, and Multimodal Learning.` |
 | Dec 14 | Research interests line added back | Restored `profile.interests` in `src/data/profile.ts` and rendered `Research interests:` in `src/components/home/Intro.astro` |
 | Dec 14 | Internship status line elaborated | Updated `status` in `src/data/profile.ts` to `"I'm looking for internships in robot learning, video understanding, and applied LLM systems. If you're working on something similar, feel free to reach out by email."` |
@@ -179,7 +206,7 @@ Changes up to Dec 12 are live, in commit `cfbbb20`. Everything dated Dec 13 or l
 
 ### Needs your answer
 
-- [ ] Deploy the changes from Dec 13 and Dec 14. Everything dated Dec 13 or later in the change log is waiting on your Mac.
+- [x] Push the Dec 13 and Dec 14 website updates to `main` for GitHub Pages deployment.
 - [ ] Write about the NUS and UTC summer schools. The photos are in, but each page has only a one-line opener so far (`src/content/summer-schools/nus.md` and `utc.md`).
 - [ ] NUS programme name and dates: your certificate photo shows the **Global Academic Internship Programme**, **8–29 June 2024**. The site says `"Summer school"` and `Jun 2024 – Jul 2024`.
 - [ ] Check the photo captions. Château de Chantilly was identified from the photo, and the Universal Studios Singapore photo was moved from the France batch to the NUS page.
@@ -193,7 +220,7 @@ Changes up to Dec 12 are live, in commit `cfbbb20`. Everything dated Dec 13 or l
 - [x] Xibotix latency: the deck says `5–7 s` to under `3 s`; the site and résumé say `3–5 s` to `1.5–3 s`. — *Confirmed Dec 14: bio uses `3–5 seconds to 1.5–3 seconds` (matching résumé PDF and `xibotix.md`).*
 - [ ] Xibotix dates: the deck says `Nov–Dec 2025`; the site says `Nov 2025 – Jan 2026`.
 - [ ] Project dates: the deck says EgoAnnotate `Jun 2026` and CompanyBrain `Jul 2026`; the site says `Sep 2026` and `Aug – Sep 2026`.
-- [ ] Plant Disease weighted F1: the résumé says `50.1%`; the repo README says `47%`.
+- [x] Plant Disease weighted F1: use `50.1%` from the résumé; the repo README says `47%`.
 - [ ] AI Waiter credit: the project page already says `"Team Biscuit, VIT Vellore"`. Keep it, or name your teammates instead?
 - [ ] The Drive link on `"AI Intern"` in your résumé: what it is, and whether it should be public.
 - [ ] `GX010057` on Hugging Face: about `0.8 GB` of its video and annotations are public but not part of the v1 release. Remove it, or add it to the release?

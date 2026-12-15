@@ -41,7 +41,7 @@ const links = [
 ];
 const interestsText =
   profile.interests.length > 1
-    ? `${profile.interests.slice(0, -1).join(', ')}, and ${profile.interests.at(-1)}`
+    ? `${profile.interests.slice(0, -1).join(', ')} and ${profile.interests.at(-1)}`
     : (profile.interests[0] ?? '');
 ---
 
@@ -62,17 +62,29 @@ const interestsText =
         src={photo}
         alt={`Photo of ${profile.name}`}
         widths={[200, 280, 380]}
-        sizes="(min-width: 640px) 13rem, 10rem"
+        sizes="(min-width: 640px) 15rem, 10rem"
         formats={['avif', 'webp']}
         class="photo"
         loading="eager"
         fetchpriority="high"
       />
     )}
-    {profile.bio.map((para) => (
+    {profile.bio.map((para, i) => (
+      <>
+      {i === 1 && (
+        <div class="recent-projects">
+          <p>My recent projects are:</p>
+          <ul>
+            {profile.recentProjects.map((project) => (
+              <li>{pieces(project).map((p) => (p.href ? <a href={p.href} class="text-link" set:text={p.text} /> : p.text))}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p>
         {pieces(para).map((p) => (p.href ? <a href={p.href} class="text-link" set:text={p.text} /> : p.text))}
       </p>
+      </>
     ))}
     <p>
       <strong class="font-semibold text-ink">Research interests:</strong> {interestsText}.
@@ -103,20 +115,20 @@ const interestsText =
 
 <style>
   .name {
-    font-size: clamp(2.3rem, 5.4vw, 3.2rem);
+    font-size: clamp(2.2rem, 4.5vw, 2.85rem);
     line-height: 1.05;
     letter-spacing: -0.035em;
     color: var(--ink);
   }
   .subtitle {
-    margin-top: 0.6rem;
+    margin-top: 0.4rem;
     font-size: 1.05rem;
     color: var(--ink-2);
   }
   .bio {
-    margin-top: 2rem;
-    font-size: 1.0625rem;
-    line-height: 1.72;
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.52;
     color: var(--ink-2);
   }
   .bio::after {
@@ -124,8 +136,18 @@ const interestsText =
     display: block;
     clear: both;
   }
-  .bio > p + p {
-    margin-top: 1.05rem;
+  .bio > p + p,
+  .bio > .recent-projects,
+  .bio > .recent-projects + p {
+    margin-top: 0.7rem;
+  }
+  .recent-projects ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin-top: 0.25rem;
+  }
+  .recent-projects li + li {
+    margin-top: 0.25rem;
   }
   .bio :global(.photo) {
     display: block;
@@ -139,13 +161,14 @@ const interestsText =
   @media (min-width: 640px) {
     .bio :global(.photo) {
       float: right;
-      width: 13rem;
-      margin: 0.35rem 0 1.2rem 2rem;
+      width: 15rem;
+      margin: 0.35rem 0 1.2rem 1.5rem;
     }
   }
   .links {
-    margin-top: 1.8rem;
+    margin-top: 1.15rem;
     font-size: 1.0625rem;
+    text-align: center;
   }
   .sep {
     margin-inline: 0.45rem;

@@ -1,110 +1,76 @@
 ---
-/** Experience and education as a plain list: dates on the left, role and one line on the right. */
-import { getExperience, getProjects, getSummerSchools, projectHref, schoolDates, schoolHref } from '@/lib/content';
+import { getExperience, getSummerSchools } from '@/lib/content';
 import { profile } from '@/data/profile';
 
-/** One plain sentence for a role's latency result, if it has one. */
-const latency = (l?: { before: number[]; after: number[] }) =>
-  l ? ` Cut end-to-end latency from ${l.before[0]}–${l.before[1]} s to ${l.after[0]}–${l.after[1]} s.` : '';
-
-const projects = await getProjects();
-// Jobs and summer schools in one list, newest first; education closes it.
+const roles = await getExperience();
+const schools = await getSummerSchools();
+const xibotix = roles.find((role) => role.id === 'xibotix');
 const entries = [
-  ...(await getExperience()).map((r) => ({
-    sort: r.data.sortDate.valueOf(),
-    when: `${r.data.start} – ${r.data.end}`,
-    what: r.data.role,
-    org: r.data.org,
-    line: r.data.summary + latency(r.data.latency),
-    links: r.data.links,
-  })),
-  ...(await getSummerSchools()).map((s) => {
-    const project = projects.find((p) => p.id === s.data.project.id);
-    return {
-      sort: s.data.sortDate.valueOf(),
-      when: schoolDates(s),
-      what: s.data.title,
-      org: `${s.data.short} ${s.data.place}`,
-      line: s.data.summary,
-      links: [
-        { label: 'About the summer school', href: schoolHref(s) },
-        ...(project ? [{ label: 'Project page', href: projectHref(project) }] : []),
-      ],
-    };
+  ...(xibotix ? [{
+    id: 'xibotix',
+    logo: '/logos/xibotix.png',
+    alt: 'Xibotix',
+    role: xibotix.data.role,
+    org: xibotix.data.org,
+    description: 'Offline RAG assistant for the humanoid robot Manoo',
+    dates: `${xibotix.data.start} – ${xibotix.data.end}`,
+  }] : []),
+  ...['nus', 'utc'].flatMap((id) => {
+    const school = schools.find((s) => s.id === id);
+    return school ? [{
+      id,
+      logo: `/logos/${id}.${id === 'utc' ? 'svg' : 'jpg'}`,
+      alt: school.data.org,
+      role: school.data.title,
+      org: id === 'nus' ? 'NUS, Singapore' : 'UTC, France',
+      description: id === 'nus' ? 'Deep learning and deepfake detection' : 'Picasso-inspired VR scene',
+      dates: 'Summer 2024',
+    }] : [];
   }),
-].sort((a, b) => b.sort - a.sort);
-const edu = profile.education;
+];
 ---
 
-<section id="experience" class="mt-16" aria-labelledby="experience-title">
-  <h2 id="experience-title" class="sec-title">
-    Experience &amp; education
-  </h2>
-  <ul class="entries">
-    {entries.map((e) => (
-      <li>
-        <p class="when tnum">{e.when}</p>
-        <div>
-          <p class="what">
-            {e.what}, <span class="font-normal">{e.org}</span>
-          </p>
-          <p class="line">{e.line}</p>
-          {e.links.length > 0 && (
-            <p class="line">
-              {e.links.map((l, i) => (
-                <>
-                  {i > 0 && <span class="text-ink-3"> · </span>}
-                  <a href={l.href} class="text-link" set:text={l.label} />
-                </>
-              ))}
-            </p>
-          )}
-        </div>
-      </li>
+<section id="experience" class="background" aria-label="Experience and education">
+  <article class="education" aria-label="Education">
+    <div class="logo"><img src="/logos/vit.webp" alt="Vellore Institute of Technology" width="2560" height="820" loading="lazy" /></div>
+    <p>{profile.education.degree}</p>
+    <h2>{profile.education.short}</h2>
+    <p class="dates">2023 – 2027</p>
+  </article>
+  <div class="entries">
+    {entries.map((entry) => (
+      <article>
+        <div class:list={['logo', entry.id]}><img src={entry.logo} alt={entry.alt} loading="lazy" /></div>
+        <p class="role">{entry.role}</p>
+        <h2>{entry.org}</h2>
+        <p>{entry.description}</p>
+        <p class="dates">{entry.dates}</p>
+      </article>
     ))}
-    <li>
-      <p class="when tnum">
-        {edu.start} – {edu.end}
-      </p>
-      <div>
-        <p class="what">
-          {edu.degree}, <span class="font-normal">{edu.school}</span>
-        </p>
-        <p class="line">CGPA {edu.cgpa} / 10.</p>
-      </div>
-    </li>
-  </ul>
+  </div>
 </section>
 
 <style>
-  .entries {
-    display: grid;
-    gap: 1.4rem;
-    margin-top: 1.4rem;
-  }
-  .entries > li {
-    display: grid;
-    gap: 0.2rem;
-  }
-  @media (min-width: 640px) {
-    .entries > li {
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      gap: 1.5rem;
-    }
-  }
-  .when {
-    font-size: 0.93rem;
-    color: var(--ink-3);
-    padding-top: 0.1rem;
-  }
-  .what {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .line {
-    margin-top: 0.25rem;
+  .background {
+    scroll-margin-top: 5rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    text-align: center;
     font-size: 0.98rem;
-    line-height: 1.65;
+    line-height: 1.5;
     color: var(--ink-2);
+  }
+  .education { max-width: 23rem; margin-inline: auto; }
+  .logo { height: 4.5rem; margin-bottom: 0.65rem; display: flex; align-items: center; justify-content: center; }
+  .logo img { display: block; width: auto; height: auto; max-width: min(100%, 11rem); max-height: 5rem; object-fit: contain; }
+  .education .logo img { max-width: 15rem; }
+  .logo.nus img { max-height: 4.5rem; }
+  h2 { font-size: inherit; font-weight: 600; color: var(--ink); }
+  .dates { margin-top: 0.4rem; font-style: italic; }
+  .entries { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 1.5rem; }
+  .entries article { min-width: 0; max-width: 20rem; margin-inline: auto; }
+  @media (min-width: 640px) {
+    .entries { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
   }
 </style>

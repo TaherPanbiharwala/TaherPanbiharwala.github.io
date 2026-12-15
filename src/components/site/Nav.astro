@@ -11,13 +11,12 @@ const { narrow = false } = Astro.props;
 const links = [
   { href: '/', label: 'about' },
   { href: '/projects', label: 'projects' },
-  { href: '/resume', label: 'résumé' },
+  { href: '/resume', label: 'resume' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isHome = path === '/';
 // exact page → aria-current; a page inside a section (e.g. /projects/egoannotate) → just highlighted.
-// The summer-school pages (/experience/…) count as "about", where the experience list lives.
-const inSection = (href: string) => (href === '/' ? path.startsWith('/experience/') : path.startsWith(`${href}/`));
+const inSection = (href: string) => href === '/' ? path.startsWith('/experience/') : path.startsWith(`${href}/`);
 const state = (href: string) => (path === href ? 'page' : inSection(href) ? 'section' : undefined);
 const width = narrow ? 'max-w-[50rem]' : '';
 ---
