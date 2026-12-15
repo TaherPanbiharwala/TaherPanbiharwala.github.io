@@ -1,0 +1,87 @@
+---
+/**
+ * EgoAnnotate's thumbnail: a real frame from the dataset (GX010078, frame 1555) with that frame's published
+ * MediaPipe hand skeleton drawn over it, cropped around the hands. Green = left-hand slot, pink = right-hand
+ * slot, the dataset's own convention. Image and skeleton share one SVG, so the crop applies to both exactly.
+ */
+import { getImage } from 'astro:assets';
+import frame from '@/assets/egoannotate/frame-GX010078-001555.jpg';
+import frames from '@/data/egoannotate/eval-frames.json';
+import { HAND_CONNECTIONS } from '@/scripts/ego/data';
+
+const W = 960;
+const H = 540;
+const f = frames.find((x) => x.clip === 'GX010078' && x.frame === 1555);
+if (!f) throw new Error('EgoThumb: GX010078 frame 1555 is missing from eval-frames.json');
+
+const hands = (['left', 'right'] as const)
+  .map((side) => ({ side, pts: f[side]?.points?.map(([x, y]) => [x * W, y * H] as const) }))
+  .filter((h): h is { side: 'left' | 'right'; pts: (readonly [number, number])[] } => !!h.pts?.length);
+
+// Crop: a 16:10 box around both hands with generous margin, kept inside the frame.
+const all = hands.flatMap((h) => h.pts);
+const [x0, x1] = [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0]))];
+const [y0, y1] = [Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))];
+const cw = Math.min(W, Math.max((x1 - x0) * 2.6, (y1 - y0) * 1.9 * 1.6, 520));
+const ch = cw / 1.6;
+const cx = Math.min(Math.max((x0 + x1) / 2 - cw / 2, 0), W - cw);
+const cy = Math.min(Math.max((y0 + y1) / 2 - ch / 2, 0), H - ch);
+const viewBox = [cx, cy, cw, ch].map((v) => v.toFixed(1)).join(' ');
+
+const img = await getImage({ src: frame, width: W, format: 'webp' });
+---
+
+<svg class="ego-thumb" viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <image href={img.src} x="0" y="0" width={W} height={H} />
+  {hands.map((h) => (
+    <g class={`hand hand-${h.side}`}>
+      {HAND_CONNECTIONS.map(([a, b]) => (
+        <line class="halo" x1={h.pts[a][0]} y1={h.pts[a][1]} x2={h.pts[b][0]} y2={h.pts[b][1]} />
+      ))}
+      {HAND_CONNECTIONS.map(([a, b]) => (
+        <line class="bone" x1={h.pts[a][0]} y1={h.pts[a][1]} x2={h.pts[b][0]} y2={h.pts[b][1]} />
+      ))}
+      {h.pts.map(([x, y]) => (
+        <circle cx={x} cy={y} r="4.5" />
+      ))}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .ego-thumb {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--stage);
+  }
+  line {
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .halo {
+    stroke: rgb(0 0 0 / 0.5);
+    stroke-width: 4;
+  }
+  .bone {
+    stroke-width: 2;
+  }
+  .hand-left .bone {
+    stroke: var(--hand-left-bright);
+  }
+  .hand-right .bone {
+    stroke: var(--hand-right-bright);
+  }
+  circle {
+    stroke: rgb(0 0 0 / 0.6);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .hand-left circle {
+    fill: var(--hand-left-bright);
+  }
+  .hand-right circle {
+    fill: var(--hand-right-bright);
+  }
+</style>

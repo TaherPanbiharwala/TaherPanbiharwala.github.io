@@ -1,0 +1,137 @@
+---
+/**
+ * One page per summer school: the write-up from src/content/summer-schools/<name>.md, the project built
+ * there, and the trip photos from src/assets/summer-schools/<name>/ (the section hides until there are some).
+ */
+import { getEntry, render } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/site/Icon.astro';
+import ProjectRow from '@/components/home/ProjectRow.astro';
+import { getSummerSchools, schoolDates, schoolHref, type SummerSchool } from '@/lib/content';
+import { photosFor } from '@/lib/school-photos';
+
+export async function getStaticPaths() {
+  return (await getSummerSchools()).map((school) => ({ params: { slug: school.id }, props: { school } }));
+}
+
+interface Props {
+  school: SummerSchool;
+}
+const { school } = Astro.props;
+const d = school.data;
+const project = await getEntry(d.project);
+const { Content } = await render(school);
+
+// A click on a photo opens it at full size, capped at 2000 px wide. Landscape photos span the full width.
+const photos = await Promise.all(
+  photosFor(school.id).map(async (p) => ({
+    ...p,
+    wide: p.image.width > p.image.height,
+    caption: d.captions[p.file],
+    alt: d.captions[p.file] ?? `Photo from the ${d.short} ${d.title.toLowerCase()} in ${d.place}`,
+    full: await getImage({ src: p.image, width: Math.min(p.image.width, 2000), format: 'jpg', quality: 82 }),
+  })),
+);
+---
+
+<BaseLayout title={`${d.title}, ${d.short}`} description={d.summary} page="experience">
+  <article class="container-x max-w-[50rem] pt-12 pb-8 md:pt-16">
+    <a href="/#experience" class="label link-u inline-flex items-center gap-1.5">
+      <Icon name="arrow-left" size={13} /> experience
+    </a>
+
+    <h1 class="title mt-8">
+      {d.title}, <span class="font-normal">{d.org}</span>
+    </h1>
+    <p class="meta">{d.place} · {schoolDates(school)}</p>
+
+    <div class="prose-lab mt-8">
+      <Content />
+    </div>
+
+    {
+      project && (
+        <section class="mt-14" aria-labelledby="project-title">
+          <h2 id="project-title" class="sec-title">
+            Project
+          </h2>
+          <div class="mt-6">
+            <ProjectRow project={project} exclude={schoolHref(school)} />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      photos.length > 0 && (
+        <section class="mt-14" aria-labelledby="photos-title">
+          <h2 id="photos-title" class="sec-title">
+            Photos
+          </h2>
+          <div class="gallery">
+            {photos.map((p) => (
+              <figure class:list={[{ wide: p.wide }]}>
+                <a href={p.full.src}>
+                  <Picture
+                    src={p.image}
+                    widths={[480, 800, 1200]}
+                    sizes={p.wide ? '(min-width: 640px) 47.5rem, calc(100vw - 2.5rem)' : '(min-width: 640px) 23.25rem, calc(100vw - 2.5rem)'}
+                    formats={['avif', 'webp']}
+                    alt={p.alt}
+                    class="photo"
+                  />
+                </a>
+                {p.caption && <figcaption>{p.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .title {
+    font-size: clamp(1.9rem, 4.4vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+  .meta {
+    margin-top: 0.6rem;
+    font-size: 1.02rem;
+    color: var(--ink-3);
+  }
+  /* Photos keep their own shape, uncropped. On wide screens portrait photos sit two to a row and
+     landscape photos take the full width; phones get one column. File-name order is kept. */
+  .gallery {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .gallery .wide {
+      grid-column: 1 / -1;
+    }
+  }
+  .gallery :global(.photo) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+</style>

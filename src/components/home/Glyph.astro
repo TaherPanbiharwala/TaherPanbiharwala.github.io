@@ -5,12 +5,14 @@
  *   rrf      – four ranked lists fusing into one (CompanyBrain's weighted RRF)
  *   unfreeze – MobileNetV2 blocks, last three unfrozen, then the 1280→640→320→28 head
  *   graph    – a LangGraph-style agent flow ending in a JSON order
+ *   meso     – a face image through Meso-4's four conv blocks to a real / fake score (Deepfake Detection)
+ *   ik       – a lopsided figure whose hands reach their targets, and the cosine limp (CrazyWorld VR)
  * Hover animations are driven by the parent `.project-card`.
  */
 import hand from '@/data/hand-glyph.json';
 
 interface Props {
-  kind: 'hand' | 'rrf' | 'unfreeze' | 'graph';
+  kind: 'hand' | 'rrf' | 'unfreeze' | 'graph' | 'meso' | 'ik';
   cluster: string;
 }
 const { kind, cluster } = Astro.props;
@@ -39,6 +41,21 @@ const arms = [0, 1, 2, 3];
 const hits = [
   [1, 0], [0, 1], [3, 2], [2, 0], [1, 3], [0, 4],
 ]; // [arm, rank] pairs that flow into the fused list
+
+// ---- meso: four conv blocks, each shorter and deeper than the last ----
+const convs = [0, 1, 2, 3].map((k) => ({ x: 128 + k * 28, w: 16 + k * 2, h: 84 - k * 14 }));
+
+// ---- ik: joints of a lopsided figure (the right leg is shorter) and the cosine limp ----
+const J = {
+  head: [104, 44], neck: [104, 56], ls: [90, 66], rs: [118, 66], le: [74, 86], re: [138, 80],
+  lh: [62, 66], rh: [150, 58], hip: [104, 104], lk: [92, 128], lf: [88, 154], rk: [116, 124], rf: [122, 140],
+} as const;
+const limbs: (keyof typeof J)[][] = [
+  ['neck', 'hip'], ['ls', 'rs'], ['ls', 'le', 'lh'], ['rs', 're', 'rh'], ['hip', 'lk', 'lf'], ['hip', 'rk', 'rf'],
+];
+const wave = Array.from({ length: 57 }, (_, i) => [186 + i * 2, 96 - 16 * Math.cos((i / 56) * 6 * Math.PI)]);
+const wavePath = wave.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+const cam = wave[19];
 ---
 
 <div class="glyph" style={`--gc: var(--c-${cluster})`} aria-hidden="true">
@@ -150,6 +167,55 @@ const hits = [
         <text x="92" y="156" class="gl-label">menu rag</text>
         <text x="210" y="34" class="gl-label">gemma</text>
         <text x="248" y="130" class="gl-label">order</text>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'meso' && (
+      <svg viewBox="0 0 320 180" class="h-full w-full">
+        <rect class="frame" x="24" y="40" width="80" height="96" rx="10" />
+        <ellipse class="face" cx="64" cy="86" rx="22" ry="28" />
+        <circle class="eye" cx="56" cy="80" r="2.6" />
+        <circle class="eye" cx="72" cy="80" r="2.6" />
+        <path class="face" d="M 56 99 Q 64 105 72 99" />
+        <rect class="patch" x="46" y="71" width="36" height="18" rx="3" />
+        <path class="flow" d="M 108 88 L 124 88" style="--k:0" />
+        {convs.map((c, k) => (
+          <rect class="block live" x={c.x} y={90 - c.h / 2} width={c.w} height={c.h} rx="4" style={`--k:${k}`} />
+        ))}
+        <path class="flow" d="M 238 90 C 246 90, 244 74, 252 74" style="--k:1" />
+        <path class="flow" d="M 238 90 C 246 90, 244 106, 252 106" style="--k:2" />
+        <text x="252" y="66" class="gl-label">real</text>
+        <rect class="score" x="252" y="70" width="14" height="8" rx="4" />
+        <text x="252" y="98" class="gl-label">fake</text>
+        <rect class="score hit" x="252" y="102" width="46" height="8" rx="4" />
+        <text x="24" y="160" class="gl-label">face image</text>
+        <text x="128" y="160" class="gl-label">meso-4 · 4 conv blocks</text>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'ik' && (
+      <svg viewBox="0 0 320 180" class="h-full w-full">
+        {limbs.map((chain) => (
+          <polyline class="limb" points={chain.map((j) => J[j].join(',')).join(' ')} />
+        ))}
+        <circle class="node" cx={J.head[0]} cy={J.head[1]} r="11" />
+        <rect class="visor" x="95" y="40" width="18" height="7" rx="3.5" />
+        {(['ls', 'rs', 'le', 're', 'hip', 'lk', 'rk'] as const).map((j) => (
+          <circle class="node" cx={J[j][0]} cy={J[j][1]} r="3" />
+        ))}
+        {(['lh', 'rh'] as const).map((j) => (
+          <path class="target" d={`M ${J[j][0]} ${J[j][1] - 6} l 6 6 l -6 6 l -6 -6 z`} />
+        ))}
+        <line class="split" x1="186" y1="96" x2="298" y2="96" />
+        <path class="wave" d={wavePath} />
+        <circle class="node hub" cx={cam[0].toFixed(1)} cy={cam[1].toFixed(1)} r="5" />
+        <text x="186" y="64" class="gl-label">camera height</text>
+        <text x="186" y="134" class="gl-label">limp · cos(step)</text>
+        <text x="54" y="174" class="gl-label">ik · head + hands</text>
       </svg>
     )
   }
@@ -272,6 +338,57 @@ const hits = [
     font-family: var(--font-mono);
     font-size: 14px;
     fill: var(--gc);
+  }
+  /* meso */
+  .frame {
+    fill: var(--raised);
+    stroke: var(--line-strong);
+    stroke-width: 0.8;
+  }
+  .face {
+    fill: none;
+    stroke: var(--gc);
+    stroke-width: 1.4;
+  }
+  .eye {
+    fill: var(--gc);
+  }
+  .patch {
+    fill: color-mix(in oklab, var(--gc) 14%, transparent);
+    stroke: var(--gc);
+    stroke-width: 0.9;
+    stroke-dasharray: 3 2.5;
+  }
+  .score {
+    fill: var(--raised);
+    stroke: var(--line-strong);
+    stroke-width: 0.6;
+  }
+  .score.hit {
+    fill: var(--gc);
+    stroke: var(--gc);
+  }
+
+  /* ik */
+  .limb {
+    fill: none;
+    stroke: var(--gc);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .visor {
+    fill: var(--gc);
+  }
+  .target {
+    fill: color-mix(in oklab, var(--gc) 25%, var(--bg));
+    stroke: var(--gc);
+    stroke-width: 1;
+  }
+  .wave {
+    fill: none;
+    stroke: var(--gc);
+    stroke-width: 1.6;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(.project-card:hover) .flow {

@@ -2,17 +2,14 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Project = CollectionEntry<'projects'>;
 export type Experience = CollectionEntry<'experience'>;
-export type Update = CollectionEntry<'updates'>;
 export type ArchiveItem = CollectionEntry<'archive'>;
+export type SummerSchool = CollectionEntry<'summerSchools'>;
 
 export const getProjects = async (): Promise<Project[]> =>
   (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
 export const getExperience = async (): Promise<Experience[]> =>
   (await getCollection('experience')).sort((a, b) => b.data.sortDate.valueOf() - a.data.sortDate.valueOf());
-
-export const getUpdates = async (): Promise<Update[]> =>
-  (await getCollection('updates')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 export const getArchive = async (): Promise<ArchiveItem[]> =>
   (await getCollection('archive', (e) => !e.data.hidden)).sort(
@@ -21,11 +18,13 @@ export const getArchive = async (): Promise<ArchiveItem[]> =>
 
 export const projectHref = (p: Project): string => `/projects/${p.id}`;
 
-/** "Sep 2026" style dates, rendered in UTC so build machines in any timezone agree. */
-export const monthYear = (d: Date): string =>
-  d.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const getSummerSchools = async (): Promise<SummerSchool[]> =>
+  (await getCollection('summerSchools')).sort((a, b) => b.data.sortDate.valueOf() - a.data.sortDate.valueOf());
 
-export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
+export const schoolHref = (s: SummerSchool): string => `/experience/${s.id}`;
+
+/** "Jun 2024 – Jul 2024", or just "Jul 2024" for a programme that fits in one month. */
+export const schoolDates = (s: SummerSchool): string => (s.data.end ? `${s.data.start} – ${s.data.end}` : s.data.start);
 
 /**
  * Turn a display value such as "91.46%", "52,474", "+148%" or "4.3 GB" into the data

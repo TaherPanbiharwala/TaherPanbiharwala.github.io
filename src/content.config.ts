@@ -1,11 +1,11 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { SKILL_IDS } from './data/skills';
 
 /** Every skill reference must exist in src/data/skills.ts — typos fail the build. */
 const skill = z.enum(SKILL_IDS);
-const cluster = z.enum(['retrieval', 'vision', 'edge', 'adaptation', 'agents']);
+const cluster = z.enum(['retrieval', 'vision', 'edge', 'adaptation', 'agents', 'xr']);
 
 const link = z.object({
   label: z.string(),
@@ -58,12 +58,14 @@ const projects = defineCollection({
     /** microsite = custom page with its own identity; standard = templated project page */
     tier: z.enum(['microsite', 'standard']).default('standard'),
     cluster,
-    glyph: z.enum(['hand', 'rrf', 'unfreeze', 'graph']),
+    glyph: z.enum(['hand', 'rrf', 'unfreeze', 'graph', 'meso', 'ik']),
     skills: z.array(skill).min(1),
-    metrics: z.array(metric).min(1),
+    /** Headline numbers; the first two make the result line under the project's summary. */
+    metrics: z.array(metric).default([]),
     links: z.array(link),
     diagram: diagram.optional(),
-    resume: resumeEntry,
+    /** Only projects on the PDF résumé have this; the /resume page lists exactly those. */
+    resume: resumeEntry.optional(),
   }),
 });
 
@@ -92,14 +94,27 @@ const experience = defineCollection({
   }),
 });
 
-const updates = defineCollection({
-  loader: file('src/content/updates.json'),
+/**
+ * Summer schools: one page each at /experience/<file name>, listed under Experience & education on the
+ * home page. The Markdown body is the write-up; photos come from src/assets/summer-schools/<file name>/.
+ */
+const summerSchools = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/summer-schools' }),
   schema: z.object({
-    date: z.coerce.date(),
     title: z.string(),
+    org: z.string(),
+    short: z.string(),
+    place: z.string(),
+    start: z.string(),
+    /** Left out for a programme that fits in one month. */
+    end: z.string().optional(),
+    sortDate: z.coerce.date(),
+    /** One sentence for the home page's experience list and the page's description. */
     summary: z.string(),
-    href: z.string().optional(),
-    tag: z.enum(['release', 'result', 'career', 'event', 'education']),
+    /** The project built there, by its file name in src/content/projects. */
+    project: reference('projects'),
+    /** Optional photo captions, keyed by file name. A caption also becomes the photo's alt text. */
+    captions: z.record(z.string(), z.string()).default({}),
   }),
 });
 
@@ -117,4 +132,4 @@ const archive = defineCollection({
   }),
 });
 
-export const collections = { projects, experience, updates, archive };
+export const collections = { projects, experience, summerSchools, archive };

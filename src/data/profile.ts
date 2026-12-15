@@ -1,21 +1,22 @@
 /**
  * Single source of truth for identity, contact and copy that appears in several places
- * (hero, about, contact, résumé page, JSON-LD). Edit here, and every page updates.
+ * (home intro, résumé page, footer, JSON-LD). Edit here, and every page updates.
  */
-export type Cluster = 'retrieval' | 'vision' | 'edge' | 'adaptation' | 'agents';
 
 export const profile = {
   name: 'Taher Panbiharwala',
   first: 'Taher',
   last: 'Panbiharwala',
   role: 'AI engineer',
-  eyebrow: "ai engineer · vit '27",
+  /** The line under the name on the home page. */
+  subtitle: "Computer Science undergraduate, VIT Vellore ('27). Vellore, India.",
   intro:
     'AI engineer working on LLMs, retrieval and computer vision. B.Tech CSE at VIT Vellore, graduating 2027.',
   description:
-    'Taher Panbiharwala — AI engineer building retrieval systems, computer-vision pipelines and edge-deployed language models. B.Tech CSE at VIT Vellore.',
+    'Taher Panbiharwala — computer science student at VIT Vellore working on egocentric video, robot-learning data and retrieval systems.',
   location: 'Vellore, India',
-  status: 'Open to internships in robot-learning data & video understanding',
+  status:
+    "I'm looking for internships in robot learning, video understanding, and applied LLM systems. If you're working on something similar, feel free to reach out by email.",
 
   email: 'taher.panbiharwala2005@gmail.com',
   phone: '+916261067701',
@@ -37,28 +38,18 @@ export const profile = {
     cgpa: '8.71',
   },
 
-  focus: ['LLMs and RAG', 'computer vision', 'edge inference', 'multi-agent systems'],
-
   bio: [
-    "I'm a computer science undergraduate at Vellore Institute of Technology who likes building AI systems that hold up outside the notebook: retrieval pipelines that cite their sources, vision pipelines that turn raw first-person video into clean training data, and small language models tuned to run fast on modest hardware.",
-    'Most recently I was an AI intern at Xibotix, where I built an offline RAG assistant for a humanoid robot — Qwen 2.5 served through llama.cpp, grounded in a curated knowledge base, with end-to-end latency cut from 3–5 s to 1.5–3 s.',
-    "Lately I've been shipping open work: EgoAnnotate, an egocentric-video annotation pipeline and public dataset for robotics research, and CompanyBrain, a multi-tenant RAG platform that reaches 91.46% strict Recall-All@5 on LongMemEval-S.",
+    "I'm a B.Tech student in Computer Science and Engineering at VIT Vellore, graduating in 2027. I'm interested in physical AI, especially the vision pipelines behind robot learning and how egocentric video datasets can translate human movement to robots.",
+    "My recent projects are EgoAnnotate, an open-source pipeline and public dataset on Hugging Face that turns head-mounted video into hand-landmark and action labels for robotics research. I also built CompanyBrain, a multi-tenant retrieval platform that ingests a team's documents, meetings and files. It then combines keyword and vector search to return cited answers strictly scoped by database-enforced workspace permissions.",
+    'Before that, in winter 2025, I interned at Xibotix, a VIT TBI startup, where I built an offline assistant for a humanoid robot that answered company-related questions at IIT Bombay Techfest. It used RAG with Qwen 2.5 running locally through llama.cpp, and cut response latency from 3–5 seconds to 1.5–3 seconds.',
+    'In summer 2024, I attended two summer schools: one at NUS in Singapore, where I learned the fundamentals of deep learning and my team built a deepfake detection project, and a VR summer school in France, where I learned how VR works and built a Picasso-inspired scene exploring what it would feel like to live inside his world.',
   ],
 
-  /** Hero taglines; each one steers the query field to its cluster and links to the evidence. */
-  taglines: [
-    { text: 'I build retrieval systems that cite their sources.', cluster: 'retrieval', href: '/projects/companybrain' },
-    { text: 'I turn first-person video into robot-ready data.', cluster: 'vision', href: '/projects/egoannotate' },
-    { text: 'I make small language models fast enough for the edge.', cluster: 'edge', href: '/#experience' },
-    { text: 'I adapt vision models from the lab to the field.', cluster: 'adaptation', href: '/projects/plant-disease' },
-    { text: 'I design agents that take your order — literally.', cluster: 'agents', href: '/projects/ai-waiter' },
-  ] satisfies { text: string; cluster: Cluster; href: string }[],
+  interests: [
+    'Embodied AI',
+    'Robot Learning',
+    'Video Understanding',
+    'Vision-Language Models',
+    'Multimodal Learning',
+  ],
 } as const;
-
-export const clusterLabels: Record<Cluster, string> = {
-  retrieval: 'retrieval',
-  vision: 'vision',
-  edge: 'edge',
-  adaptation: 'adaptation',
-  agents: 'agents',
-};

@@ -48,7 +48,7 @@ const jsonLd = {
 <BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd} page="project">
   <article style={`--accent: ${accent}`}>
     <header class="container-x pt-10 md:pt-16">
-      <a href="/#work" class="label link-u inline-flex items-center gap-1.5"><Icon name="arrow-left" size={13} /> all work</a>
+      <a href="/projects" class="label link-u inline-flex items-center gap-1.5"><Icon name="arrow-left" size={13} /> all projects</a>
 
       <div class="mt-10 grid items-end gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div>
@@ -76,9 +76,13 @@ const jsonLd = {
       </div>
     </header>
 
-    <section class="container-x mt-16 md:mt-20" aria-label="Key results">
-      <MetricGrid metrics={d.metrics} />
-    </section>
+    {
+      d.metrics.length > 0 && (
+        <section class="container-x mt-16 md:mt-20" aria-label="Key results">
+          <MetricGrid metrics={d.metrics} />
+        </section>
+      )
+    }
 
     {
       d.diagram && (

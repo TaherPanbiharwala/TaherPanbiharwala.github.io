@@ -1,0 +1,110 @@
+---
+/** Experience and education as a plain list: dates on the left, role and one line on the right. */
+import { getExperience, getProjects, getSummerSchools, projectHref, schoolDates, schoolHref } from '@/lib/content';
+import { profile } from '@/data/profile';
+
+/** One plain sentence for a role's latency result, if it has one. */
+const latency = (l?: { before: number[]; after: number[] }) =>
+  l ? ` Cut end-to-end latency from ${l.before[0]}–${l.before[1]} s to ${l.after[0]}–${l.after[1]} s.` : '';
+
+const projects = await getProjects();
+// Jobs and summer schools in one list, newest first; education closes it.
+const entries = [
+  ...(await getExperience()).map((r) => ({
+    sort: r.data.sortDate.valueOf(),
+    when: `${r.data.start} – ${r.data.end}`,
+    what: r.data.role,
+    org: r.data.org,
+    line: r.data.summary + latency(r.data.latency),
+    links: r.data.links,
+  })),
+  ...(await getSummerSchools()).map((s) => {
+    const project = projects.find((p) => p.id === s.data.project.id);
+    return {
+      sort: s.data.sortDate.valueOf(),
+      when: schoolDates(s),
+      what: s.data.title,
+      org: `${s.data.short} ${s.data.place}`,
+      line: s.data.summary,
+      links: [
+        { label: 'About the summer school', href: schoolHref(s) },
+        ...(project ? [{ label: 'Project page', href: projectHref(project) }] : []),
+      ],
+    };
+  }),
+].sort((a, b) => b.sort - a.sort);
+const edu = profile.education;
+---
+
+<section id="experience" class="mt-16" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="sec-title">
+    Experience &amp; education
+  </h2>
+  <ul class="entries">
+    {entries.map((e) => (
+      <li>
+        <p class="when tnum">{e.when}</p>
+        <div>
+          <p class="what">
+            {e.what}, <span class="font-normal">{e.org}</span>
+          </p>
+          <p class="line">{e.line}</p>
+          {e.links.length > 0 && (
+            <p class="line">
+              {e.links.map((l, i) => (
+                <>
+                  {i > 0 && <span class="text-ink-3"> · </span>}
+                  <a href={l.href} class="text-link" set:text={l.label} />
+                </>
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+    <li>
+      <p class="when tnum">
+        {edu.start} – {edu.end}
+      </p>
+      <div>
+        <p class="what">
+          {edu.degree}, <span class="font-normal">{edu.school}</span>
+        </p>
+        <p class="line">CGPA {edu.cgpa} / 10.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .entries {
+    display: grid;
+    gap: 1.4rem;
+    margin-top: 1.4rem;
+  }
+  .entries > li {
+    display: grid;
+    gap: 0.2rem;
+  }
+  @media (min-width: 640px) {
+    .entries > li {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+  .when {
+    font-size: 0.93rem;
+    color: var(--ink-3);
+    padding-top: 0.1rem;
+  }
+  .what {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .line {
+    margin-top: 0.25rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+</style>

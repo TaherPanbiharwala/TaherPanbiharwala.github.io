@@ -1,6 +1,6 @@
 /**
  * Skills taxonomy. Projects, experience and archive entries reference these ids; the content
- * schemas reject unknown ids, so the skill graph and résumé can never drift from the evidence.
+ * schemas reject unknown ids, so the project pages and résumé can never drift from the evidence.
  * `resume: true` marks the skills listed on the PDF résumé (rendered by /resume in this order).
  */
 export const categories = {
@@ -47,7 +47,9 @@ export const skills = [
   { id: 'pydantic', label: 'Pydantic', category: 'framework', resume: true },
   { id: 'llama-cpp', label: 'llama.cpp', category: 'framework', resume: true },
   { id: 'unity', label: 'Unity', category: 'framework', resume: false },
+  { id: 'xr-toolkit', label: 'XR Interaction Toolkit', short: 'XR Toolkit', category: 'framework', resume: false },
   { id: 'fastapi', label: 'FastAPI', category: 'framework', resume: false },
+  { id: 'flask', label: 'Flask', category: 'framework', resume: false },
   { id: 'streamlit', label: 'Streamlit', category: 'framework', resume: false },
 
   // tools
@@ -60,6 +62,7 @@ export const skills = [
   { id: 'pgvector', label: 'pgvector', category: 'tool', resume: false },
   { id: 'chromadb', label: 'ChromaDB', category: 'tool', resume: false },
   { id: 'hf-hub', label: 'Hugging Face Hub', category: 'tool', resume: false },
+  { id: 'blender', label: 'Blender', category: 'tool', resume: false },
 ] as const satisfies readonly {
   id: string;
   label: string;

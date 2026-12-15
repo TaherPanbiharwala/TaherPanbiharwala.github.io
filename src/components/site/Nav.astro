@@ -1,34 +1,46 @@
 ---
 import Icon from './Icon.astro';
+import { profile } from '@/data/profile';
+
+interface Props {
+  /** Match the narrow reading column of the home and projects pages. */
+  narrow?: boolean;
+}
+const { narrow = false } = Astro.props;
 
 const links = [
-  { href: '/#about', label: 'about', id: 'about' },
-  { href: '/#work', label: 'work', id: 'work' },
-  { href: '/#experience', label: 'experience', id: 'experience' },
-  { href: '/#updates', label: 'updates', id: 'updates' },
-  { href: '/resume', label: 'résumé', id: 'resume' },
+  { href: '/', label: 'about' },
+  { href: '/projects', label: 'projects' },
+  { href: '/resume', label: 'résumé' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isHome = path === '/';
+// exact page → aria-current; a page inside a section (e.g. /projects/egoannotate) → just highlighted.
+// The summer-school pages (/experience/…) count as "about", where the experience list lives.
+const inSection = (href: string) => (href === '/' ? path.startsWith('/experience/') : path.startsWith(`${href}/`));
+const state = (href: string) => (path === href ? 'page' : inSection(href) ? 'section' : undefined);
+const width = narrow ? 'max-w-[50rem]' : '';
 ---
 
 <header class="site-nav" data-nav>
-  <div class="container-x flex h-16 items-center justify-between gap-6">
-    <a href="/" class="brand" aria-label="taher.p — Taher Panbiharwala, home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>
-        taher<span class="text-cyan">.</span>p
-      </span>
-    </a>
+  <div class:list={['container-x flex h-16 items-center justify-between gap-6', width]}>
+    {isHome ? (
+      <span aria-hidden="true" />
+    ) : (
+      <a href="/" class="brand">
+        <span class="font-semibold">{profile.first}</span> <span class="font-light">{profile.last}</span>
+      </a>
+    )}
 
-    <nav aria-label="Primary" class="hidden md:block">
-      <ul class="flex items-center gap-0.5">
+    <nav aria-label="Primary" class="hidden sm:block">
+      <ul class="flex items-center gap-1">
         {links.map((l) => (
           <li>
             <a
               href={l.href}
               class="nav-link"
-              data-spy={l.id === 'resume' ? undefined : l.id}
-              aria-current={path === `/${l.id}` ? 'page' : undefined}
+              aria-current={state(l.href) === 'page' ? 'page' : undefined}
+              data-active={state(l.href) ? '' : undefined}
             >
               {l.label}
             </a>
@@ -37,7 +49,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1 md:hidden">
+    <div class="flex items-center gap-1 sm:hidden">
       <button
         class="icon-btn"
         type="button"
@@ -54,20 +66,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <div id="mobile-menu" class="mobile-menu" hidden data-menu>
     <div class="container-x flex h-16 items-center justify-between">
       <span class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>
-          taher<span class="text-cyan">.</span>p
-        </span>
+        <span class="font-semibold">{profile.first}</span> <span class="font-light">{profile.last}</span>
       </span>
       <button class="icon-btn" type="button" aria-label="Close menu" data-menu-close>
         <Icon name="x" size={20} />
       </button>
     </div>
-    <ul class="container-x mt-10">
+    <ul class="container-x mt-8">
       {links.map((l, i) => (
-        <li class="mobile-item" style={`--d:${80 + i * 55}ms`}>
-          <a href={l.href} class="mobile-link">
-            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+        <li class="mobile-item" style={`--d:${60 + i * 50}ms`}>
+          <a href={l.href} class="mobile-link" aria-current={state(l.href) === 'page' ? 'page' : undefined}>
             {l.label}
           </a>
         </li>
@@ -91,7 +99,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: color-mix(in oklab, var(--bg) 62%, transparent);
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     backdrop-filter: blur(14px) saturate(140%);
     transition: background-color 0.3s;
@@ -100,55 +108,25 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     border-bottom-color: var(--line);
   }
   .site-nav:global(.is-scrolled)::before {
-    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    background: color-mix(in oklab, var(--bg) 88%, transparent);
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    letter-spacing: -0.01em;
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
     color: var(--ink);
   }
-  .brand-mark {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 3px;
-    background: linear-gradient(135deg, var(--cyan), var(--violet));
-    box-shadow: 0 0 18px var(--glow);
-  }
   .nav-link {
-    position: relative;
     display: inline-block;
-    padding: 0.45rem 0.75rem;
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.97rem;
     color: var(--ink-2);
-    transition:
-      color 0.2s,
-      background-color 0.2s;
+    transition: color 0.2s;
   }
   .nav-link:hover {
     color: var(--ink);
-    background: var(--raised);
   }
-  .nav-link[data-active],
-  .nav-link[aria-current='page'] {
-    color: var(--ink);
-  }
-  .nav-link[data-active]::after,
-  .nav-link[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 0.15rem;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 999px;
-    background: var(--cyan);
+  .nav-link[data-active] {
+    color: var(--cyan);
   }
   .mobile-menu {
     position: fixed;
@@ -157,23 +135,24 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     background: var(--bg);
   }
   .mobile-menu:not([hidden]) .mobile-item {
-    animation: menu-in 0.6s var(--ease-expo) both;
+    animation: menu-in 0.5s var(--ease-expo) both;
     animation-delay: var(--d);
   }
   .mobile-link {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.85rem 0;
+    display: block;
+    padding: 0.8rem 0;
     border-bottom: 1px solid var(--line);
-    font-size: 2rem;
+    font-size: 1.8rem;
     letter-spacing: -0.03em;
     color: var(--ink);
+  }
+  .mobile-link[aria-current='page'] {
+    color: var(--cyan);
   }
   @keyframes menu-in {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(12px);
     }
   }
 </style>

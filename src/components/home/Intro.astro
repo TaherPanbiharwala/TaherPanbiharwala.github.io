@@ -1,0 +1,158 @@
+---
+/**
+ * Home-page intro, laid out like an academic home page: name, one line under it, a short bio with a photo
+ * beside it, research interests, status and a row of plain links.
+ *
+ * The photo is optional: drop an image at src/assets/profile/photo.(jpg|jpeg|png|webp|avif) and it appears,
+ * resized and compressed by Astro. Without one, the bio simply runs the full width.
+ */
+import { Picture } from 'astro:assets';
+import { profile } from '@/data/profile';
+import { obfuscate } from '@/lib/obfuscate';
+import { photo } from '@/lib/photo';
+
+// Project and dataset names in the copy link to their pages. (The college is deliberately not linked.)
+const LINKS: Record<string, string> = {
+  EgoAnnotate: '/projects/egoannotate',
+  CompanyBrain: '/projects/companybrain',
+  'Hugging Face': 'https://huggingface.co/datasets/TaherPanbiharwala/EgoAnnotate',
+};
+const pattern = new RegExp(`(${Object.keys(LINKS).join('|')})`, 'g');
+/** Split a sentence into text and link pieces (each name is linked once per paragraph). */
+const pieces = (text: string) => {
+  const seen = new Set<string>();
+  return text.split(pattern).map((part) => {
+    const href = LINKS[part];
+    if (!href || seen.has(part)) return { text: part };
+    seen.add(part);
+    return { text: part, href };
+  });
+};
+
+const email = obfuscate(profile.email);
+// what no-JS visitors see: readable by people, not by naive regex scrapers
+const emailHint = profile.email.replace('@', ' [at] ').replace(/\.(?=[^.]+$)/, ' [dot] ');
+
+const links = [
+  { label: 'GitHub', href: profile.links.github },
+  { label: 'LinkedIn', href: profile.links.linkedin },
+  { label: 'Hugging Face', href: profile.links.huggingface },
+  { label: 'CV', href: profile.resumePdf },
+];
+const interestsText =
+  profile.interests.length > 1
+    ? `${profile.interests.slice(0, -1).join(', ')}, and ${profile.interests.at(-1)}`
+    : (profile.interests[0] ?? '');
+---
+
+<section class="intro" aria-labelledby="intro-title">
+  <h1 id="intro-title" class="name">
+    <span class="font-semibold">{profile.first}</span>
+    <span class="font-light">{profile.last}</span>
+  </h1>
+  <p class="subtitle">
+    {pieces(profile.subtitle).map((p) =>
+      p.href ? <a href={p.href} class="text-link" set:text={p.text} /> : p.text,
+    )}
+  </p>
+
+  <div class="bio">
+    {photo && (
+      <Picture
+        src={photo}
+        alt={`Photo of ${profile.name}`}
+        widths={[200, 280, 380]}
+        sizes="(min-width: 640px) 13rem, 10rem"
+        formats={['avif', 'webp']}
+        class="photo"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )}
+    {profile.bio.map((para) => (
+      <p>
+        {pieces(para).map((p) => (p.href ? <a href={p.href} class="text-link" set:text={p.text} /> : p.text))}
+      </p>
+    ))}
+    <p>
+      <strong class="font-semibold text-ink">Research interests:</strong> {interestsText}.
+    </p>
+    <p>{profile.status}</p>
+  </div>
+
+  <p class="links">
+    <span data-obf={email} data-kind="email">
+      <a href="/resume" data-obf-href class="text-link" set:text="Email" />
+      <noscript> ({emailHint})</noscript>
+    </span>
+    {links.map((l) => (
+      <>
+        <span class="sep" aria-hidden="true">
+          /
+        </span>
+        <a
+          href={l.href}
+          class="text-link"
+          rel={l.href.startsWith('http') ? 'me' : undefined}
+          set:text={l.label}
+        />
+      </>
+    ))}
+  </p>
+</section>
+
+<style>
+  .name {
+    font-size: clamp(2.3rem, 5.4vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .subtitle {
+    margin-top: 0.6rem;
+    font-size: 1.05rem;
+    color: var(--ink-2);
+  }
+  .bio {
+    margin-top: 2rem;
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    color: var(--ink-2);
+  }
+  .bio::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+  .bio > p + p {
+    margin-top: 1.05rem;
+  }
+  .bio :global(.photo) {
+    display: block;
+    width: 10rem;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 1.4rem;
+    border-radius: 14px;
+    object-fit: cover;
+    background: var(--raised);
+  }
+  @media (min-width: 640px) {
+    .bio :global(.photo) {
+      float: right;
+      width: 13rem;
+      margin: 0.35rem 0 1.2rem 2rem;
+    }
+  }
+  .links {
+    margin-top: 1.8rem;
+    font-size: 1.0625rem;
+  }
+  .sep {
+    margin-inline: 0.45rem;
+    color: var(--ink-3);
+  }
+</style>
+
+<script>
+  import '@/scripts/contact';
+</script>

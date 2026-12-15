@@ -7,7 +7,7 @@ sortDate: 2026-09-20
 context: 'Pipeline: solo · dataset with Zainab Barwaniwala · open source + public dataset'
 order: 1
 # This project has its own microsite (src/pages/projects/egoannotate.astro). The frontmatter here still feeds the
-# home-page card, the skill graph and the résumé page.
+# home-page and projects-page rows and the résumé page.
 tier: microsite
 cluster: vision
 glyph: hand

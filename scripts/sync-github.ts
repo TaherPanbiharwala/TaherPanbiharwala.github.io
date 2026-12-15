@@ -15,6 +15,8 @@ const EXCLUDE = new Set([
   'EgoAnnotate',
   'Waiter-chatbot',
   'mobilenetv2-plantdoc-adaptation',
+  'Deepfake-Detection',
+  'CrazyWorld-VR',
   'xibotix',
   'Portfolio_Website',
   `${USER}.github.io`,

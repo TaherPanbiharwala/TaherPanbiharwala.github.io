@@ -1,36 +1,54 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Hero from '@/components/home/Hero.astro';
-import About from '@/components/home/About.astro';
-import Experience from '@/components/home/Experience.astro';
-import Work from '@/components/home/Work.astro';
-import SkillGraph from '@/components/home/SkillGraph.astro';
-import Updates from '@/components/home/Updates.astro';
-import Archive from '@/components/home/Archive.astro';
-import Contact from '@/components/home/Contact.astro';
+import Intro from '@/components/home/Intro.astro';
+import ProjectRow from '@/components/home/ProjectRow.astro';
+import Background from '@/components/home/Background.astro';
+import { getProjects } from '@/lib/content';
+import { photo } from '@/lib/photo';
 import { profile } from '@/data/profile';
 
+const projects = await getProjects();
+
 const site = Astro.site!.href.replace(/\/$/, '');
+const image = photo
+  ? new URL((await getImage({ src: photo, width: 480, format: 'jpg' })).src, Astro.site).href
+  : undefined;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   url: site,
+  ...(image && { image }),
   jobTitle: profile.role,
   description: profile.description,
   alumniOf: { '@type': 'CollegeOrUniversity', name: profile.education.school },
-  knowsAbout: ['Large language models', 'Retrieval-augmented generation', 'Computer vision', 'Edge inference', 'Multi-agent systems'],
+  knowsAbout: [
+    'Egocentric video',
+    'Robot learning',
+    'Video understanding',
+    'Retrieval-augmented generation',
+    'Large language models',
+  ],
   sameAs: Object.values(profile.links),
 };
 ---
 
 <BaseLayout jsonLd={jsonLd} page="home">
-  <Hero />
-  <About />
-  <Experience />
-  <Work />
-  <SkillGraph />
-  <Updates />
-  <Archive />
-  <Contact />
+  <div class="container-x max-w-[50rem] pt-12 pb-8 md:pt-16">
+    <Intro />
+
+    <section id="work" class="mt-16" aria-labelledby="work-title">
+      <h2 id="work-title" class="sec-title">
+        Selected projects
+      </h2>
+      <div class="mt-6 grid gap-9">
+        {projects.map((p) => (
+          <ProjectRow project={p} />
+        ))}
+      </div>
+    </section>
+
+    <Background />
+  </div>
 </BaseLayout>

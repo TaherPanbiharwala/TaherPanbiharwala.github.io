@@ -28,6 +28,8 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${profile.role}`;
+// the home, projects and summer-school pages are a single narrow reading column; the nav and footer line up with it
+const narrow = page === 'home' || page === 'projects' || page === 'experience';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 ---
@@ -76,11 +78,11 @@ const ogImage = new URL(image, Astro.site);
     <a href="#main" class="skip-link">
       Skip to content
     </a>
-    <Nav />
+    <Nav narrow={narrow} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer narrow={narrow} />
     <script>
       import '@/scripts/site';
     </script>

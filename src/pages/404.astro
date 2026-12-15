@@ -4,9 +4,8 @@ import Icon from '@/components/site/Icon.astro';
 
 const nearest = [
   { label: 'home', href: '/', score: '0.94' },
-  { label: 'selected work', href: '/#work', score: '0.88' },
+  { label: 'projects', href: '/projects', score: '0.88' },
   { label: 'résumé', href: '/resume', score: '0.81' },
-  { label: 'updates', href: '/updates', score: '0.73' },
 ];
 ---
 
@@ -17,20 +16,21 @@ const nearest = [
       <h1 class="h-display mt-5 text-[clamp(2.6rem,7vw,4.6rem)] font-semibold">
         Recall@5 = <span class="serif-accent text-cyan">0.00</span>
       </h1>
-      <p class="lead mt-5">This page wasn't retrieved — it may have moved or never existed. Here are the nearest neighbours instead:</p>
+      <p class="lead mt-5">
+        This page wasn't retrieved — it may have moved or never existed. Here are the nearest neighbours
+        instead:
+      </p>
       <ol class="card mt-8 divide-y divide-line overflow-hidden font-mono text-sm">
-        {
-          nearest.map((n, i) => (
-            <li>
-              <a href={n.href} class="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-raised">
-                <span class="text-ink-3">{i + 1}</span>
-                <span class="text-ink">{n.label}</span>
-                <span class="tnum ml-auto text-ink-3">{n.score}</span>
-                <Icon name="arrow-right" size={14} class="text-ink-3" />
-              </a>
-            </li>
-          ))
-        }
+        {nearest.map((n, i) => (
+          <li>
+            <a href={n.href} class="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-raised">
+              <span class="text-ink-3">{i + 1}</span>
+              <span class="text-ink">{n.label}</span>
+              <span class="tnum ml-auto text-ink-3">{n.score}</span>
+              <Icon name="arrow-right" size={14} class="text-ink-3" />
+            </a>
+          </li>
+        ))}
       </ol>
     </div>
   </section>

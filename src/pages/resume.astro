@@ -19,7 +19,11 @@ const phoneDisplay = obfuscate(profile.phoneDisplay);
 
 const sections = [
   { title: 'Work experience', entries: roles.map((r) => ({ ...r.data.resume, page: undefined as string | undefined })) },
-  { title: 'Projects', entries: projects.map((p) => ({ ...p.data.resume, page: `/projects/${p.id}` })) },
+  // only the projects that are on the PDF, so the two stay the same
+  {
+    title: 'Projects',
+    entries: projects.flatMap((p) => (p.data.resume ? [{ ...p.data.resume, page: `/projects/${p.id}` }] : [])),
+  },
 ];
 ---
 

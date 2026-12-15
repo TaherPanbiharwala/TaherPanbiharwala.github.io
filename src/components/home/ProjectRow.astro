@@ -1,0 +1,127 @@
+---
+/**
+ * One project as a plain row: thumbnail, title, "kicker · date", the one-sentence summary, one result line
+ * and text links. Used on the home page and on /projects.
+ */
+import Glyph from './Glyph.astro';
+import EgoThumb from './EgoThumb.astro';
+import { projectHref, type Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+  /** Leave out a link to this address (a summer-school page doesn't link to itself). */
+  exclude?: string;
+}
+const { project, exclude } = Astro.props;
+const d = project.data;
+const href = projectHref(project);
+const results = d.metrics.slice(0, 2);
+const links = [{ label: d.tier === 'microsite' ? 'Project site' : 'Project page', href }, ...d.links].filter(
+  (l) => l.href !== exclude,
+);
+---
+
+<article class="row">
+  <a href={href} class="thumb" tabindex="-1" aria-hidden="true">
+    {project.id === 'egoannotate' ? <EgoThumb /> : <Glyph kind={d.glyph} cluster={d.cluster} />}
+  </a>
+  <div class="min-w-0">
+    <h3 class="title">
+      <a href={href} set:text={d.title} />
+    </h3>
+    <p class="meta">
+      {d.kicker} · {d.date}
+    </p>
+    <p class="summary">{d.summary}</p>
+    {results.length > 0 && (
+      <p class="result">
+        {results.map((m, i) => (
+          <>
+            {i > 0 && <span class="dot"> · </span>}
+            <strong class="tnum">{m.value}</strong> {m.label}
+          </>
+        ))}
+      </p>
+    )}
+    <p class="row-links">
+      {links.map((l, i) => (
+        <>
+          {i > 0 && (
+            <span class="dot" aria-hidden="true">
+              {' '}
+              ·{' '}
+            </span>
+          )}
+          <a href={l.href} class="text-link" set:text={l.label} />
+        </>
+      ))}
+    </p>
+  </div>
+</article>
+
+<style>
+  .row {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .row {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  @media (min-width: 640px) {
+    .thumb {
+      aspect-ratio: 16 / 10;
+      margin-top: 0.3rem;
+    }
+  }
+  .title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .meta {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+  .summary {
+    margin-top: 0.6rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .result {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+    color: var(--ink-2);
+  }
+  .result strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .row-links {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+  }
+  .dot {
+    color: var(--ink-3);
+  }
+</style>

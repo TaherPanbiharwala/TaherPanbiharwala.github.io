@@ -10,16 +10,6 @@
     "skills": ["csharp", "unity"]
   },
   {
-    "id": "CrazyWorld-VR",
-    "title": "CrazyWorld VR",
-    "description": "A playful Unity VR world that uses inverse kinematics to give characters a deliberately limp, Picasso-style body.",
-    "repo": "https://github.com/TaherPanbiharwala/CrazyWorld-VR",
-    "domain": "xr",
-    "language": "C#",
-    "year": 2024,
-    "skills": ["csharp", "unity"]
-  },
-  {
     "id": "Cardiac-Arrhythmia",
     "title": "Cardiac Arrhythmia Classification",
     "description": "Classifies arrhythmia from clinical ECG features, comparing Random Forest and XGBoost with Boruta feature selection.",
@@ -28,16 +18,6 @@
     "language": "Python",
     "year": 2025,
     "skills": ["python", "classical-ml", "jupyter"]
-  },
-  {
-    "id": "Deepfake-Detection",
-    "title": "Deepfake Detection",
-    "description": "Detects manipulated face images with a Meso4 convolutional network built in Keras.",
-    "repo": "https://github.com/TaherPanbiharwala/Deepfake-Detection",
-    "domain": "vision",
-    "language": "Python",
-    "year": 2024,
-    "skills": ["python", "computer-vision", "keras", "tensorflow", "jupyter"]
   },
   {
     "id": "RunWalkClassifier",
