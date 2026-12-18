@@ -126,12 +126,40 @@ const solution = [
       <p class="label mb-5">
         <span style="color: var(--accent)">◆</span> the pipeline at a glance
       </p>
-      <PipelineDiagram diagram={project.data.diagram} accent={`var(--c-${project.data.cluster})`} />
+      <PipelineDiagram
+        diagram={{ ...project.data.diagram, caption: undefined, nodes: project.data.diagram.nodes.map((node) => ({ ...node, sub: undefined })) }}
+        accent={`var(--c-${project.data.cluster})`}
+      />
+      <div class="pipeline-example">
+        <strong>Example: slicing a cucumber</strong>
+        <p>
+          A head-mounted GoPro records the task. The video is checked for details such as its frame rate and
+          duration, and any footage containing faces is removed. MediaPipe then tracks 21 landmarks on each
+          hand frame by frame, while a vision-language model examines selected frames and generates captions
+          describing the actions and objects. The video and its annotations are saved and released as part
+          of the dataset.
+        </p>
+      </div>
     </div>
   )}
 </Chapter>
 
 <style>
+  .pipeline-example {
+    margin-top: 1.15rem;
+    max-width: 72ch;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .pipeline-example strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .pipeline-example p {
+    margin-top: 0.35rem;
+  }
   .exo-ego {
     margin: 0;
     padding: 1.2rem 1.2rem 1rem;

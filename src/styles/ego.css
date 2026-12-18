@@ -2,11 +2,11 @@
 
 /* ---------- chapters ---------- */
 .ego-chapter {
-  padding-block: clamp(5rem, 10vw, 8.5rem) 0;
+  padding-block: clamp(2.5rem, 5vw, 4rem) 0;
 }
 .ego-chapter + .ego-chapter {
   border-top: 1px solid var(--line);
-  margin-top: clamp(5rem, 10vw, 8.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 /* Grid items default to min-width: auto, so one long unbreakable line (a SHA-256, a file name) would widen the
    whole column past a phone's screen. Let them shrink; their own boxes scroll instead. */

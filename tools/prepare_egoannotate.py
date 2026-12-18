@@ -630,10 +630,16 @@ def main() -> None:
         pretty=True,
     )
 
-    hands = [c["open_hand"] for c in clips if c["open_hand"]]
-    best = max(hands, key=lambda h: h["score"])
-    write_keypoints(best, clips[0]["aspect"])
-    print(f"keypoint diagram: {best['clip']} frame {best['frame']} {best['side']} hand (score {best['score']:.2f})")
+    # Keep the diagram on a clearly separated open hand from the public release.
+    clip_id, frame_id, side = "GX010063", 2340, "right"
+    hand_data = fetch_json(f"annotations/{clip_id}/hands.json", DL / clip_id / "hands.json")
+    frame = next(fr for fr in hand_data["frames"] if fr["frame_idx"] == frame_id)
+    chosen = {"clip": clip_id, "frame": frame_id, "side": side,
+              "pts": frame[f"{side}_landmarks"], "conf": frame[f"{side}_confidence"]}
+    if not chosen["pts"] or chosen["conf"] is None:
+        raise SystemExit("The selected hand landmark example is missing")
+    write_keypoints(chosen, clips[0]["aspect"])
+    print(f"keypoint diagram: {clip_id} frame {frame_id} {side} hand")
 
     prepare_eval(clips)
     prepare_rigs()

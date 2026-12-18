@@ -9,7 +9,7 @@
 
 ## Current state
 
-The Dec 14 portfolio updates are being published to `main`; GitHub Actions deploys the site after the push. Check the workflow for its current status.
+The latest local portfolio and EgoAnnotate updates are being published to `main`; GitHub Actions deploys the site after the push. Check the workflow for its current status.
 
 The Dec 14 update includes the revised About and Projects pages, summer school navigation, and recent copy edits.
 
@@ -131,10 +131,13 @@ There are 39 decisions recorded so far: 28 are **In force** and 11 were later **
 
 ## Change log
 
-Changes up to Dec 12 are live, in commit `cfbbb20`. Everything dated Dec 13 or later is committed locally on `main` and waiting for a push to deploy. Newest first.
+The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local changes are being published to `main`. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 14 | Clearer hand landmark example | Replaced the hand diagram with the more readable open hand from GX010063, frame 2340; pinned the source frame in data preparation. |
+| Dec 14 | Project detail section spacing reduced | Reduced spacing between EgoAnnotate chapters and between sections on standard project pages; restored a little space after reviewing the local version. |
+| Dec 14 | EgoAnnotate hero simplified | Removed the project-site label and evaluation footnote; changed the hero count to 52,474 frame-level hand records as on the résumé. The caption result remains marked self-graded and preliminary. |
 | Dec 14 | Plant Disease weighted F1 retained | Your choice: use 50.1% as stated in the résumé, despite the GitHub README reporting 47%. |
 | Dec 14 | EgoAnnotate listing and web résumé aligned with PDF | Per your choice, use 52,474 hand records, 132 caption windows and 4.3 GB as in the PDF. The microsite’s v1 release data remains 30,287 records, 174 windows and 3.5 GB; these figures describe a different set and still need reconciliation. |
 | Dec 14 | EgoAnnotate link label updated | Changed “Project site” to “Project page” on the project listing. |

@@ -13,15 +13,14 @@ const { project } = Astro.props;
 const d = project.data;
 const hero = clips[0];
 const t = stats.totals;
-const n = (v: number) => v.toLocaleString('en-US');
 
 const metrics = [
   { value: String(t.clips), label: 'face-free clips' },
-  { value: n(t.frames), label: 'annotated frames' },
+  { value: '52,474', label: 'frame-level hand records' },
   { value: String(t.events), label: 'atomic action events' },
   { value: String(t.labels), label: 'unique action labels' },
-  { value: handEval.headline[0].value, label: 'hands in the right place, right side*' },
-  { value: captionEval.headline[0].value, label: 'captions correct*' },
+  { value: handEval.headline[0].value, label: 'hands in the right place, right side' },
+  { value: captionEval.headline[0].value, label: 'captions correct (self-graded, preliminary)' },
 ];
 const dataset = d.links.find((l) => l.href.includes('huggingface'));
 const code = d.links.find((l) => l.href.includes('github'));
@@ -34,10 +33,6 @@ const code = d.links.find((l) => l.href.includes('github'));
 
   <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.08fr] lg:gap-14">
     <div>
-      <p class="label flex items-center gap-2">
-        <span class="live-dot" aria-hidden="true"></span>
-        project site · {d.kicker.toLowerCase()} · {d.date}
-      </p>
       <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
         {d.title}
       </h1>
@@ -110,17 +105,8 @@ const code = d.links.find((l) => l.href.includes('github'));
     </figure>
   </div>
 
-  <section class="mt-14 md:mt-16" aria-label="The v1 release in numbers">
+  <section class="mt-14 md:mt-16" aria-label="Project results">
     <MetricGrid metrics={metrics} class="ego-metrics" />
-    <p class="label mt-4">
-      *{' '}
-      <a href="#evaluate" class="link-u" style="color: var(--accent)">
-        Blind-first evaluation
-      </a>{' '}
-      of
-      {n(handEval.frames)} frames and {captionEval.events} events. Caption grading is self-graded and
-      preliminary.
-    </p>
   </section>
 </header>
 

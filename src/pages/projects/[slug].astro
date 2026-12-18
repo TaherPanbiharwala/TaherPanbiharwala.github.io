@@ -78,7 +78,7 @@ const jsonLd = {
 
     {
       d.metrics.length > 0 && (
-        <section class="container-x mt-16 md:mt-20" aria-label="Key results">
+        <section class="container-x mt-12 md:mt-14" aria-label="Key results">
           <MetricGrid metrics={d.metrics} />
         </section>
       )
@@ -86,7 +86,7 @@ const jsonLd = {
 
     {
       d.diagram && (
-        <section class="container-x mt-20 md:mt-24" aria-labelledby="arch-title">
+        <section class="container-x mt-12 md:mt-14" aria-labelledby="arch-title">
           <p class="label mb-5" id="arch-title">
             <span style={`color:${accent}`}>◆</span> architecture
           </p>
@@ -95,7 +95,7 @@ const jsonLd = {
       )
     }
 
-    <div class="container-x mt-20 grid gap-14 md:mt-24 lg:grid-cols-[1fr_15rem]">
+    <div class="container-x mt-12 grid gap-14 md:mt-14 lg:grid-cols-[1fr_15rem]">
       <div class="prose-lab reveal">
         <Content />
       </div>
@@ -127,7 +127,7 @@ const jsonLd = {
       </aside>
     </div>
 
-    <nav class="container-x mt-28 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
       {
         [
           { p: prev, dir: 'previous', icon: 'arrow-left' },
