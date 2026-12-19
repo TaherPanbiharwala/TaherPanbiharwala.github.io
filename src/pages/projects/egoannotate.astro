@@ -6,12 +6,12 @@
  */
 import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
 import Hero from '@/components/egoannotate/Hero.astro';
+import PipelineOverview from '@/components/egoannotate/PipelineOverview.astro';
 import Why from '@/components/egoannotate/Why.astro';
 import Collect from '@/components/egoannotate/Collect.astro';
 import Clean from '@/components/egoannotate/Clean.astro';
 import Hands from '@/components/egoannotate/Hands.astro';
 import Captions from '@/components/egoannotate/Captions.astro';
-import Explore from '@/components/egoannotate/Explore.astro';
 import Evaluate from '@/components/egoannotate/Evaluate.astro';
 import Release from '@/components/egoannotate/Release.astro';
 import Icon from '@/components/site/Icon.astro';
@@ -31,9 +31,8 @@ const chapters = [
   { id: 'clean', n: '03', label: 'clean' },
   { id: 'hands', n: '04', label: 'hands' },
   { id: 'captions', n: '05', label: 'captions' },
-  { id: 'explore', n: '06', label: 'explore' },
-  { id: 'evaluate', n: '07', label: 'evaluate' },
-  { id: 'release', n: '08', label: 'release' },
+  { id: 'evaluate', n: '06', label: 'evaluate' },
+  { id: 'release', n: '07', label: 'release' },
 ];
 
 const t = stats.totals;
@@ -80,12 +79,12 @@ const datasetLd = {
 
 <MicrositeLayout project={project} chapters={chapters} jsonLd={[datasetLd]}>
   <Hero project={project} slot="hero" />
-  <Why project={project} />
+  <PipelineOverview project={project} />
+  <Why />
   <Collect />
   <Clean />
   <Hands />
   <Captions />
-  <Explore />
   <Evaluate />
   <Release project={project} />
 
@@ -104,3 +103,7 @@ const datasetLd = {
     ))}
   </nav>
 </MicrositeLayout>
+
+<script>
+  import '@/scripts/ego/chapter-flow';
+</script>

@@ -12,24 +12,24 @@ export const handEval = {
   headline: [
     {
       value: '87.2%',
-      label: 'Right place, right side',
-      note: 'The box labelled with that side sits on the hand · 95% CI 81.9–93.6%',
+      label: 'Correct hand and side',
+      note: 'The hand was detected in the right place and correctly labelled left or right.',
       primary: true,
     },
     {
       value: '90.4%',
-      label: 'Hand found',
-      note: 'Any MediaPipe box on the hand, whichever side it was named',
+      label: 'Hands detected',
+      note: 'MediaPipe detected the hand, regardless of its left/right label.',
     },
     {
       value: '96.4%',
-      label: 'Left and right correct',
-      note: 'Guessing the side from the image half gets 86.9%',
+      label: 'Correct left/right label',
+      note: 'For comparison, guessing from the hand’s position in the image achieved 86.9%.',
     },
     {
       value: '0',
-      label: 'False hands',
-      note: 'No skeleton on a non-hand, on someone else’s hand, or twice on one hand',
+      label: 'False detections',
+      note: 'No hands were detected on non-hands or other people, or detected twice.',
     },
   ],
   breakdown: [
@@ -48,20 +48,20 @@ export const captionEval = {
   headline: [
     {
       value: '97.8%',
-      label: 'Caption correct',
-      note: 'Right main action and main object · 95% CI 94.6–100%',
+      label: 'Main caption correct',
+      note: 'The caption described the main action and object correctly.',
       primary: true,
     },
-    { value: '0%', label: 'Caption wrong', note: 'Every event at least partly right; 2.2% partly' },
+    { value: '0%', label: 'Completely wrong', note: 'No caption was completely wrong.' },
     {
       value: '95.4%',
-      label: 'Every field right',
-      note: 'Both hands’ verb, object, target, contact, plus tool and action label',
+      label: 'All details correct',
+      note: 'The action, tool, and recorded details for both hands were all correct.',
     },
     {
       value: '1.9%',
-      label: 'Hallucination',
-      note: 'Something described that isn’t in the clip; omissions: 0%',
+      label: 'Invented details',
+      note: 'The caption described something not shown in the clip.',
     },
   ],
   fields: [

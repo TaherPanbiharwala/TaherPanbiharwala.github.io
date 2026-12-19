@@ -20,8 +20,9 @@ interface Props {
     edges: { from: string; to: string }[];
   };
   accent?: string;
+  nodeLinks?: Record<string, string>;
 }
-const { diagram, accent = 'var(--cyan)' } = Astro.props;
+const { diagram, accent = 'var(--cyan)', nodeLinks = {} } = Astro.props;
 
 const W = 232;
 const H = 66;
@@ -60,7 +61,7 @@ const uid = `pd-${diagram.nodes.map((n) => n.id).join('-')}`.slice(0, 48);
 
 <figure class="diagram reveal" style={`--accent: ${accent}`}>
   <div class="diagram-scroll">
-    <svg viewBox={`0 0 ${width} ${height}`} style={`min-width: ${Math.min(width, 760)}px`} role="img" aria-labelledby={`${uid}-desc`}>
+    <svg viewBox={`0 0 ${width} ${height}`} style={`min-width: ${Math.min(width, 760)}px`} role={Object.keys(nodeLinks).length ? 'group' : 'img'} aria-labelledby={`${uid}-desc`}>
       <desc id={`${uid}-desc`}>
         {diagram.edges.map((e) => `${byId.get(e.from)?.label} → ${byId.get(e.to)?.label}`).join('; ')}
       </desc>
@@ -101,6 +102,11 @@ const uid = `pd-${diagram.nodes.map((n) => n.id).join('-')}`.slice(0, 48);
               <text x={W - 14} y="20" text-anchor="end" class="nd-kind">
                 {n.kind === 'step' ? '' : n.kind}
               </text>
+              {nodeLinks[n.id] && (
+                <a href={nodeLinks[n.id]} aria-label={`${n.label}: go to section`} class="node-link">
+                  <rect width={W} height={H} rx="12" />
+                </a>
+              )}
             </g>
           );
         })
@@ -135,6 +141,12 @@ const uid = `pd-${diagram.nodes.map((n) => n.id).join('-')}`.slice(0, 48);
     fill: var(--surface);
     stroke: var(--line-strong);
     stroke-width: 1;
+  }
+  .nd .node-link rect { fill: transparent; stroke: transparent; }
+  .nd .node-link:hover rect, .nd .node-link:focus-visible rect {
+    fill: color-mix(in oklab, var(--accent) 8%, transparent);
+    stroke: var(--accent);
+    stroke-width: 2;
   }
   .nd-input rect {
     stroke-dasharray: 4 4;

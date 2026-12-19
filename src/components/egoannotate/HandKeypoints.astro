@@ -89,13 +89,11 @@ const bones = HAND_CONNECTIONS.map(([a, b]) => ({ a, b, g: palm.has(`${a}-${b}`)
       <p class="kp-readout" data-kp-readout aria-live="polite">
         Hover a point or a finger. Each point is x, y in image space (0–1) plus a relative depth z.
       </p>
-      <div class="anatomy">
-        <p class="label mb-2">one hand, one frame</p>
-        <p class="anatomy-eq tnum">
-          21 × (x, y, z) = <strong>63</strong> numbers
-        </p>
-        <p class="label mt-1.5">+ confidence · + left/right slot · + track ID, × 30 frames a second</p>
-      </div>
+      <p class="landmark-explanation">
+        Each numbered point on the diagram is a <strong>hand landmark</strong>. MediaPipe estimates where
+        those 21 points are in each video frame and their relative depth. The pipeline then labels the hand
+        as left or right and tracks it across frames.
+      </p>
     </div>
   </div>
   <script
@@ -110,6 +108,12 @@ const bones = HAND_CONNECTIONS.map(([a, b]) => ({ a, b, g: palm.has(`${a}-${b}`)
 </div>
 
 <style>
+  .landmark-explanation {
+    margin-top: 1.25rem;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
   .kp {
     padding: 1.3rem;
   }
@@ -210,25 +214,9 @@ const bones = HAND_CONNECTIONS.map(([a, b]) => ({ a, b, g: palm.has(`${a}-${b}`)
     margin-top: 1rem;
     min-height: 3.2rem;
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--ink-2);
-  }
-  .anatomy {
-    margin-top: 1rem;
-    padding: 0.9rem 1rem;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .anatomy-eq {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    color: var(--ink);
-  }
-  .anatomy-eq strong {
-    color: var(--kp);
-    font-weight: 600;
   }
   @media (max-width: 860px) {
     .kp-grid {

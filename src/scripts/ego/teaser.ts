@@ -1,4 +1,4 @@
-import { onPage, prefersReducedMotion } from '../lifecycle';
+import { onPage } from '../lifecycle';
 import { absMs, eventAt, fmtTime } from './data';
 import { EgoPlayer } from './player';
 
@@ -14,14 +14,13 @@ onPage((signal) => {
   if (!stage || !id) return;
 
   const player = new EgoPlayer(stage, { landmarks: true, skeleton: true, labels: true });
-  const reduce = prefersReducedMotion();
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
   const time = $('[data-t-time]');
   const step = $('[data-t-step]');
   const left = $('[data-t-left]');
   const right = $('[data-t-right]');
   const toggle = $<HTMLButtonElement>('[data-t-toggle]');
-  let wantPlay = !reduce;
+  let wantPlay = true;
   let visible = true;
 
   const hand = (h: { verb: string | null; object: string | null; visible: boolean }) =>

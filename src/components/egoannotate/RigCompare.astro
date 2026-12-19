@@ -22,7 +22,7 @@ const rigs = [
     n: 'rig 03',
     name: 'GoPro · head mount',
     verdict: 'chosen for v1',
-    text: 'About 40% lighter than the phone, a wide 100° field of view, comfortable for long takes: the setup most egocentric research starts from.',
+    text: 'About 40% lighter than the phone, with a wide 100° field of view and comfortable for long takes.',
     chosen: true,
   },
 ];
@@ -59,11 +59,7 @@ const rigs = [
       </figure>
     ))}
   </div>
-  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="label max-w-[70ch]">
-      Muted samples from each rig. A phone’s 0.5× lens widens the view, but its distortion makes footage
-      harder to preprocess and annotate.
-    </p>
+  <div class="mt-4 flex justify-end">
     <button type="button" class="btn btn-ghost h-9 px-4 text-sm" data-rigs-toggle aria-pressed="false">
       <Icon name="player-pause" size={14} /> <span data-rigs-label>pause all</span>
     </button>

@@ -2,81 +2,40 @@
 import Chapter from './Chapter.astro';
 import Steps from './Steps.astro';
 import CaptionLayers from './CaptionLayers.astro';
-import MergeDemo from './MergeDemo.astro';
-import BarChart from '@/components/kit/BarChart.astro';
-import stats from '@/data/egoannotate/stats.json';
 
-const link = (ex: { clip: string; t: number } | null) => (ex ? `#explore=${ex.clip}&t=${ex.t}` : undefined);
-
-const activityRows = stats.activities.map((a) => ({
-  group: a.group,
-  label: a.activity,
-  value: a.events,
-  display: `${a.events} events`,
-  note: `${a.labels} labels`,
-  href: link(a.example),
-}));
-
-const COORD: Record<string, string> = {
-  supporting: 'one hand steadies, the other works',
-  coordinated: 'both hands on the same object',
-  independent: 'each hand on its own object',
-  none: 'no hand interaction',
-};
-const coordRows = stats.coordination.map((c) => ({
-  label: c.key,
-  note: COORD[c.key],
-  value: c.count,
-  display: `${c.count} · ${c.share}%`,
-  href: link(c.example),
-}));
-const contactRows = stats.contact.map((c) => ({
-  label: c.key,
-  value: c.count,
-  display: `${c.count} · ${c.share}%`,
-  href: link(c.example),
-}));
-const t = stats.totals;
 ---
 
 <Chapter
   id="captions"
   n="05"
   label="captions"
-  title={'Six seconds <span class="serif-accent">at a time.</span>'}
+  title="Caption generation"
   lead="Instead of asking a model to summarise a whole video, EgoAnnotate captions it in short windows, in three layers, and checks every answer before it counts."
 >
   <Steps
     label="Caption pipeline"
     steps={[
-      { title: 'Frame extraction', sub: '8 frames per 6-second window', kind: 'input' },
-      { title: 'Caption generation', sub: `${stats.model} · three-layer JSON` },
-      { title: 'Check & store', sub: '4-step JSON repair · schema · SQLite', kind: 'check' },
-      { title: 'Merge & summarise', sub: 'join actions across windows · text-only summary' },
-      { title: 'Caption timeline', sub: 'events, hand states, steps', kind: 'output' },
+      { title: 'Frame extraction', sub: 'Select 8 frames from each 6-second part of the video', kind: 'input' },
+      { title: 'Caption generation', sub: 'A vision-language model describes the activity and each hand' },
+      { title: 'Check & store', sub: 'Check the output format and save the results', kind: 'check' },
+      { title: 'Merge & summarise', sub: 'Join matching actions across segments and create a summary' },
+      { title: 'Caption timeline', sub: 'Save actions and hand states with their timestamps', kind: 'output' },
     ]}
   />
 
-  <div class="mt-14 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+  <div class="mt-14">
     <div class="ego-prose reveal">
       <p>
-        I didn’t want to hand a two-minute video to a model and ask what happened. Too much gets squeezed into
-        one description, and the brief interactions in the middle of a task, exactly what matters for robot
-        learning, disappear.
+        A single description of an entire video can miss brief but important actions, such as reaching for an
+        object or changing grip. To capture these details, I divided each video into short segments and
+        generated captions for each one.
       </p>
       <p>
-        Instead, a vision-language model (<code>{stats.model}</code>) sees one fixed window at a time:
-        <strong>8 frames sampled across 6 seconds</strong>, about 1.33 frames per second. Six seconds is long
-        enough to catch approach → contact → release, and short enough to stay specific. For the format of
-        each answer I studied how Ego4D, Ego-Exo4D and HD-EPIC annotate first-person activity, and took one
-        layer from each.
+        For each six-second segment, I selected eight frames and passed them to a vision-language model
+        (Qwen 3.8 Max). The model used those frames to describe the overall activity, individual actions,
+        and what each hand was doing. I designed these three levels of annotation using ideas from Ego4D,
+        Ego-Exo4D, and HD-EPIC.
       </p>
-    </div>
-    <div class="ego-callout reveal self-start" style="--d:80ms">
-      <strong>In the v1 release:</strong>
-      {t.windows} windows of 6 s → {t.events} atomic events with {t.labels} distinct labels, {t.hand_states}{' '}
-      hand states, and {t.clips} clip summaries with {t.steps} procedure steps. A second, text-only model
-      wrote each summary from the saved window captions, never from the video.
     </div>
   </div>
 
@@ -84,70 +43,4 @@ const t = stats.totals;
     <CaptionLayers />
   </div>
 
-  <div class="mt-12">
-    <MergeDemo />
-  </div>
-
-  <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
-    <div class="ego-prose reveal">
-      <h3 class="ego-h3">Never trust a model’s output blindly</h3>
-      <p>
-        Every response is checked before it counts. Broken JSON goes through a{' '}
-        <strong>four-step repair</strong>, then a strict schema check; invalid frame references, malformed
-        output and unusable fields are recorded rather than treated as success.
-      </p>
-      <p>
-        Every call lands in <strong>SQLite</strong> with the model, prompt version, tokens, cost and any
-        error. A crashed run resumes where it stopped, without paying twice or writing duplicate rows.
-      </p>
-    </div>
-    <div class="ledger-row ego-card reveal" style="--d:80ms" aria-label="What every model call records">
-      <p class="label mb-3">one row per model call</p>
-      <div class="cols">
-        {['window', 'model', 'prompt version', 'tokens', 'cost', 'latency', 'error', 'schema ok'].map((c) => (
-          <span class="chip">{c}</span>
-        ))}
-      </div>
-      <p class="label mt-4 leading-relaxed">
-        → resumable runs · bounded spend · every annotation traceable to the prompt that produced it
-      </p>
-    </div>
-  </div>
-
-  <div class="mt-16">
-    <p class="label mb-5">
-      <span style="color: var(--accent)">◆</span> what the captions contain · click “see one” to jump the
-      explorer to a real example
-    </p>
-    <div class="grid gap-6 lg:grid-cols-2">
-      <BarChart
-        title={`${t.events} atomic action events across ${t.clips} activities`}
-        subtitle={`v1 release · ${t.labels} unique labels in total`}
-        rows={activityRows}
-        class="lg:row-span-2"
-      />
-      <BarChart
-        title="One hand holds, the other works"
-        subtitle={`how the two hands work together · share of the ${t.events} events`}
-        rows={coordRows}
-      />
-      <BarChart
-        title="Contact type of each hand"
-        subtitle={`share of the ${t.hand_states} hand states`}
-        rows={contactRows}
-      />
-    </div>
-  </div>
 </Chapter>
-
-<style>
-  .ledger-row {
-    padding: 1.3rem 1.4rem;
-    align-self: start;
-  }
-  .cols {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-</style>

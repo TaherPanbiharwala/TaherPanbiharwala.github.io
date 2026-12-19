@@ -1,13 +1,13 @@
-import { onPage, prefersReducedMotion } from '../lifecycle';
+import { onPage } from '../lifecycle';
 
-/** Rig comparison: the three loops play together while the section is in view, unless paused or reduced motion. */
+/** Rig comparison: the three muted loops play together while in view, unless paused. */
 onPage((signal) => {
   const root = document.querySelector<HTMLElement>('[data-rigs]');
   if (!root) return;
   const videos = [...root.querySelectorAll<HTMLVideoElement>('[data-rig-video]')];
   const toggle = root.querySelector<HTMLButtonElement>('[data-rigs-toggle]');
   const label = root.querySelector<HTMLElement>('[data-rigs-label]');
-  let userPaused = prefersReducedMotion();
+  let userPaused = false;
   let inView = false;
 
   const apply = () => {
@@ -37,7 +37,9 @@ onPage((signal) => {
       inView = entry.isIntersecting;
       apply();
     },
-    { threshold: 0.35 },
+    // The cards stack on smaller screens, making the whole group taller than the viewport.
+    // Start as soon as the group enters view instead of requiring 35% of it to fit onscreen.
+    { threshold: 0.01 },
   );
   io.observe(root);
   apply();

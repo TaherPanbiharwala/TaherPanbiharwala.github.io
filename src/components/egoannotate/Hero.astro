@@ -20,7 +20,7 @@ const metrics = [
   { value: String(t.events), label: 'atomic action events' },
   { value: String(t.labels), label: 'unique action labels' },
   { value: handEval.headline[0].value, label: 'hands in the right place, right side' },
-  { value: captionEval.headline[0].value, label: 'captions correct (self-graded, preliminary)' },
+  { value: captionEval.headline[0].value, label: 'captions correct' },
 ];
 const dataset = d.links.find((l) => l.href.includes('huggingface'));
 const code = d.links.find((l) => l.href.includes('github'));
@@ -37,17 +37,21 @@ const code = d.links.find((l) => l.href.includes('github'));
         {d.title}
       </h1>
       <p class="pitch mt-5">
-        Turning first-person video into{' '}
+        From first-person video to{' '}
         <span class="serif-accent text-[1.08em]" style="color: var(--accent)">
-          robot-ready data.
+          hand and action annotations.
         </span>
       </p>
       <p class="lead mt-5">
-        Head-mounted footage of everyday tasks in; frame-level hand landmarks, dense action captions and
-        per-hand states out, plus the blind evaluation tools to check them. Released as an open, CC-BY-4.0
-        dataset.
+        EgoAnnotate is an open-source pipeline that turns first-person video into hand-motion annotations
+        and action captions. It tracks hand landmarks frame by frame, describes actions over time, and
+        includes tools to evaluate the annotations. I released the annotated footage as a public dataset
+        on Hugging Face under a CC BY 4.0 license.
       </p>
-      <p class="label mt-5">Pipeline by Taher Panbiharwala · dataset built with Zainab Barwaniwala</p>
+      <p class="label mt-5 text-sm font-bold text-ink">
+        Pipeline by Taher Panbiharwala · dataset built with{' '}
+        <a class="link-u" href="https://www.linkedin.com/in/zainab-barwaniwala15/">Zainab Barwaniwala</a>
+      </p>
       <div class="mt-7 flex flex-wrap gap-2">
         {dataset && (
           <a href={dataset.href} class="btn btn-primary">

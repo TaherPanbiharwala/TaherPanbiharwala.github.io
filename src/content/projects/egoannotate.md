@@ -22,14 +22,15 @@ links:
   - { label: Code, href: 'https://github.com/TaherPanbiharwala/EgoAnnotate', icon: 'si:github' }
 diagram:
   caption: Clean footage feeds two annotation layers in parallel; their outputs are validated, hashed and released together.
-  columns: 4
+  columns: 5
   nodes:
     - { id: video, label: Egocentric video, sub: GoPro head mount · 13 clips, col: 0, row: 0, kind: input }
     - { id: prep, label: Data preparation, sub: probe · face cuts · normalise · hash, col: 1, row: 0 }
     - { id: hands, label: Hand tracking, sub: MediaPipe · 21 landmarks · 29.97 fps, col: 2, row: 0 }
     - { id: captions, label: Caption generation, sub: 8 frames per 6 s window → merge, col: 2, row: 1 }
-    - { id: store, label: Annotation storage, sub: JSON · Parquet · SQLite, col: 3, row: 0, kind: store }
-    - { id: hf, label: Hugging Face dataset, sub: v1 · 3.5 GB · CC-BY-4.0, col: 3, row: 1, kind: output }
+    - { id: store, label: Merge annotations, sub: JSON · Parquet · SQLite, col: 3, row: 0, kind: store }
+    - { id: evaluation, label: Evaluate annotations, sub: blind checks · hands and captions, col: 4, row: 0 }
+    - { id: hf, label: Hugging Face dataset, sub: v1 · 3.5 GB · CC-BY-4.0, col: 4, row: 1, kind: output }
   edges:
     - { from: video, to: prep }
     - { from: prep, to: hands }
@@ -37,6 +38,7 @@ diagram:
     - { from: hands, to: store }
     - { from: captions, to: store }
     - { from: store, to: hf }
+    - { from: store, to: evaluation }
 resume:
   title: EgoAnnotate — Egocentric Video Annotation Pipeline
   date: Sept 2026

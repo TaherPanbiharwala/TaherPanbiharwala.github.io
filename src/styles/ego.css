@@ -2,11 +2,51 @@
 
 /* ---------- chapters ---------- */
 .ego-chapter {
-  padding-block: clamp(2.5rem, 5vw, 4rem) 0;
+  width: calc(100% - clamp(1.5rem, 5vw, 4rem));
+  min-height: 78vh;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 10px 35px rgb(17 19 23 / 0.045);
 }
 .ego-chapter + .ego-chapter {
-  border-top: 1px solid var(--line);
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 2rem;
+}
+.ego-chapter > .reveal:first-child > .h2 {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+}
+html.ego-chapter-snap {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 5rem;
+}
+html.ego-chapter-snap .ego-chapter {
+  scroll-snap-align: start;
+  scroll-margin-top: 1rem;
+}
+.ego-free-scroll {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: 500 0.8rem var(--font-sans);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.1);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .ego-chapter {
+    width: calc(100% - 1.5rem);
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ego-chapter-snap { scroll-snap-type: none; }
 }
 /* Grid items default to min-width: auto, so one long unbreakable line (a SHA-256, a file name) would widen the
    whole column past a phone's screen. Let them shrink; their own boxes scroll instead. */

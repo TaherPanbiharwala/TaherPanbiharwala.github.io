@@ -2,77 +2,31 @@
 import Chapter from './Chapter.astro';
 import RigCompare from './RigCompare.astro';
 
-const refs = [
-  {
-    name: 'Ego4D',
-    note: 'Around the World in 3,000 Hours of Egocentric Video',
-    href: 'https://arxiv.org/abs/2110.07058',
-  },
-  {
-    name: 'Ego-Exo4D',
-    note: 'skilled activity from first- and third-person views',
-    href: 'https://arxiv.org/abs/2311.18259',
-  },
-  {
-    name: 'HD-EPIC',
-    note: 'highly detailed egocentric kitchen video',
-    href: 'https://arxiv.org/abs/2502.04144',
-  },
-  { name: 'EgoVerse', note: 'an egocentric human dataset for robot perception' },
-  { name: 'DreamDojo HV', note: 'a human-video dataset' },
-];
 ---
 
 <Chapter
   id="collect"
   n="02"
   label="collect"
-  title={'Three rigs, <span class="serif-accent">one</span> winner.'}
+  title="Data collection"
   lead="Before I recorded a single usable clip, I tried three ways of wearing the camera."
 >
   <RigCompare />
 
-  <div class="mt-16 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+  <div class="mt-6">
     <div class="ego-prose reveal">
-      <h3 class="ego-h3">What to record</h3>
+      <h3 class="ego-h3">Choosing what to record</h3>
       <p>
-        My first planned recording was a caterer preparing meat: 30–40 minutes of real work. It was unusable.
-        He knew the recipe so well that everything happened fast, people kept walking through the frame, and
-        motion blur was everywhere.
+        My first planned recording was of a caterer preparing meat over 30–40 minutes of real work. The
+        environment was busy, and the fast movement caused motion blur, making the footage unusable for
+        annotation.
       </p>
       <p>
-        So I went back to the research. In Ego4D, Ego-Exo4D and HD-EPIC, most footage is{' '}
-        <strong>household chores</strong>, in clips of one to two minutes. Chores are calm, repeatable and
-        easy to label: folding clothes, slicing fruit, pouring water. Short clips keep captioning and
-        annotation manageable. That is what I recorded.
+        I went back to research on egocentric datasets and noticed that many examples showed people
+        performing everyday household tasks in short clips. I decided to follow a similar approach: record
+        clips of around 30–60 seconds, each focused on a single task, such as folding clothes, slicing
+        fruit, or pouring water.
       </p>
-    </div>
-    <div class="reveal" style="--d:80ms">
-      <div>
-        <p class="label mb-2.5">datasets I learned from</p>
-        <ul class="refs">
-          {refs.map((r) => (
-            <li>
-              {r.href ? (
-                <a href={r.href} class="link-u font-medium text-ink" target="_blank" rel="noopener">
-                  {r.name} ↗
-                </a>
-              ) : (
-                <span class="font-medium text-ink">{r.name}</span>
-              )}
-              <span class="text-ink-3"> · {r.note}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   </div>
 </Chapter>
-
-<style>
-  .refs {
-    display: grid;
-    gap: 0.35rem;
-    font-size: 0.9rem;
-  }
-</style>

@@ -13,6 +13,6 @@ const { id, n, label, title, lead } = Astro.props;
 ---
 
 <section id={id} class="ego-chapter container-x" data-chapter aria-labelledby={`${id}-title`}>
-  <SectionHeading index={n} label={label} title={title} lead={lead} id={`${id}-title`} />
+  <SectionHeading index={n} label={label} title={title} lead={lead} id={`${id}-title`} showLabel={false} />
   <slot />
 </section>

@@ -9,8 +9,6 @@ import stats from '@/data/egoannotate/stats.json';
 const { window: w, event: e } = stats.examples;
 
 type Row = [string, string];
-const secs = (ms: number) => `${+(ms / 1000).toFixed(2)} s`;
-const span = (a: number, b: number) => `${secs(a)} – ${secs(b)}`;
 interface HandState {
   verb: string | null;
   object: string | null;
@@ -31,7 +29,7 @@ const layers = [
     arxiv: '2110.07058',
     refs: 'dense, timestamped narrations · 1–3 sentence summaries',
     quote: w.caption,
-    rows: [['window', span(w.start_ms, w.end_ms)]] as Row[],
+    rows: [] as Row[],
   },
   {
     id: 'atomic',
@@ -41,11 +39,7 @@ const layers = [
     arxiv: '2311.18259',
     refs: 'keysteps with a start, an end, a label and a description',
     quote: e.action_caption,
-    rows: [
-      ['label', e.task_step.replaceAll('_', ' ')],
-      ['time', span(e.start_ms, e.end_ms)],
-      ['tool', e.tool_in_use ?? '—'],
-    ] as Row[],
+    rows: [] as Row[],
   },
   {
     id: 'hands',
@@ -81,7 +75,8 @@ const layers = [
       </label>
     ))}
   </div>
-  {layers.map((l) => (
+  <div class="layer-track" aria-label="Caption levels">
+  {layers.map((l, i) => (
     <div class={`layer-panel panel-${l.id}`}>
       <div>
         <p class="text-[0.98rem] leading-relaxed text-ink-2">{l.what}</p>
@@ -95,17 +90,22 @@ const layers = [
       <div class="layer-example">
         <p class="label mb-2">example · watermelon clip</p>
         {l.quote && <p class="ex-quote">“{l.quote}”</p>}
-        <dl class="ex-rows">
+        {l.rows.length > 0 && <dl class="ex-rows">
           {l.rows.map(([k, v]) => (
             <div>
               <dt class="label">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
-        </dl>
+        </dl>}
+      </div>
+      <div class="layer-navigation">
+        {i > 0 && <label for={`layer-${layers[i - 1].id}`} class="layer-nav-button" role="button" tabindex="0">← Previous</label>}
+        {i < layers.length - 1 && <label for={`layer-${layers[i + 1].id}`} class="layer-nav-button" role="button" tabindex="0">Next →</label>}
       </div>
     </div>
   ))}
+  </div>
 </div>
 
 <style>
@@ -115,16 +115,46 @@ const layers = [
   .layer-tabs {
     flex-wrap: wrap;
   }
+  .layer-tabs label {
+    font-size: 0.9rem;
+  }
+  .layer-track {
+    display: grid;
+    overflow: hidden;
+  }
   .layer-panel {
-    display: none;
+    grid-area: 1 / 1;
+    display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 1.5rem;
     margin-top: 1.1rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(2rem);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s;
   }
-  #layer-holistic:checked ~ .panel-holistic,
-  #layer-atomic:checked ~ .panel-atomic,
-  #layer-hands:checked ~ .panel-hands {
-    display: grid;
+  #layer-holistic:checked ~ .layer-track .panel-holistic,
+  #layer-atomic:checked ~ .layer-track .panel-atomic,
+  #layer-hands:checked ~ .layer-track .panel-hands {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+  .layer-navigation {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+  }
+  .layer-nav-button {
+    cursor: pointer;
+    color: var(--accent);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: .45rem .85rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer-panel { transition: none; }
   }
   #layer-holistic:checked ~ .layer-tabs .tab-holistic,
   #layer-atomic:checked ~ .layer-tabs .tab-atomic,
@@ -195,3 +225,18 @@ const layers = [
     }
   }
 </style>
+
+<script>
+  import { onPage } from '@/scripts/lifecycle';
+  onPage((signal) => {
+    document.querySelectorAll<HTMLLabelElement>('.layer-nav-button').forEach((label) => {
+      label.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          label.click();
+          document.getElementById(label.htmlFor)?.focus();
+        }
+      }, { signal });
+    });
+  });
+</script>

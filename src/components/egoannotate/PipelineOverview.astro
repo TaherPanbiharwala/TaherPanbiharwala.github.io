@@ -1,0 +1,29 @@
+---
+import PipelineDiagram from '@/components/kit/PipelineDiagram.astro';
+import type { Project } from '@/lib/content';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const diagram = project.data.diagram;
+const links = {
+  video: '#collect', prep: '#clean', hands: '#hands', captions: '#captions',
+  store: '#captions', evaluation: '#evaluate', hf: '#release',
+};
+---
+
+{diagram && (
+  <section class="container-x pipeline-overview" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title" class="h2">The pipeline</h2>
+    <p class="pipeline-intro">Select a step to explore how it works.</p>
+    <PipelineDiagram
+      diagram={{ ...diagram, caption: undefined, nodes: diagram.nodes.map((node) => ({ ...node, sub: undefined })) }}
+      accent={`var(--c-${project.data.cluster})`}
+      nodeLinks={links}
+    />
+  </section>
+)}
+
+<style>
+  .pipeline-overview { margin-block: clamp(2.5rem, 5vw, 4rem) 2rem; }
+  .pipeline-intro { margin: .75rem 0 1.25rem; color: var(--ink-2); }
+</style>
