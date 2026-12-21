@@ -1,0 +1,167 @@
+---
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'companybrain');
+if (!project) throw new Error('CompanyBrain project is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+const chapters = [
+  { id: 'problem', n: '01', label: 'problem' },
+  { id: 'ingestion', n: '02', label: 'ingestion' },
+  { id: 'retrieval', n: '03', label: 'search' },
+  { id: 'permissions', n: '04', label: 'permissions' },
+  { id: 'answers', n: '05', label: 'answers' },
+  { id: 'evaluation', n: '06', label: 'evaluation' },
+  { id: 'engineering', n: '07', label: 'engineering' },
+];
+const steps = [
+  { name: 'Sources', detail: 'Team information', href: '#ingestion' },
+  { name: 'Ingestion', detail: 'Prepare and index', href: '#ingestion' },
+  { name: 'Search', detail: 'Find relevant evidence', href: '#retrieval' },
+  { name: 'Cited answer', detail: 'Respond with sources', href: '#answers' },
+];
+const results = [
+  { value: '91.46%', label: 'Strict Recall-All@5' },
+  { value: '97.56%', label: 'Any-session recall@5' },
+  { value: '94.31%', label: 'Evidence recall@5' },
+  { value: '500', label: 'Benchmark questions' },
+];
+---
+
+<MicrositeLayout project={project} chapters={chapters}>
+  <header slot="hero" class="container-x company-hero">
+    <a href="/projects" class="label link-u inline-flex items-center gap-1.5"><Icon name="arrow-left" size={13} /> all projects</a>
+    <div class="hero-grid">
+      <div>
+        <h1 class="h-display font-semibold" transition:name="title-companybrain">CompanyBrain</h1>
+        <p class="hero-pitch">A shared knowledge base with <span class="serif-accent">answers you can trace.</span></p>
+        <p class="lead mt-5">CompanyBrain searches a team’s information and returns answers with citations, scoped to each person’s workspace and permissions.</p>
+        <p class="label mt-5">Solo project · open source · Aug – Sep 2026</p>
+        <a href="https://github.com/TaherPanbiharwala/CompanyBrain" class="btn btn-primary mt-7"><Icon name="si:github" size={17} /> View on GitHub</a>
+      </div>
+      <div class="hero-card" aria-label="Illustrative CompanyBrain search">
+        <p class="label">an illustrative question</p>
+        <p class="hero-question">“Why was the launch delayed?”</p>
+        <div class="hero-answer"><span class="hero-dot"></span><span>Search the team’s sources, find the evidence, and return an answer with citations.</span></div>
+        <p class="label mt-5">results scoped to your permissions</p>
+      </div>
+    </div>
+    <div class="mt-12"><p class="label mb-3">LongMemEval-S · retrieval only</p><MetricGrid metrics={results} /></div>
+  </header>
+
+  <section class="container-x pipeline" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title" class="h2">The pipeline</h2>
+    <p class="section-intro">Select a step to learn more about how it works.</p>
+    <div class="pipeline-steps">
+      {steps.map((step, index) => (
+        <a class="pipeline-step" href={step.href}>
+          <span class="label">{String(index + 1).padStart(2, '0')}</span>
+          <strong>{step.name}</strong><span>{step.detail}</span>
+        </a>
+      ))}
+    </div>
+    <a href="#permissions" class="permission-strip"><Icon name="lock" size={18} /> Workspace permissions constrain access throughout the pipeline <span aria-hidden="true">→</span></a>
+  </section>
+
+  <Chapter id="problem" n="01" label="problem" title="The problem">
+    <div class="cb-grid">
+      <div class="ego-prose"><p>Decisions and context accumulate across team documents, meeting notes, messages, and tickets. Finding the answer to a question can mean searching several places and piecing together the evidence.</p><p>Search also needs to respect access: a useful answer should come from information the person asking is allowed to see.</p></div>
+      <div class="cb-card"><p class="label">the goal</p><p class="card-statement">Find relevant team knowledge and show where the answer came from.</p><p class="card-detail">Keep results within the caller’s workspace and permissions.</p></div>
+    </div>
+  </Chapter>
+
+  <Chapter id="ingestion" n="02" label="ingestion" title="Bringing information together" lead="Before a question can be answered, the source material needs to be prepared for search.">
+    <div class="process-grid">
+      <article class="cb-card"><span class="label">01 / collect</span><h3>Bring in content</h3><p>Google Drive sync uses Nango as the connector layer. Direct text and file uploads are also supported.</p></article>
+      <article class="cb-card"><span class="label">02 / prepare</span><h3>Break it into chunks</h3><p>Documents are divided into smaller pieces so search can return the passages relevant to a question.</p></article>
+      <article class="cb-card"><span class="label">03 / index</span><h3>Make it searchable</h3><p>Text and embeddings are stored in PostgreSQL with pgvector, alongside the information used to scope access.</p></article>
+    </div>
+    <p class="cb-note">Documents can contain meeting notes, messages, or tickets. These are content types; Google Drive is the first integrated source.</p>
+  </Chapter>
+
+  <Chapter id="retrieval" n="03" label="search" title="Finding the right information" lead="A question can use different words from the source that answers it. CompanyBrain combines several ways of searching to find useful evidence.">
+    <div class="example-banner"><span class="label">illustrative example</span><p>Question: <strong>“Why was the launch delayed?”</strong></p><p>A meeting note might instead say that a “release was postponed.”</p></div>
+    <div class="process-grid mt-6">
+      <article class="cb-card"><h3>Keyword search</h3><p>Finds passages containing words from the question. CompanyBrain uses both AND and OR keyword searches.</p></article>
+      <article class="cb-card"><h3>Vector search</h3><p>Uses embeddings to find passages that may be related in meaning, even when the wording differs.</p></article>
+      <article class="cb-card"><h3>Title matching</h3><p>Considers matches in document titles alongside the other search results.</p></article>
+    </div>
+    <div class="cb-callout mt-6"><strong>Combining the results.</strong> Weighted Reciprocal Rank Fusion brings the ranked lists together. Items ranked highly by the search methods can rise to the top; the weights control each method’s contribution.</div>
+  </Chapter>
+
+  <Chapter id="permissions" n="04" label="permissions" title="Keeping information private" lead="Different teams—and different people within a team—may have access to different information.">
+    <div class="workspace-grid" aria-label="Illustrative workspace permissions">
+      <article class="workspace"><p class="label">illustrative workspace A</p><h3>Product team</h3><p>Search results are drawn from the content this caller can access in workspace A.</p><span class="access">✓ Workspace A · permitted content</span></article>
+      <article class="workspace"><p class="label">illustrative workspace B</p><h3>Operations team</h3><p>A caller in workspace B searches content they are permitted to see in that workspace.</p><span class="access">✓ Workspace B · permitted content</span></article>
+    </div>
+    <div class="ego-prose mt-8"><p>CompanyBrain uses workspace membership and access grants to restrict reads. PostgreSQL enforces those rules through <strong>Row-Level Security</strong>, so the database filters which records the application can access.</p><p>The application connects through a role that cannot bypass those policies. The same question can therefore return different evidence for different authorized users.</p></div>
+  </Chapter>
+
+  <Chapter id="answers" n="05" label="answers" title="Answers with sources" lead="After search finds relevant evidence, the answer pipeline uses those source chunks to produce an answer with citations.">
+    <div class="answer-example"><p class="label">illustrative example · not a recorded response</p><p class="question">Why was the launch delayed?</p><p class="answer-text">The launch was postponed while the team resolved an integration issue. <span>[1]</span></p><div class="source"><strong>[1] Launch planning notes</strong><span>Example source · a passage explaining the delay</span></div></div>
+    <p class="cb-note">The example illustrates the format. Citations point back to retrieved source material; an answer still needs to be checked against its evidence.</p>
+  </Chapter>
+
+  <Chapter id="evaluation" n="06" label="evaluation" title="Evaluating retrieval" lead="I evaluated whether CompanyBrain could retrieve the evidence needed to answer questions in LongMemEval-S, a benchmark for long-term conversational memory.">
+    <div class="cb-callout evaluation-note"><strong>What these numbers measure:</strong> retrieval of relevant evidence—not whether the generated answer is correct.</div>
+    <div class="result-grid mt-6">
+      <article class="result"><strong>91.46%</strong><h3>Strict Recall-All@5</h3><p>All required sessions were found in the top five retrieved chunks.</p></article>
+      <article class="result"><strong>97.56%</strong><h3>Any-session recall@5</h3><p>At least one required session was found in the top five results: 487 of 500 questions.</p></article>
+      <article class="result"><strong>94.31%</strong><h3>Evidence recall@5</h3><p>The fraction of required session evidence recovered in the top five results.</p></article>
+      <article class="result"><strong>500</strong><h3>Questions</h3><p>The evaluation covered all questions in the LongMemEval-S run.</p></article>
+    </div>
+    <p class="cb-note">Search latency after ingestion: <strong>3.575 s median</strong> and <strong>5.078 s at the 95th percentile</strong>. Reranking and query expansion were disabled for this run. <a class="link-u" href="https://github.com/TaherPanbiharwala/CompanyBrain#evaluation-longmemeval-s">Evaluation details ↗</a></p>
+  </Chapter>
+
+  <Chapter id="engineering" n="07" label="engineering" title="Engineering decisions" lead="Background processing needs to remain manageable when work takes time, fails, or consumes model resources.">
+    <div class="process-grid">
+      <article class="cb-card"><h3>Resume interrupted work</h3><p>Checkpoints let background phases continue from recorded progress after an interruption.</p></article>
+      <article class="cb-card"><h3>Coordinate by workspace</h3><p>Workspace-scoped locks help prevent overlapping background work from conflicting.</p></article>
+      <article class="cb-card"><h3>Bound model spending</h3><p>Transactional budget records keep track of AI costs during background processing.</p></article>
+    </div>
+    <a href="https://github.com/TaherPanbiharwala/CompanyBrain" class="btn btn-primary mt-8"><Icon name="si:github" size={17} /> Explore the code</a>
+  </Chapter>
+
+  <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {[{p: prev, dir: 'previous'}, {p: next, dir: 'next'}].map(({p, dir}) => <a href={projectHref(p)} class="card spot p-6"><span class="label">{dir}</span><span class="mt-2 block text-lg font-medium text-ink">{p.data.title} →</span></a>)}
+  </nav>
+</MicrositeLayout>
+
+<style>
+  .company-hero { padding-top: 2.5rem; }
+  .hero-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(2rem,5vw,4rem); align-items:center; margin-top:2.5rem; }
+  .hero-pitch { font-size:clamp(1.7rem,3.3vw,2.7rem); line-height:1.15; letter-spacing:-.035em; margin-top:1rem; }
+  .hero-pitch .serif-accent { color:var(--accent); }
+  .hero-card,.cb-card,.workspace,.answer-example,.result { border:1px solid var(--line); border-radius:18px; background:var(--surface); padding:1.5rem; }
+  .hero-card { background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px); background-size:24px 24px; }
+  .hero-question { font-size:clamp(1.3rem,2.2vw,1.8rem); font-weight:600; letter-spacing:-.02em; margin-top:1rem; }
+  .hero-answer { display:flex; gap:.75rem; margin-top:1.25rem; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem; color:var(--ink-2); }
+  .hero-dot { flex:none; width:.6rem; height:.6rem; border-radius:50%; background:var(--accent); margin-top:.5rem; }
+  .pipeline { margin-block:clamp(2.5rem,5vw,4rem) 2rem; }
+  .section-intro { color:var(--ink-2); margin:.7rem 0 1.25rem; }
+  .pipeline-steps,.process-grid,.result-grid,.workspace-grid { display:grid; gap:1rem; }
+  .pipeline-steps { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .pipeline-step { position:relative; display:flex; flex-direction:column; gap:.35rem; padding:1.2rem; border:1px solid var(--line-strong); border-radius:14px; background:var(--surface); transition:border-color .2s,transform .2s; }
+  @media(min-width:901px){.pipeline-step:not(:last-child)::after{content:'→';position:absolute;right:-1rem;top:50%;transform:translate(50%,-50%);color:var(--ink-2);z-index:1}}
+  .pipeline-step:hover,.pipeline-step:focus-visible { border-color:var(--accent); transform:translateY(-3px); }
+  .pipeline-step strong { font-size:1.05rem; }.pipeline-step > span:last-child { font-size:.85rem; color:var(--ink-2); }
+  .permission-strip { display:flex; align-items:center; gap:.7rem; margin-top:.85rem; padding:.85rem 1rem; border:1px solid color-mix(in oklab,var(--accent) 35%,var(--line)); border-radius:12px; color:var(--accent); background:color-mix(in oklab,var(--accent) 5%,var(--surface)); font-size:.9rem; }
+  .permission-strip span:last-child { margin-left:auto; }
+  .cb-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start; }
+  .card-statement { font-size:1.4rem; line-height:1.35; font-weight:600; margin-top:1rem; }.card-detail { color:var(--ink-2); margin-top:.8rem; }
+  .process-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }.cb-card h3,.workspace h3,.result h3 { font-size:1.15rem; font-weight:600; margin:.5rem 0; letter-spacing:-.02em; }.cb-card p:not(.label):not(.card-statement),.workspace p:not(.label),.result p { color:var(--ink-2); line-height:1.65; }
+  .cb-note { color:var(--ink-2); font-size:.94rem; line-height:1.65; margin-top:1.25rem; }.cb-note a { color:var(--accent); }
+  .example-banner,.cb-callout { border:1px solid color-mix(in oklab,var(--accent) 30%,var(--line)); border-radius:14px; background:color-mix(in oklab,var(--accent) 5%,var(--surface)); padding:1.2rem 1.35rem; color:var(--ink-2); line-height:1.6; }.example-banner p { margin-top:.4rem; }.example-banner strong,.cb-callout strong { color:var(--ink); }
+  .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.access { display:block; color:var(--accent); font-size:.85rem; font-weight:600; margin-top:1rem; }
+  .question { font-weight:600; font-size:1.2rem; margin:1rem 0; }.answer-text { color:var(--ink-2); line-height:1.7; }.answer-text span { color:var(--accent); }.source { display:flex; flex-direction:column; gap:.25rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.9rem; }.source span { color:var(--ink-3); }
+  .result-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }.result strong { font-size:clamp(1.7rem,3vw,2.35rem); color:var(--accent); letter-spacing:-.04em; }.result p { font-size:.9rem; }
+  @media(max-width:900px){.hero-grid,.cb-grid{grid-template-columns:1fr}.result-grid,.pipeline-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){.process-grid,.workspace-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result{padding:1rem}.pipeline-step{padding:1rem}}
+  @media(prefers-reduced-motion:reduce){.pipeline-step{transition:none}}
+</style>

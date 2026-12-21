@@ -9,9 +9,9 @@
 
 ## Current state
 
-The latest local portfolio and EgoAnnotate updates are being published to `main`; GitHub Actions deploys the site after the push. Check the workflow for its current status.
+The portfolio includes dedicated EgoAnnotate and CompanyBrain walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; check Git and the workflow for the current commit and deployment status.
 
-The Dec 14 update includes the revised About and Projects pages, summer school navigation, and recent copy edits.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the new CompanyBrain walkthrough.
 
 | Item | Status |
 | --- | --- |
@@ -45,7 +45,7 @@ These rules apply to every change, in every session, until you change them.
 - "Ask Taher" AI assistant (you said no)
 - Command palette (`⌘K`) / terminal
 - Blog
-- Additional microsites for CompanyBrain, AI Waiter, or Plant Disease
+- Additional microsites for AI Waiter or Plant Disease
 
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
@@ -56,7 +56,7 @@ These rules apply to every change, in every session, until you change them.
 
 ## Where things live
 
-The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate project site, five standard project pages, two summer-school pages, and a 404 page.
+The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate and CompanyBrain project sites, four standard project pages, two summer-school pages, and a 404 page.
 
 | To change | Edit |
 | --- | --- |
@@ -72,7 +72,8 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | Summer-school photos | `src/assets/summer-schools/nus/` and `src/assets/summer-schools/utc/` (JPG, PNG, or WebP; rendered in file-name order) |
 | Résumé page and PDF | `src/pages/resume.astro` and `public/resume/Taher_Panbiharwala_Resume.pdf` |
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
-| The other five project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
+| CompanyBrain project site | `src/pages/projects/companybrain.astro`; project metadata and `microsite` tier in `src/content/projects/companybrain.md` |
+| The other four project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
 | Skills list (résumé and project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
@@ -80,9 +81,27 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 
 ---
 
+## Recent project-page changes
+
+### EgoAnnotate
+
+- Restructured the project as a guided story, with an overview pipeline near the top and sections covering data collection, preparation, hand annotation, caption generation, evaluation, and release.
+- Simplified technical explanations and evaluation card captions; removed the dataset explorer, detailed merging demonstration, evaluation-tool screenshots, file listing, and other sections the owner no longer wanted.
+- Added automatic muted playback for the hero and camera-rig examples, a caption-layer slider, linked Zainab Barwaniwala’s name to her LinkedIn, and updated the Hugging Face and GitHub release links and logos.
+- The latest committed EgoAnnotate revision is `fca601c` (`Refine EgoAnnotate project story`). Verify the GitHub Actions workflow separately for the current deployment status.
+
+### CompanyBrain walkthrough
+
+- Added a dedicated walkthrough at `/projects/companybrain`, with a clickable pipeline, chapter navigation, examples of hybrid search and cited answers, a workspace-permissions illustration, and engineering decisions. The examples are illustrative, not live responses.
+- Described Google Drive and direct uploads as inputs; meeting notes, messages, and tickets are described as content types rather than additional implemented connectors.
+- Documented the LongMemEval-S retrieval results: 91.46% strict Recall-All@5, 97.56% any-session recall@5, 94.31% evidence recall@5, and 500 questions. These are retrieval results, not generated-answer accuracy. Search latency is listed separately.
+- Astro checks and the production build passed. Desktop and mobile layouts and a keyboard-operated pipeline link were reviewed. Check Git and the deployment workflow for the current publication status.
+
+---
+
 ## Decisions
 
-There are 39 decisions recorded so far: 28 are **In force** and 11 were later **Replaced**. (The standing rules under *Ground rules* are not repeated here.) Newest first.
+The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |

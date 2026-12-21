@@ -1,5 +1,6 @@
 ---
 title: CompanyBrain
+tier: microsite
 kicker: Multi-tenant RAG knowledge platform
 summary: A knowledge platform that ingests a team's documents, meetings, messages and tickets, then answers plain-English questions with citations — scoped to each caller's workspace and permissions by the database itself.
 date: Aug – Sep 2026
