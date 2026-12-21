@@ -1,0 +1,83 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { classes, test, validation, zeroShot } from '@/data/plant-disease/results';
+
+const scored = classes.filter((c) => c.f1 !== null && c.test > 0).sort((a, b) => (b.f1 ?? 0) - (a.f1 ?? 0));
+const minTest = Math.min(...scored.map((c) => c.test));
+const maxTest = Math.max(...scored.map((c) => c.test));
+const cards = [
+  {
+    value: test.accuracy,
+    label: 'Accuracy',
+    note: `${test.correct} of the ${test.photos} field photos named correctly (zero-shot: ${zeroShot.plantDoc}).`,
+    primary: true,
+  },
+  {
+    value: test.weightedF1,
+    label: 'Weighted F1',
+    note: 'F1 averaged over classes, weighted by how many test photos each class has.',
+  },
+  { value: test.macroF1, label: 'Macro F1', note: 'Every class counts the same, however many photos it has.' },
+  {
+    value: test.weightedPrecision,
+    label: 'Weighted precision',
+    note: 'When the model names a class, how often that name is right.',
+  },
+];
+---
+
+<Chapter
+  id="results"
+  n="06"
+  label="results"
+  title="Results"
+  lead="The test photos were used once, at the very end. Everything below is on those 236 field photos unless it says validation."
+>
+  <h4 class="results-title reveal">Test set</h4>
+  <p class="label mb-3 reveal">{test.photos} PlantDoc field photos · {scored.length} classes with test photos</p>
+  <ScoreCards cards={cards} label="Test results" />
+  <p class="ego-prose reveal mt-5">
+    On the {validation.photos} validation photos the model reached {validation.accuracy} accuracy and
+    {validation.weightedF1} weighted F1. The test scores are a little lower; the test photos played no part in
+    training.
+  </p>
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+    <BarChart
+      title="F1 by class"
+      subtitle="test set, best first · the small number under each name is its test photos"
+      rows={scored.map((c) => ({
+        label: c.name,
+        value: c.f1 ?? 0,
+        display: (c.f1 ?? 0).toFixed(2),
+        note: `${c.test} photos`,
+      }))}
+      max={1}
+    />
+    <div class="ego-prose reveal">
+      <p>
+        Diseases with a distinctive look scored best: strawberry leaves (0.94), squash powdery mildew (0.91) and corn
+        rust (0.91), with grape leaves close behind.
+      </p>
+      <p>
+        Three of the five weakest were tomato diseases: bacterial spot (0.00), early blight (0.14) and mosaic virus
+        (0.24). Healthy apple leaves scored 0.22, as did corn gray leaf spot, which had only four test photos.
+      </p>
+      <p>
+        Each class has only {minTest} to {maxTest} test photos, so a single photo moves a class's F1 a lot. Read these as
+        rough signals of where the model struggles, not exact rankings.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .results-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+</style>

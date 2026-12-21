@@ -1,0 +1,72 @@
+---
+import Icon from '@/components/site/Icon.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import LabField from './LabField.astro';
+import type { Project } from '@/lib/content';
+import { test, validation, zeroShot } from '@/data/plant-disease/results';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const code = d.links.find((l) => l.href.includes('github'));
+const metrics = [
+  { value: test.accuracy, label: 'test accuracy on field photos' },
+  { value: zeroShot.relativeGain, label: `over the zero-shot baseline (${zeroShot.plantDoc} → ${test.accuracy})` },
+  { value: test.weightedF1, label: 'weighted F1 on the test set' },
+  { value: validation.accuracy, label: 'validation accuracy' },
+];
+---
+
+<header class="container-x pt-10 md:pt-14">
+  <a href="/projects" class="label link-u inline-flex items-center gap-1.5">
+    <Icon name="arrow-left" size={13} /> all projects
+  </a>
+
+  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div>
+      <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
+        {d.title}
+      </h1>
+      <p class="pitch mt-5">
+        From clean lab photos to{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">real field photos.</span>
+      </p>
+      <p class="lead mt-5">
+        A model trained on lab photos of leaves falls apart on photos taken in real fields and gardens. I took
+        MobileNetV2, a small image model already trained on 38 kinds of lab leaf photo, and adapted it to 28 kinds of
+        field photo with two-phase transfer learning: first a new classification head, then the last three blocks of
+        the network. On {test.photos} field photos it had never seen, it named {test.correct} correctly.
+      </p>
+      <p class="label mt-5 text-sm font-bold text-ink">Solo project · PyTorch · {d.date}</p>
+      <div class="mt-7 flex flex-wrap gap-2">
+        {
+          code && (
+            <a href={code.href} class="btn btn-primary">
+              <Icon name="si:github" size={16} /> Code
+            </a>
+          )
+        }
+        <a href="#results" class="btn btn-ghost">
+          <Icon name="chart-bar" size={16} /> Results
+        </a>
+      </div>
+    </div>
+    <LabField />
+  </div>
+
+  <section class="mt-14 md:mt-16" aria-label="Project results">
+    <MetricGrid metrics={metrics} />
+  </section>
+</header>
+
+<style>
+  .pitch {
+    font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 22ch;
+  }
+</style>

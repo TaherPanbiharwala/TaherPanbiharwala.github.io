@@ -1,0 +1,81 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import LineChart from '@/components/kit/LineChart.astro';
+import LayerToggle from './LayerToggle.astro';
+import { epochs, validation } from '@/data/plant-disease/results';
+
+const pct = (v: number) => Math.round(v * 1000) / 10;
+const valAcc = epochs.map((e) => pct(e.valAcc));
+const trainAcc = epochs.map((e) => pct(e.trainAcc));
+const p1End = epochs.filter((e) => e.phase === 1).length;
+const summary = `Validation accuracy rises from ${valAcc[0]}% after the first epoch to ${valAcc[p1End - 1]}% at the end of phase 1 (epoch ${p1End}) and ${valAcc[valAcc.length - 1]}% at the end of phase 2 (epoch ${epochs.length}). Training accuracy ends at ${trainAcc[trainAcc.length - 1]}%.`;
+---
+
+<Chapter
+  id="training"
+  n="05"
+  label="training"
+  title="Two phases"
+  lead="Train the new head first, then let the last few layers adjust to field photos, without disturbing what the earlier layers already know."
+>
+  <LayerToggle />
+
+  <div class="mt-12">
+    <Steps
+      label="Training plan"
+      steps={[
+        { title: 'New head', sub: 'replaces the 38-class output', kind: 'input' },
+        { title: 'Phase 1 · 10 epochs', sub: 'head only · learning rate 0.0001 with warm-up' },
+        { title: 'Phase 2 · 20 epochs', sub: '+ last 3 blocks and 1×1 conv · 0.00004, cosine', kind: 'check' },
+        { title: 'Test once', sub: '236 untouched field photos', kind: 'output' },
+      ]}
+    />
+  </div>
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Early layers in a network like this pick up general things, such as edges, textures and colour; the last layers
+        are the most specific to the task it was trained on. That is why phase 2 opens up only the last three blocks:
+        they adapt to field photos while the rest stays as it was, which keeps a small, noisy dataset from overwriting
+        what the earlier layers learned.
+      </p>
+      <p>
+        Layers that stay frozen also keep their BatchNorm statistics fixed (they run in evaluation mode), so the field
+        photos can't shift them. The three unfrozen blocks keep updating theirs.
+      </p>
+      <p>
+        Both phases use AdamW with weight decay 0.01, gradient clipping and batches of 32 photos. Phase 1 warms its
+        learning rate up over the first tenth of training; phase 2 lowers it along a cosine curve.
+      </p>
+      <p>
+        Training photos get mild augmentation: a random crop covering 80–100% of the photo, a horizontal flip and up to
+        15° of rotation. Colour is left unchanged; in plant disease, colour is often the symptom. Every run was logged to
+        Weights &amp; Biases.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <LineChart
+        title="Accuracy over 30 epochs"
+        subtitle="validation photos (469) and training photos (1,873), from the notebook's logs"
+        series={[
+          { label: 'validation accuracy', values: valAcc },
+          { label: 'training accuracy', values: trainAcc, dashed: true, color: 'var(--ink-3)' },
+        ]}
+        bands={[
+          { from: 1, to: p1End, label: 'phase 1' },
+          { from: p1End + 1, to: epochs.length, label: 'phase 2' },
+        ]}
+        yMax={80}
+        yTicks={[0, 20, 40, 60, 80]}
+        summary={summary}
+      />
+      <p class="label mt-3 leading-relaxed">
+        Validation accuracy reached {valAcc[p1End - 1]}% with the head alone and {validation.accuracy} once the last
+        blocks joined in. Training accuracy ended near {Math.round(trainAcc[trainAcc.length - 1])}%: the model fits the
+        photos it trains on much better than new ones.
+      </p>
+    </div>
+  </div>
+</Chapter>

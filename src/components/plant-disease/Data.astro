@@ -1,0 +1,55 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { classes, dataset, zeroShot, BASE_MODEL_URL } from '@/data/plant-disease/results';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const byTrain = [...classes].sort((a, b) => b.train - a.train);
+const most = byTrain[0];
+const least = byTrain[byTrain.length - 1];
+const under60 = classes.filter((c) => c.train < 60).length;
+---
+
+<Chapter
+  id="data"
+  n="02"
+  label="data"
+  title="Two datasets"
+  lead="The starting model knows PlantVillage's lab photos; the target is PlantDoc's field photos."
+>
+  <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        The starting point came from Hugging Face: <a href={BASE_MODEL_URL} target="_blank" rel="noopener"
+          >a MobileNetV2</a
+        > pre-trained on ImageNet and then fine-tuned on PlantVillage's {dataset.plantVillageClasses} classes. Its model
+        card reports {zeroShot.modelCardAccuracy} accuracy on its own data.
+      </p>
+      <p>
+        The target was PlantDoc: {n(dataset.plantDocPhotos)} photos of real plants, {n(dataset.plantDocTrain)} for
+        training and {dataset.test} for testing. Many PlantDoc photos have several labelled leaves; I used each photo's
+        first label, which gives {dataset.classes} classes.
+      </p>
+      <p>
+        I split the training photos 80/20 with a fixed seed: {n(dataset.train)} to train on and {dataset.validation} to
+        check progress after every epoch. The {dataset.test} test photos stayed untouched until the end.
+      </p>
+      <p class="ego-callout">
+        <strong>The labels don’t line up.</strong> PlantVillage has {dataset.plantVillageClasses} classes and PlantDoc
+        {dataset.classes}, and the same disease goes by different names: “Pepper, bell — bacterial spot” in one,
+        “Bell_pepper leaf spot” in the other. That matters for the baseline in the next chapter.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <BarChart
+        title="Training photos per class"
+        subtitle={`PlantDoc training split · ${most.name.toLowerCase()} has ${most.train}, ${least.name.toLowerCase()} has ${least.train}`}
+        rows={byTrain.map((c) => ({ label: c.name, value: c.train, display: String(c.train) }))}
+      />
+      <p class="label mt-3 leading-relaxed">
+        {under60} classes have fewer than 60 training photos. Tomato spider mites has {least.train} and none in the test
+        set, so it can neither be learned nor measured.
+      </p>
+    </div>
+  </div>
+</Chapter>

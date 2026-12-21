@@ -1,0 +1,195 @@
+---
+/**
+ * Line chart drawn at build time as an inline SVG (no client script). Values are percentages on a 0–yMax scale.
+ * Optional shaded bands mark ranges of x (e.g. training phases). `summary` is the text a screen reader gets.
+ *
+ *   <LineChart title="…" series={[{ label, values, dashed? }]} bands={[{ from, to, label }]} summary="…" />
+ */
+interface Series {
+  label: string;
+  /** one value per x step, in percent */
+  values: number[];
+  color?: string;
+  dashed?: boolean;
+}
+interface Props {
+  title: string;
+  subtitle?: string;
+  series: Series[];
+  /** inclusive x ranges (1-based) to shade, with a small label at the top */
+  bands?: { from: number; to: number; label: string }[];
+  yMax?: number;
+  yTicks?: number[];
+  xLabel?: string;
+  summary: string;
+  class?: string;
+}
+const {
+  title,
+  subtitle,
+  series,
+  bands = [],
+  yMax = 100,
+  yTicks = [0, 25, 50, 75, 100],
+  xLabel = 'epoch',
+  summary,
+  class: className,
+} = Astro.props;
+
+const W = 640;
+const H = 300;
+const L = 44;
+const R = 78;
+const T = 26;
+const B = 40;
+const n = Math.max(...series.map((s) => s.values.length));
+const x = (i: number) => L + ((i - 1) / Math.max(1, n - 1)) * (W - L - R); // i is 1-based
+const y = (v: number) => T + (1 - v / yMax) * (H - T - B);
+const path = (vals: number[]) => vals.map((v, i) => `${i === 0 ? 'M' : 'L'} ${x(i + 1).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+const xTicks = Array.from({ length: n }, (_, i) => i + 1).filter((i) => i === 1 || i % 5 === 0);
+const uid = `lc-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`;
+const fallback = ['var(--accent, var(--cyan))', 'var(--ink-3)', 'var(--violet)'];
+const ends = series.map((s, k) => ({
+  ...s,
+  color: s.color ?? fallback[k % fallback.length],
+  last: s.values[s.values.length - 1],
+  lx: x(s.values.length),
+}));
+---
+
+<figure class:list={['line-chart reveal', className]}>
+  <figcaption>
+    <span class="lc-title" id={`${uid}-t`}>{title}</span>
+    {subtitle && <span class="label mt-1 block">{subtitle}</span>}
+    <span class="lc-legend" aria-hidden="true">
+      {
+        ends.map((s) => (
+          <span class="lc-key">
+            <svg width="22" height="8" viewBox="0 0 22 8">
+              <line x1="1" y1="4" x2="21" y2="4" stroke={s.color} stroke-width="2.4" stroke-dasharray={s.dashed ? '4 3' : undefined} />
+            </svg>
+            {s.label}
+          </span>
+        ))
+      }
+    </span>
+  </figcaption>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="lc-svg">
+    <desc id={`${uid}-d`}>{summary}</desc>
+    {
+      bands.map((b, k) => {
+        // each band runs from halfway before its first step to halfway after its last, clamped to the plot
+        const x0 = b.from <= 1 ? L : (x(b.from - 1) + x(b.from)) / 2;
+        const x1 = b.to >= n ? W - R : (x(b.to) + x(b.to + 1)) / 2;
+        return (
+          <g class="lc-band">
+            <rect x={x0} y={T} width={x1 - x0} height={H - T - B} class:list={['lc-band-rect', { odd: k % 2 === 1 }]} />
+            <text x={x0 + 6} y={T - 8} class="lc-band-label">
+              {b.label}
+            </text>
+          </g>
+        );
+      })
+    }
+    {
+      yTicks.map((t) => (
+        <g>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} class="lc-grid" />
+          <text x={L - 8} y={y(t) + 4} text-anchor="end" class="lc-tick">
+            {t}%
+          </text>
+        </g>
+      ))
+    }
+    {
+      xTicks.map((i) => (
+        <text x={x(i)} y={H - B + 18} text-anchor="middle" class="lc-tick">
+          {i}
+        </text>
+      ))
+    }
+    <text x={(L + W - R) / 2} y={H - 4} text-anchor="middle" class="lc-axis">{xLabel}</text>
+    {
+      ends.map((s) => (
+        <g>
+          <path d={path(s.values)} fill="none" stroke={s.color} stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={s.dashed ? '6 5' : undefined} class="lc-line" />
+          <circle cx={s.lx} cy={y(s.last)} r="3.6" fill={s.color} />
+          <text x={s.lx + 8} y={y(s.last) + 4} class="lc-end" fill={s.color}>
+            {s.last.toFixed(1)}%
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .line-chart {
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  figcaption {
+    margin-bottom: 0.6rem;
+  }
+  .lc-title {
+    display: block;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .lc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-top: 0.55rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+  .lc-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .lc-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .lc-grid {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .lc-tick,
+  .lc-axis,
+  .lc-band-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink-3);
+  }
+  .lc-band-rect {
+    fill: color-mix(in oklab, var(--accent, var(--cyan)) 5%, transparent);
+  }
+  .lc-band-rect.odd {
+    fill: color-mix(in oklab, var(--accent, var(--cyan)) 11%, transparent);
+  }
+  .lc-end {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .lc-line {
+    transition: opacity 0.8s var(--ease-expo);
+  }
+  :global(.js) .line-chart:not(.is-in) .lc-line {
+    opacity: 0;
+  }
+  @media (max-width: 640px) {
+    .line-chart {
+      padding: 1.1rem 1rem 0.9rem;
+    }
+  }
+</style>

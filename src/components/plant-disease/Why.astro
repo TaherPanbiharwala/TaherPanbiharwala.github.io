@@ -1,0 +1,126 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import { params } from '@/data/plant-disease/results';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const differences = [
+  {
+    what: 'Background',
+    lab: 'a plain, even sheet',
+    field: 'soil, fences, stems and other leaves',
+  },
+  {
+    what: 'Framing',
+    lab: 'one leaf, centred',
+    field: 'several leaves, fruit, close-ups or whole plants',
+  },
+  {
+    what: 'Light',
+    lab: 'the same indoor light every time',
+    field: 'sun, shade, glare and dusk',
+  },
+  {
+    what: 'Labels',
+    lab: '38 classes',
+    field: '28 classes, named differently',
+  },
+];
+---
+
+<Chapter id="why" n="01" label="why" title="Why field photos?">
+  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Most plant-disease models learn from <strong>PlantVillage</strong>, a large set of photos taken in a lab: one
+        leaf, centred, on a plain background, evenly lit. They score well on more photos like that and badly on the
+        photos a farmer would actually take, where the leaf shares the frame with soil, fences, fruit and other leaves,
+        under whatever light the day gives.
+      </p>
+      <p>
+        Learning from one kind of image and being tested on another is called <strong>domain shift</strong>. Closing
+        that gap is what this project is about: take a model that already knows plant diseases from lab photos and
+        adapt it to <strong>PlantDoc</strong>, a smaller set of real-world photos.
+      </p>
+      <p>
+        I wanted a model small enough to run on a phone, so I kept MobileNetV2, whose backbone has about
+        {(params.backbone / 1e6).toFixed(1)} million parameters ({n(params.backbone)}), and adapted it rather than
+        training a larger network.
+      </p>
+      <p>
+        Field data is noisy in another way too. While choosing photos for this page I found a grape leaf filed under
+        squash powdery mildew and a tomato leaf filed under potato late blight.
+      </p>
+    </div>
+
+    <div class="diffs reveal" style="--d:80ms" aria-label="How lab photos and field photos differ">
+      <div class="diff-head">
+        <span></span>
+        <span class="label">lab · PlantVillage</span>
+        <span class="label">field · PlantDoc</span>
+      </div>
+      {
+        differences.map((d) => (
+          <div class="diff">
+            <span class="diff-what">{d.what}</span>
+            <span class="diff-lab">{d.lab}</span>
+            <span class="diff-field">{d.field}</span>
+          </div>
+        ))
+      }
+      <p class="label mt-4 leading-relaxed">Four of the lab and field pairs are at the top of the page.</p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .diffs {
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    align-self: start;
+  }
+  .diff-head,
+  .diff {
+    display: grid;
+    grid-template-columns: 6.2rem 1fr 1fr;
+    gap: 0.8rem;
+    align-items: baseline;
+  }
+  .diff {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.93rem;
+    line-height: 1.45;
+  }
+  .diff-head {
+    padding-bottom: 0.5rem;
+  }
+  .diff-what {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .diff-lab {
+    color: var(--ink-2);
+  }
+  .diff-field {
+    color: var(--ink);
+  }
+  @media (max-width: 520px) {
+    .diff-head {
+      display: none;
+    }
+    .diff {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+    .diff-lab::before {
+      content: 'lab: ';
+      color: var(--ink-3);
+    }
+    .diff-field::before {
+      content: 'field: ';
+      color: var(--ink-3);
+    }
+  }
+</style>

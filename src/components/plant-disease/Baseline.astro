@@ -1,0 +1,134 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import { zeroShot, matchingExamples, test, dataset } from '@/data/plant-disease/results';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const verdict = {
+  match: { text: 'matches', cls: 'ok' },
+  never: { text: 'never matches', cls: 'never' },
+  lenient: { text: 'too lenient', cls: 'loose' },
+} as const;
+---
+
+<Chapter
+  id="baseline"
+  n="03"
+  label="baseline"
+  title="Zero-shot first"
+  lead="Before retraining anything, I measured how the PlantVillage model does on field photos as it is."
+>
+  <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Because the model's {dataset.plantVillageClasses} labels don't line up with PlantDoc's {dataset.classes}, I
+        matched them by shared keywords. Both labels are cut down to their key words, the plant and the disease, and a
+        prediction counts as correct when enough of them agree.
+      </p>
+      <p>
+        With that rule the untouched model scored <strong>{zeroShot.plantVillage}</strong> on {n(zeroShot.plantVillagePhotos)}
+        PlantVillage photos and <strong>{zeroShot.plantDoc}</strong> on the {test.photos} PlantDoc test photos. The
+        drop is the domain shift from the first chapter.
+      </p>
+      <div class="ego-callout">
+        <p>
+          <strong>A note on that {zeroShot.plantDoc}.</strong> Keyword matching is rough. Bell-pepper labels can never
+          match, because the PlantVillage name carries a comma, and neither can soybean, which PlantDoc spells
+          “Soyabean”: {zeroShot.neverCountable} of the {test.photos} test photos could never count as correct. In the
+          other direction, {zeroShot.lenientClasses} classes accept some wrong answers. The {zeroShot.relativeGain}
+          improvement at the top of the page is measured against this baseline.
+        </p>
+      </div>
+    </div>
+
+    <div class="matches reveal" style="--d:80ms" aria-label="How the keyword matching treats five PlantDoc labels">
+      <p class="label">how five PlantDoc labels are matched</p>
+      {
+        matchingExamples.map((m) => (
+          <div class="match">
+            <div class="match-top">
+              <span class="match-label">{m.plantdoc}</span>
+              <span class:list={['match-verdict', verdict[m.result].cls]}>{verdict[m.result].text}</span>
+            </div>
+            <div class="match-keys">
+              {m.keywords.map((k) => (
+                <span class="chip-k">{k}</span>
+              ))}
+            </div>
+            <p class="match-detail">{m.detail}</p>
+          </div>
+        ))
+      }
+      <p class="label mt-3 leading-relaxed">
+        The {zeroShot.plantVillage} on PlantVillage is also below the {zeroShot.modelCardAccuracy} on the model card,
+        which was measured on its own dataset split and without keyword matching.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .ego-callout p + p {
+    margin-top: 0.6rem;
+  }
+  .matches {
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    align-self: start;
+  }
+  .match {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .matches > .label:first-child + .match {
+    margin-top: 0.6rem;
+  }
+  .match-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+  .match-label {
+    font-weight: 560;
+    color: var(--ink);
+  }
+  .match-verdict {
+    font: 600 0.72rem var(--font-mono);
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+  }
+  .match-verdict.ok {
+    background: color-mix(in oklab, var(--live) 14%, var(--surface));
+    color: var(--live);
+  }
+  .match-verdict.never {
+    background: color-mix(in oklab, #b42318 12%, var(--surface));
+    color: #b42318;
+  }
+  .match-verdict.loose {
+    background: color-mix(in oklab, var(--c-edge) 14%, var(--surface));
+    color: var(--c-edge);
+  }
+  .match-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+  }
+  .chip-k {
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    background: var(--raised);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+  .match-detail {
+    margin-top: 0.4rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+/**
+ * Plant Disease Detection microsite, built like the CompanyBrain and EgoAnnotate ones: a hero with lab-vs-field photo
+ * pairs, a clickable pipeline and seven chapters. Numbers live in src/data/plant-disease/results.ts (transcribed from
+ * the project's notebooks at a pinned commit); photos and their licences in src/assets/plant-disease/.
+ * The project rows and the résumé still read src/content/projects/plant-disease.md.
+ */
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import Hero from '@/components/plant-disease/Hero.astro';
+import PipelineOverview from '@/components/plant-disease/PipelineOverview.astro';
+import Why from '@/components/plant-disease/Why.astro';
+import Data from '@/components/plant-disease/Data.astro';
+import Baseline from '@/components/plant-disease/Baseline.astro';
+import Model from '@/components/plant-disease/Model.astro';
+import Training from '@/components/plant-disease/Training.astro';
+import Results from '@/components/plant-disease/Results.astro';
+import Next from '@/components/plant-disease/Next.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+import { REPO } from '@/data/plant-disease/results';
+import { profile } from '@/data/profile';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'plant-disease');
+if (!project) throw new Error('src/content/projects/plant-disease.md is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+
+const chapters = [
+  { id: 'why', n: '01', label: 'why' },
+  { id: 'data', n: '02', label: 'data' },
+  { id: 'baseline', n: '03', label: 'baseline' },
+  { id: 'model', n: '04', label: 'model' },
+  { id: 'training', n: '05', label: 'training' },
+  { id: 'results', n: '06', label: 'results' },
+  { id: 'next', n: '07', label: 'next' },
+];
+
+const codeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'Plant Disease Detection (MobileNetV2, PlantVillage → PlantDoc)',
+  description: project.data.summary,
+  codeRepository: REPO,
+  programmingLanguage: ['Python'],
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+};
+---
+
+<MicrositeLayout project={project} chapters={chapters} jsonLd={[codeLd]}>
+  <Hero project={project} slot="hero" />
+  <PipelineOverview project={project} />
+  <Why />
+  <Data />
+  <Baseline />
+  <Model />
+  <Training />
+  <Results />
+  <Next />
+
+  <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {
+      [
+        { p: prev, dir: 'previous', icon: 'arrow-left' },
+        { p: next, dir: 'next', icon: 'arrow-right' },
+      ].map(({ p, dir, icon }) => (
+        <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+          <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+            <Icon name={icon} size={13} /> {dir}
+          </span>
+          <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+          <span class="label mt-1 block">{p.data.kicker}</span>
+        </a>
+      ))
+    }
+  </nav>
+</MicrositeLayout>
+
+<script>
+  import '@/scripts/ego/chapter-flow';
+</script>

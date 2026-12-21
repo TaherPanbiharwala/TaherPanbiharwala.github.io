@@ -1,0 +1,194 @@
+---
+/**
+ * Which parts of the network train in each phase: the stem, 16 inverted-residual blocks, the final 1×1 convolution
+ * and the new head. Phase 1 trains the head only; phase 2 adds blocks 13–15 and the 1×1 convolution.
+ * Tabs are radio inputs (no JavaScript).
+ */
+import { params } from '@/data/plant-disease/results';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const pct = (v: number) => `${Math.round((v / params.total) * 100)}%`;
+const blocks = Array.from({ length: 16 }, (_, i) => i);
+const phases = [
+  {
+    id: 'p1',
+    name: 'Phase 1 · 10 epochs',
+    trainable: params.phase1Trainable,
+    text: 'Only the new head trains. The whole backbone is frozen, so the head learns to read the features the network already has.',
+  },
+  {
+    id: 'p2',
+    name: 'Phase 2 · 20 epochs',
+    trainable: params.phase2Trainable,
+    text: 'The last three blocks and the final 1×1 convolution, the layers closest to the output, train together with the head at a lower learning rate.',
+  },
+];
+---
+
+<div class="layers ego-card reveal">
+  {phases.map((p, i) => <input type="radio" name="layer-phase" id={`lt-${p.id}`} class="sr-only" checked={i === 0} />)}
+  <div class="seg lt-tabs" role="presentation">
+    {
+      phases.map((p) => (
+        <label for={`lt-${p.id}`} class={`tab-${p.id}`}>
+          {p.name}
+        </label>
+      ))
+    }
+  </div>
+
+  <div class="lt-net" aria-hidden="true">
+    <span class="lt-part stem">stem</span>
+    <div class="lt-blocks">
+      {blocks.map((b) => <span class:list={['lt-block', { late: b >= 13 }]}>{b}</span>)}
+    </div>
+    <span class="lt-part conv late">1×1</span>
+    <span class="lt-part headp">head</span>
+  </div>
+  <div class="lt-legend" aria-hidden="true">
+    <span><i class="sw train"></i> trains</span>
+    <span><i class="sw frozen"></i> frozen</span>
+  </div>
+
+  <div class="lt-panels">
+    {
+      phases.map((p) => (
+        <div class={`lt-panel panel-${p.id}`}>
+          <p class="lt-count">
+            <strong class="tnum">{n(p.trainable)}</strong> of {n(params.total)} parameters train ({pct(p.trainable)})
+          </p>
+          <p class="lt-text">{p.text}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .layers {
+    padding: 1.2rem 1.3rem 1.3rem;
+  }
+  .lt-tabs {
+    flex-wrap: wrap;
+  }
+  .lt-tabs label {
+    font-size: 0.82rem;
+  }
+  .lt-net {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin-top: 1.1rem;
+  }
+  .lt-blocks {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .lt-block,
+  .lt-part {
+    display: grid;
+    place-items: center;
+    min-height: 2.6rem;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--ink-3);
+    font: 500 0.66rem var(--font-mono);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .lt-part {
+    padding: 0 0.55rem;
+  }
+  /* everything trainable gets the accent; .headp trains in both phases, .late only in phase 2 */
+  .lt-part.headp,
+  #lt-p2:checked ~ .lt-net .late {
+    background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .lt-legend {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+  }
+  .sw {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.3rem;
+    border-radius: 3px;
+    vertical-align: -0.1em;
+  }
+  .sw.train {
+    background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+    border: 1px solid var(--accent);
+  }
+  .sw.frozen {
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+  }
+  .lt-panels {
+    display: grid;
+    margin-top: 0.9rem;
+  }
+  .lt-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  #lt-p1:checked ~ .lt-panels .panel-p1,
+  #lt-p2:checked ~ .lt-panels .panel-p2 {
+    opacity: 1;
+    visibility: visible;
+  }
+  #lt-p1:checked ~ .lt-tabs .tab-p1,
+  #lt-p2:checked ~ .lt-tabs .tab-p2 {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #lt-p1:focus-visible ~ .lt-tabs .tab-p1,
+  #lt-p2:focus-visible ~ .lt-tabs .tab-p2 {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .lt-count {
+    color: var(--ink-2);
+  }
+  .lt-count strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .lt-text {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (max-width: 640px) {
+    .lt-blocks {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+    .lt-block,
+    .lt-part {
+      min-height: 2rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lt-panel,
+    .lt-block,
+    .lt-part {
+      transition: none;
+    }
+  }
+</style>

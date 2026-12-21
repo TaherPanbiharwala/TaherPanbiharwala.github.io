@@ -1,0 +1,106 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import { params } from '@/data/plant-disease/results';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const head = [
+  { size: '1,280', note: 'features from the backbone' },
+  { size: '640', note: 'ReLU' },
+  { size: '320', note: 'dropout 0.1 · ReLU' },
+  { size: '28', note: 'one score per PlantDoc class' },
+];
+---
+
+<Chapter
+  id="model"
+  n="04"
+  label="model"
+  title="MobileNetV2 and a new head"
+  lead="A network built for phones, with its 38-class output swapped for one that names PlantDoc's 28 classes."
+>
+  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        MobileNetV2 is designed to be cheap to run. Instead of one large convolution, each step filters every channel on
+        its own and then mixes the channels with a 1×1 convolution, which takes far fewer multiplications. Each block
+        first widens its features, filters them, then narrows them again, with a shortcut around the block wherever
+        its input and output have the same shape. After
+        sixteen of these blocks and a final 1×1 convolution, every photo becomes a list of 1,280 numbers.
+      </p>
+      <p>
+        The original output layer names PlantVillage's 38 classes, which PlantDoc doesn't use. I replaced it with a
+        small network of its own, from 1,280 numbers down to 28 class scores, with Xavier-initialised weights. I also
+        lowered the dropout before the head from 0.8 to 0.1, so far fewer features are switched off during training.
+      </p>
+    </div>
+    <figure class="head ego-card reveal" style="--d:80ms" aria-label="The new classification head, layer by layer">
+      <p class="label">the new head</p>
+      <ol>
+        {
+          head.map((h, i) => (
+            <li>
+              <span class="head-size tnum">{h.size}</span>
+              <span class="head-note">{h.note}</span>
+              {i < head.length - 1 && <span class="head-arrow" aria-hidden="true" />}
+            </li>
+          ))
+        }
+      </ol>
+    </figure>
+  </div>
+  <div class="mt-10 reveal">
+    <MetricGrid
+      metrics={[
+        { value: n(params.backbone), label: 'parameters in the MobileNetV2 backbone' },
+        { value: n(params.head), label: 'parameters in the new head' },
+        { value: n(params.total), label: 'parameters in total' },
+      ]}
+    />
+  </div>
+</Chapter>
+
+<style>
+  .head {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    align-self: start;
+  }
+  .head ol {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+  .head li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .head li:last-child {
+    border-color: var(--accent);
+    background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+  }
+  .head-size {
+    font: 600 1.05rem var(--font-mono);
+    color: var(--ink);
+  }
+  .head-note {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  .head-arrow {
+    position: absolute;
+    left: 2.6rem;
+    bottom: -0.85rem;
+    width: 0.7rem;
+    height: 0.8rem;
+    background: var(--ink-3);
+    clip-path: polygon(35% 0, 65% 0, 65% 55%, 100% 55%, 50% 100%, 0 55%, 35% 55%);
+  }
+</style>

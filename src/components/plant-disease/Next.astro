@@ -1,0 +1,167 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Icon from '@/components/site/Icon.astro';
+import { REPO, BASE_MODEL, BASE_MODEL_URL } from '@/data/plant-disease/results';
+
+const next = [
+  {
+    title: 'A fair baseline',
+    text: 'Replace the keyword matching with an explicit map from each PlantVillage class to its PlantDoc class, so the zero-shot number can be trusted.',
+  },
+  {
+    title: 'Error review',
+    text: 'A confusion matrix of the test predictions, to see which diseases get mixed up with which.',
+  },
+  {
+    title: 'Other set-ups',
+    text: 'Compare against training only the head, or the whole network, with and without augmentation.',
+  },
+  {
+    title: 'More rare-class data',
+    text: 'Tomato spider mites has two training photos and several classes have fewer than sixty.',
+  },
+  {
+    title: 'On a phone',
+    text: 'Export the model and measure its size and speed on a real device, which is why MobileNetV2 was chosen.',
+  },
+  {
+    title: 'What it looks at',
+    text: 'Saliency maps, to check that predictions rest on the lesions and not on the background.',
+  },
+];
+const credits = [
+  {
+    what: 'Base model',
+    who: BASE_MODEL,
+    href: BASE_MODEL_URL,
+    note: 'MobileNetV2 fine-tuned on PlantVillage, on Hugging Face',
+  },
+  {
+    what: 'PlantVillage',
+    who: 'Hughes & Salathé, 2015',
+    href: 'https://github.com/spMohanty/PlantVillage-Dataset',
+    note: 'lab photos · CC BY-SA 3.0',
+  },
+  {
+    what: 'PlantDoc',
+    who: 'Singh et al., 2020',
+    href: 'https://github.com/pratikkayal/PlantDoc-Dataset',
+    note: 'field photos · CC BY 4.0',
+  },
+];
+---
+
+<Chapter
+  id="next"
+  n="07"
+  label="next"
+  title="What’s next"
+  lead="The model now handles field photos far better than it did, and there is plenty left to try."
+>
+  <div class="next-grid">
+    {
+      next.map((c, i) => (
+        <article class="next-card ego-card reveal" style={`--d:${(i % 3) * 70}ms`}>
+          <h3 class="next-title">{c.title}</h3>
+          <p class="next-text">{c.text}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+    <a href={REPO} class="card spot reveal code-card">
+      <Icon name="si:github" size={44} />
+      <span class="code-card-title">The notebooks on GitHub ↗</span>
+      <span class="label">the zero-shot baseline and the two-phase training, with their printed results</span>
+    </a>
+    <div class="reveal" style="--d:80ms">
+      <h3 class="ego-h3">Credits</h3>
+      <ul class="credits">
+        {
+          credits.map((c) => (
+            <li>
+              <span class="credit-what">{c.what}</span>
+              <a href={c.href} class="text-link" target="_blank" rel="noopener">
+                {c.who} ↗
+              </a>
+              <span class="label">{c.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="label mt-4 leading-relaxed">
+        The photos on this page come from these two datasets. PlantDoc's images were collected from the web, so the
+        copyright of individual photos may sit with their original photographers.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .next-card {
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+  .next-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .next-text {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .code-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 12rem;
+    padding: 1.6rem;
+  }
+  .code-card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .credits {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+  .credits li {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0.15rem 0.9rem;
+    align-items: baseline;
+  }
+  .credits .label {
+    grid-column: 2;
+  }
+  .credit-what {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .next-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .credits li {
+      grid-template-columns: 1fr;
+    }
+    .credits .label {
+      grid-column: 1;
+    }
+  }
+</style>

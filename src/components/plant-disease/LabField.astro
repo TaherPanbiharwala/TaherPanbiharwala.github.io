@@ -1,0 +1,188 @@
+---
+/**
+ * Hero figure: the same disease photographed in a lab (PlantVillage) and in the field (PlantDoc), four diseases to
+ * switch between, each with the fine-tuned model's test F1 on that class. Tabs are radio inputs (no JavaScript).
+ * Photos and their licences: src/assets/plant-disease/SOURCES.md.
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { photoPairs, classes } from '@/data/plant-disease/results';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/plant-disease/*.jpg', { eager: true });
+const img = (name: string) => {
+  const hit = files[`/src/assets/plant-disease/${name}.jpg`];
+  if (!hit) throw new Error(`missing photo ${name}`);
+  return hit.default;
+};
+// What each photo shows, for its alt text.
+const alts: Record<string, { lab: string; field: string }> = {
+  'squash-powdery-mildew': {
+    lab: 'Lab photo: one squash leaf with faint white mildew, on a plain grey background',
+    field: 'Field photo: a large squash leaf covered in white powdery patches, with a wire fence and soil behind it',
+  },
+  'apple-scab': {
+    lab: 'Lab photo: one apple leaf with olive scab spots, on a plain purple-grey background',
+    field: 'Field photo: an apple leaf with dark scab spots on a branch, with bare soil behind it',
+  },
+  'potato-late-blight': {
+    lab: 'Lab photo: one potato leaflet with a large brown lesion, on a plain grey background',
+    field: 'Field photo: potato stems and leaves with dark late-blight patches, against dark foliage',
+  },
+  'tomato-early-blight': {
+    lab: 'Lab photo: one tomato leaf with dark early-blight spots, on a plain grey background',
+    field: 'Field photo: tomato leaves outdoors, one with a brown lesion and yellow halo, among other leaves',
+  },
+};
+const pairs = photoPairs.map((p) => ({
+  ...p,
+  lab: img(`lab-${p.id}`),
+  field: img(`field-${p.id}`),
+  result: classes[p.cls],
+  alt: alts[p.id],
+}));
+---
+
+<figure class="labfield" aria-label="The same diseases in lab photos and in field photos">
+  <div class="lf-frame">
+    {pairs.map((p, i) => <input type="radio" name="labfield" id={`lf-${p.id}`} class="sr-only" checked={i === 0} />)}
+    <div class="seg lf-tabs" role="presentation">
+      {
+        pairs.map((p) => (
+          <label for={`lf-${p.id}`} class={`tab-${p.id}`}>
+            {p.label}
+          </label>
+        ))
+      }
+    </div>
+    <div class="lf-panels">
+      {
+        pairs.map((p) => (
+          <div class={`lf-panel panel-${p.id}`}>
+            <div class="lf-pair">
+              <div class="lf-shot">
+                <Picture src={p.lab} widths={[256]} sizes="16rem" formats={['avif', 'webp']} alt={p.alt.lab} loading="eager" />
+                <span class="lf-tag">lab photo · PlantVillage</span>
+              </div>
+              <div class="lf-shot">
+                <Picture
+                  src={p.field}
+                  widths={[320, 480, 640]}
+                  sizes="(min-width: 1024px) 16rem, 45vw"
+                  formats={['avif', 'webp']}
+                  alt={p.alt.field}
+                  loading="eager"
+                />
+                <span class="lf-tag">field photo · PlantDoc</span>
+              </div>
+            </div>
+            <p class="lf-result">
+              After fine-tuning, test-set F1 on {p.label.toLowerCase()}: <strong class="tnum">{p.result.f1?.toFixed(2)}</strong>
+              <span class="label"> · {p.result.test} test photos</span>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption class="label mt-3 leading-relaxed">
+    Lab photos: PlantVillage (CC BY-SA 3.0). Field photos: PlantDoc (CC BY 4.0), whose images were collected from the
+    web.
+  </figcaption>
+</figure>
+
+<style>
+  .labfield {
+    margin: 0;
+  }
+  .lf-frame {
+    padding: 0.95rem 1rem 1.05rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 18px 40px -28px rgb(17 19 23 / 0.35);
+  }
+  .lf-tabs {
+    flex-wrap: wrap;
+    border-radius: 14px;
+  }
+  .lf-tabs label {
+    font-size: 0.78rem;
+  }
+  .lf-panels {
+    display: grid;
+    margin-top: 0.9rem;
+  }
+  .lf-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  .lf-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .lf-shot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--raised);
+  }
+  .lf-shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .lf-tag {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(12 14 17 / 0.66);
+    color: #eef0f2;
+    font: 500 0.66rem var(--font-mono);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .lf-result {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .lf-result strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  #lf-squash-powdery-mildew:checked ~ .lf-panels .panel-squash-powdery-mildew,
+  #lf-apple-scab:checked ~ .lf-panels .panel-apple-scab,
+  #lf-potato-late-blight:checked ~ .lf-panels .panel-potato-late-blight,
+  #lf-tomato-early-blight:checked ~ .lf-panels .panel-tomato-early-blight {
+    opacity: 1;
+    visibility: visible;
+  }
+  #lf-squash-powdery-mildew:checked ~ .lf-tabs .tab-squash-powdery-mildew,
+  #lf-apple-scab:checked ~ .lf-tabs .tab-apple-scab,
+  #lf-potato-late-blight:checked ~ .lf-tabs .tab-potato-late-blight,
+  #lf-tomato-early-blight:checked ~ .lf-tabs .tab-tomato-early-blight {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #lf-squash-powdery-mildew:focus-visible ~ .lf-tabs .tab-squash-powdery-mildew,
+  #lf-apple-scab:focus-visible ~ .lf-tabs .tab-apple-scab,
+  #lf-potato-late-blight:focus-visible ~ .lf-tabs .tab-potato-late-blight,
+  #lf-tomato-early-blight:focus-visible ~ .lf-tabs .tab-tomato-early-blight {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lf-panel {
+      transition: none;
+    }
+  }
+</style>
