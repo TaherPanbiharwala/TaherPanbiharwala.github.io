@@ -1,0 +1,242 @@
+---
+/**
+ * A re-creation of CompanyBrain's answer screen (web/src/components/AnswerView.tsx in the CompanyBrain repo):
+ * the answer with its inline citation numbers, the cited sources with their visibility badge, and the passages
+ * that were retrieved but not cited. Static markup; AskReplay, ScopeToggle and AnswerExplorer wrap it.
+ */
+import { answerPieces } from '@/data/companybrain/answers';
+
+interface Source {
+  /** the number the answer text uses for this source */
+  n: number;
+  title: string;
+  scope: 'workspace' | 'private';
+  kind?: string;
+}
+interface Props {
+  question: string;
+  answer: string;
+  sources: Source[];
+  uncited?: { title: string; count: number }[];
+  /** where the answer was imprecise (shown under the card) */
+  note?: string;
+  class?: string;
+}
+const { question, answer, sources, uncited = [], note, class: className } = Astro.props;
+const pieces = answerPieces(answer);
+const uncitedTotal = uncited.reduce((sum, u) => sum + u.count, 0);
+---
+
+<div class:list={['cb-answer', className]}>
+  <p class="cb-q">
+    <span class="label cb-q-label">question</span>
+    <span class="cb-q-text" data-q>{question}</span>
+  </p>
+  <p class="label cb-status" data-status aria-hidden="true">searching · 8 passages retrieved</p>
+  <div class="cb-a-box">
+    <p class="cb-a-text">
+      {
+        pieces.map((p) =>
+          'text' in p ? (
+            p.text
+          ) : (
+            <span class="cb-cites">
+              {p.cite.map((n) => (
+                <span class="cb-cite">
+                  <span class="sr-only">[source </span>
+                  {n}
+                  <span class="sr-only">]</span>
+                </span>
+              ))}
+            </span>
+          ),
+        )
+      }
+    </p>
+  </div>
+  <div class="cb-sources">
+    <p class="cb-sources-h">Sources</p>
+    <ol>
+      {
+        sources.map((s) => (
+          <li class="cb-source">
+            <span class="cb-num" aria-label={`source ${s.n}`}>
+              {s.n}
+            </span>
+            <span class="cb-src-body">
+              <span class="cb-src-title">{s.title}</span>
+              <span class="cb-src-meta">
+                <span class:list={['cb-badge', s.scope]}>{s.scope === 'private' ? 'Only me' : 'Everyone'}</span>
+                {s.kind && <span>{s.kind}</span>}
+              </span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      uncitedTotal > 0 && (
+        <details class="cb-uncited">
+          <summary>
+            {uncitedTotal} more passage{uncitedTotal === 1 ? '' : 's'} considered but not cited
+          </summary>
+          <ul>
+            {uncited.map((u) => (
+              <li>
+                {u.title}
+                {u.count > 1 && <span class="label"> · {u.count} passages</span>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+  </div>
+  {
+    note && (
+      <p class="cb-imprecise">
+        <strong>Imprecise.</strong> {note}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .cb-answer {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .cb-q {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .cb-q-text {
+    font-weight: 560;
+    color: var(--ink);
+    line-height: 1.4;
+    min-height: 1.4em;
+  }
+  .cb-status {
+    display: none;
+  }
+  .cb-a-box {
+    padding: 0.95rem 1.05rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .cb-a-text {
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 0.97rem;
+  }
+  .cb-cites {
+    display: inline-flex;
+    gap: 0.18rem;
+    margin-left: 0.12rem;
+    vertical-align: 0.12em;
+  }
+  .cb-cite,
+  .cb-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.2rem;
+    border-radius: 4px;
+    background: color-mix(in oklab, var(--accent) 14%, var(--surface));
+    color: var(--accent);
+    font: 600 0.68rem / 1 var(--font-mono);
+  }
+  .cb-sources-h {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .cb-sources ol {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.45rem;
+  }
+  .cb-source {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .cb-num {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.05rem;
+    font-size: 0.75rem;
+  }
+  .cb-src-body {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .cb-src-title {
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .cb-src-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .cb-badge {
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .cb-badge.workspace {
+    background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    color: var(--accent);
+  }
+  .cb-badge.private {
+    background: var(--raised);
+    color: var(--ink-2);
+  }
+  .cb-uncited {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+  .cb-uncited summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  .cb-uncited summary:hover {
+    color: var(--ink-2);
+  }
+  .cb-uncited ul {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.45rem;
+    padding-left: 0.2rem;
+  }
+  .cb-imprecise {
+    padding: 0.7rem 0.85rem;
+    border: 1px dashed color-mix(in oklab, var(--c-edge) 55%, var(--line));
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--c-edge) 6%, var(--surface));
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .cb-imprecise strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>

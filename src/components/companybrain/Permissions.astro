@@ -1,0 +1,131 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import ScopeToggle from './ScopeToggle.astro';
+import { securityChecks } from '@/data/companybrain/eval';
+
+const rules = [
+  {
+    title: 'Every row carries its scope',
+    text: 'Pages, passages, links and facts each store their workspace and an access list. A private document’s list names its owner; a shared one names the workspace.',
+  },
+  {
+    title: 'The database checks every read',
+    text: 'Postgres Row-Level Security shows a row only when its access list overlaps the grants of the person asking. The app connects as a role that cannot switch these rules off.',
+  },
+  {
+    title: 'Missing scope fails closed',
+    text: 'A request without a workspace or grants is refused, never answered from everything. An unset value is read as “no access”.',
+  },
+];
+const checks = [
+  {
+    title: 'Cross-tenant leak test',
+    text: 'Tests with two workspaces try to read across the boundary: another workspace’s documents, private documents inside the same workspace, other people’s accounts, and concurrent sessions. They must find nothing.',
+  },
+  {
+    title: `${securityChecks} automated security checks`,
+    text: 'A doctor command compares every access policy, table permission and privileged function in the live database with a snapshot I reviewed by hand. Any difference fails.',
+  },
+  {
+    title: 'Documents are untrusted input',
+    text: 'Anyone in a workspace can upload text, so the answer prompt marks the evidence with a random code that changes on every request. A document can’t pretend to end the evidence or ask a new question.',
+  },
+];
+---
+
+<Chapter
+  id="permissions"
+  n="04"
+  label="permissions"
+  title="Permissions"
+  lead="Many companies share one database, and inside a company not everyone can see every document. Postgres decides which rows each query may read."
+>
+  <div class="rules">
+    {
+      rules.map((r, i) => (
+        <article class="rule ego-card reveal" style={`--d:${i * 80}ms`}>
+          <h3 class="rule-title">{r.title}</h3>
+          <p class="rule-text">{r.text}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Putting this check in the database, rather than in the application’s own code, means a forgotten filter in
+        one query can’t leak another company’s documents. The same rule applies to keyword search, meaning search,
+        links and facts alike.
+      </p>
+      <p>
+        People sign in with Google. Each person has a role in each workspace (owner, admin or member) and joins
+        through an invite link whose token never reaches a server log, or automatically if their verified Google
+        account belongs to a company domain the workspace has claimed. Every citation shows whether its document is
+        private or shared with the workspace, so you know whether it is safe to forward. AI agents can use the same
+        operations over MCP and pass the same checks as people.
+      </p>
+      <h3 class="ego-h3">How it’s checked</h3>
+      <div class="checks">
+        {
+          checks.map((c) => (
+            <div class="check">
+              <p class="check-title">{c.title}</p>
+              <p class="check-text">{c.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <ScopeToggle />
+  </div>
+</Chapter>
+
+<style>
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .rule {
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+  .rule-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .rule-text {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .checks {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .check {
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .check-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .check-text {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .rules {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

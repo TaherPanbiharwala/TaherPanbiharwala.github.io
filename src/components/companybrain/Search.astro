@@ -1,0 +1,189 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import { corpus, currentTop8 } from '@/data/companybrain/answers';
+import { multiHop } from '@/data/companybrain/eval';
+
+const methods = [
+  {
+    name: 'All the words',
+    weight: '1.0',
+    limit: 20,
+    text: 'Postgres full-text search for passages that contain every word of the question. Precise when the wording matches.',
+  },
+  {
+    name: 'Any of the words',
+    weight: '0.4',
+    limit: 10,
+    text: 'The same search with the words joined by OR. It catches partial matches, so it counts for less.',
+  },
+  {
+    name: 'Similar meaning',
+    weight: '1.0',
+    limit: 20,
+    text: 'Compares the question’s embedding with each passage’s through a pgvector HNSW index. It finds “postponed” when the question says “delayed”.',
+  },
+  {
+    name: 'Document title',
+    weight: '0.5',
+    limit: 10,
+    text: 'Matches the question against document titles and adds the opening passage of each document that matches.',
+  },
+];
+const ranking = currentTop8.ranking.map((slug, i) => ({
+  rank: i + 1,
+  title: corpus[slug].title,
+  answers: (currentTop8.relevant as readonly string[]).includes(slug),
+}));
+---
+
+<Chapter
+  id="search"
+  n="03"
+  label="search"
+  title="Hybrid search"
+  lead="A question rarely uses the same words as the passage that answers it, so every search runs four methods and merges their rankings."
+>
+  <Steps
+    label="Search pipeline"
+    steps={[
+      { title: 'Question', sub: 'plain English', kind: 'input' },
+      { title: 'Embed it', sub: 'the same model as the passages' },
+      { title: 'Four searches', sub: 'at most 60 candidates' },
+      { title: 'Fuse', sub: 'weighted rank fusion + similarity', kind: 'check' },
+      { title: 'Top 8 passages', sub: 'at most 2 per document', kind: 'output' },
+    ]}
+  />
+
+  <div class="methods mt-12">
+    {
+      methods.map((m, i) => (
+        <article class="method ego-card reveal" style={`--d:${i * 70}ms`}>
+          <p class="label">
+            weight {m.weight} · up to {m.limit}
+          </p>
+          <h3 class="method-name">{m.name}</h3>
+          <p class="method-text">{m.text}</p>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Each method returns its own ranked list, at most 60 passages between them. <strong>Weighted reciprocal rank
+        fusion</strong> merges the lists: a passage earns points from every list it appears in, more for a higher
+        place, scaled by that method’s weight. The final score is 70% this fused rank and 30% meaning similarity.
+      </p>
+      <p>
+        The top eight passages go to the answer step, with at most two from any one document, so one long document
+        can’t crowd out the others. On the multi-hop benchmark in the evaluation chapter, that cap fixed
+        {multiHop.maxPerPage.fixed} questions and broke {multiHop.maxPerPage.broken}.
+      </p>
+      <p>
+        All of it runs as a single SQL statement inside Postgres, under the permissions of the person asking, so no
+        step ever holds results they aren’t allowed to see. If the embedding service is down, search carries on
+        with keywords and titles alone, and the answer screen says the search ran at reduced quality instead of
+        quietly giving a worse answer.
+      </p>
+    </div>
+
+    <figure class="top8 ego-card reveal" style="--d:80ms" aria-labelledby="top8-cap">
+      <p class="label">current search · test-company question</p>
+      <p class="top8-q">“{currentTop8.question}”</p>
+      <ol>
+        {
+          ranking.map((r) => (
+            <li class:list={{ hit: r.answers }}>
+              <span class="top8-rank tnum">{r.rank}</span>
+              <span class="top8-title">{r.title}</span>
+              {r.answers && <span class="top8-tag label">holds the answer</span>}
+            </li>
+          ))
+        }
+      </ol>
+      <figcaption id="top8-cap" class="label mt-3 leading-relaxed">
+        The eight passages the current search returns, as recorded in the repo. The two documents that hold the
+        answer come first and third; the rest is related context.
+      </figcaption>
+    </figure>
+  </div>
+</Chapter>
+
+<style>
+  .methods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .method {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .method-name {
+    margin: 0.4rem 0 0.45rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .method-text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .top8 {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    align-self: start;
+  }
+  .top8-q {
+    margin: 0.5rem 0 0.8rem;
+    font-weight: 560;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .top8 ol {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .top8 li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .top8 li.hit {
+    background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+    color: var(--ink);
+  }
+  .top8-rank {
+    width: 1.3rem;
+    font: 600 0.78rem var(--font-mono);
+    color: var(--ink-3);
+  }
+  .top8 li.hit .top8-rank,
+  .top8-tag {
+    color: var(--accent);
+  }
+  .top8-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .top8-tag {
+    white-space: nowrap;
+  }
+  @media (max-width: 1024px) {
+    .methods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .methods {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/**
+ * Illustrative: the same question asked by two people at the fictional test company, supposing the deal notes had
+ * been saved as private. Written to show how a private document changes what an answer can draw on; not a recorded
+ * output. Tabs are radio inputs (no JavaScript).
+ */
+import AnswerCard from './AnswerCard.astro';
+import { corpus } from '@/data/companybrain/answers';
+
+const question = 'What did Sara recommend for the Finch renewal?';
+const deal = corpus['finch-logistics-renewal'];
+const call = corpus['2026-06-10-customer-call-finch'];
+const views = [
+  {
+    id: 'sara',
+    who: 'Sara Kim · sales lead',
+    answer:
+      'Sara recommended countering at 8% for two years, or 12% for three years [1]. On the June 10 call, Rohan agreed to open with 8% for two years [2].',
+    sources: [
+      { n: 1, title: deal.title, scope: 'private' as const, kind: deal.kind },
+      { n: 2, title: call.title, scope: 'workspace' as const, kind: call.kind },
+    ],
+    explain:
+      'Suppose Sara saved her deal notes as private. Her answer can still use them, and the badge tells her only she can see that source.',
+  },
+  {
+    id: 'engineer',
+    who: 'An engineer',
+    answer:
+      'The call notes say Rohan was open to 8% for two years and asked Sara to send that as the counter-offer [1]. They don’t record what Sara recommended.',
+    sources: [{ n: 1, title: call.title, scope: 'workspace' as const, kind: call.kind }],
+    explain:
+      'For the engineer, Postgres never returns the private deal notes. There is no “access denied” message, just a thinner answer built from what they can see.',
+  },
+];
+---
+
+<div class="scope ego-card reveal">
+  <div class="scope-head">
+    <p class="label">illustrative · if the deal notes were private</p>
+    {views.map((v, i) => <input type="radio" name="scope-view" id={`scope-${v.id}`} class="sr-only scope-input" checked={i === 0} />)}
+    <div class="seg scope-tabs" role="presentation">
+      {
+        views.map((v) => (
+          <label for={`scope-${v.id}`} class={`tab-${v.id}`}>
+            {v.who}
+          </label>
+        ))
+      }
+    </div>
+    <div class="scope-panels">
+      {
+        views.map((v) => (
+          <div class={`scope-panel panel-${v.id}`}>
+            <AnswerCard question={question} answer={v.answer} sources={v.sources} />
+            <p class="scope-explain">{v.explain}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <p class="label mt-4 leading-relaxed">
+    Written to show how visibility changes an answer, using the test company’s documents. Not a recorded output.
+  </p>
+</div>
+
+<style>
+  .scope {
+    padding: 1.2rem 1.3rem 1.3rem;
+  }
+  .scope-tabs {
+    flex-wrap: wrap;
+    margin-top: 0.7rem;
+  }
+  .scope-tabs label {
+    font-size: 0.85rem;
+  }
+  .scope-panels {
+    display: grid;
+    margin-top: 1rem;
+  }
+  .scope-panel {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  #scope-sara:checked ~ .scope-panels .panel-sara,
+  #scope-engineer:checked ~ .scope-panels .panel-engineer {
+    opacity: 1;
+    visibility: visible;
+  }
+  #scope-sara:checked ~ .scope-tabs .tab-sara,
+  #scope-engineer:checked ~ .scope-tabs .tab-engineer {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #scope-sara:focus-visible ~ .scope-tabs .tab-sara,
+  #scope-engineer:focus-visible ~ .scope-tabs .tab-engineer {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  .scope-explain {
+    padding: 0.75rem 0.9rem;
+    border-left: 3px solid var(--accent);
+    background: color-mix(in oklab, var(--accent) 5%, var(--surface));
+    border-radius: 0 10px 10px 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scope-panel {
+      transition: none;
+    }
+  }
+</style>

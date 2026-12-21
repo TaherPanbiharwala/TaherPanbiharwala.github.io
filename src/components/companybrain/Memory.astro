@@ -1,0 +1,187 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import { multiHop } from '@/data/companybrain/eval';
+
+const fact: [string, string][] = [
+  ['subject', 'Finch Logistics'],
+  ['kind', 'commitment'],
+  ['claim', 'Sara will send Finch a counter-offer of 8% off for a two-year term this week.'],
+  ['quote', '“sara to send the 8%/2yr counter this week”'],
+  ['source', 'Customer call — Finch Logistics — 2026-06-10'],
+  ['notability · confidence', 'high · 0.9'],
+  ['visible to', 'the same people as the call notes'],
+];
+const guardrails = [
+  {
+    title: 'One run at a time',
+    text: 'Each workspace has a lock row, so a second run skips instead of racing the first. If a run crashes, its lock can be reclaimed after about a minute.',
+  },
+  {
+    title: 'A spending cap',
+    text: 'Every model call is checked against the run’s budget before it is made and recorded in a ledger in the same transaction. At the cap, the run stops instead of overspending.',
+  },
+  {
+    title: 'Resume, don’t restart',
+    text: 'Progress is checkpointed after each document. A test kills the process mid-run and checks that the next run carries on from the checkpoint.',
+  },
+  {
+    title: 'A record of failures',
+    text: 'Anything that fails goes to a failure ledger with its reason, so it can be inspected or retried later.',
+  },
+];
+---
+
+<Chapter
+  id="memory"
+  n="06"
+  label="memory"
+  title="Derived knowledge"
+  lead="After ingest, background jobs add structure that passages alone don’t have: links between documents and individual facts."
+>
+  <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <h3 class="ego-h3">Links between documents</h3>
+      <p>
+        When a document mentions another document’s title, or links to it, ingest stores an edge between the two
+        along with the text around the mention. No model call is needed, so it runs on every upload, and a
+        background job catches mentions of documents uploaded later. Titles shorter than six characters are ignored,
+        so a page called “Notes” doesn’t link to everything. The same edges give every document its backlinks: the
+        other documents that mention it.
+      </p>
+      <p>
+        Search can follow these links one step out from its first results. On the multi-hop benchmark that scored
+        {multiHop.graphOnly} against the baseline’s {multiHop.sweep.baselineTuning}, so it stays switched off until it
+        earns its place.
+      </p>
+    </div>
+    <div class="ego-prose reveal" style="--d:80ms">
+      <h3 class="ego-h3">Facts</h3>
+      <p>
+        A background job sends each new or changed document to the language model once and asks for up to ten claims
+        it actually states. Each claim is stored with its subject, its kind (event, preference, commitment, belief or
+        fact), how notable and how certain it is, a short quote from the document, and when it was recorded. Figures
+        also keep their metric, value, unit and period.
+      </p>
+      <p>
+        A malformed claim is dropped on its own instead of failing the whole document. A near-identical claim about
+        the same subject is kept but pointed at the earlier one, so it isn’t counted twice, and every fact inherits
+        its document’s access list. The job is built and tested against a live database; search and answers don’t
+        use facts yet.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <Steps
+      label="Fact extraction"
+      steps={[
+        { title: 'Changed document', sub: 'unchanged ones are skipped', kind: 'input' },
+        { title: 'One model call', sub: 'up to 10 claims it actually states' },
+        { title: 'Check each claim', sub: 'a bad one is dropped alone', kind: 'check' },
+        { title: 'Link duplicates', sub: 'same subject, near-identical' },
+        { title: 'Store', sub: 'with its quote and access list', kind: 'store' },
+      ]}
+    />
+  </div>
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+    <figure class="fact ego-card reveal">
+      <p class="label">illustrative · the shape of one fact</p>
+      <dl>
+        {
+          fact.map(([k, v]) => (
+            <div>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <figcaption class="label mt-3 leading-relaxed">
+        Written from the test company’s call notes to show the format. Not a recorded output.
+      </figcaption>
+    </figure>
+
+    <div class="reveal" style="--d:80ms">
+      <h3 class="ego-h3">Guardrails for background work</h3>
+      <p class="ego-prose mt-3">
+        Fact extraction spends real money on model calls, so the jobs run inside an engine built to stop safely.
+      </p>
+      <div class="guards mt-5">
+        {
+          guardrails.map((g) => (
+            <div class="guard">
+              <p class="guard-title">{g.title}</p>
+              <p class="guard-text">{g.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="label mt-4 leading-relaxed">
+        An hourly schedule for these jobs is written but switched off; they run on demand for now.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .fact {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    align-self: start;
+  }
+  .fact dl {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+  }
+  .fact dl > div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .fact dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .fact dd {
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .guards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .guard {
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+  .guard-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .guard-text {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (max-width: 560px) {
+    .guards {
+      grid-template-columns: 1fr;
+    }
+    .fact dl > div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

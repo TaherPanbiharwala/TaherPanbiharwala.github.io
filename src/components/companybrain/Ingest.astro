@@ -1,0 +1,113 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+
+const record: [string, string][] = [
+  ['title', 'Finch Logistics — renewal deal notes'],
+  ['format', 'Markdown, read from the file’s contents'],
+  ['passages', '1'],
+  ['effective date', 'the upload day, marked “set at upload” because none was given'],
+  ['author', 'Sara Kim'],
+  ['visible to', 'everyone in the Northstar workspace'],
+  ['fingerprint', 'SHA-256 of the extracted text'],
+  ['chunker', 'version 1'],
+];
+---
+
+<Chapter
+  id="ingest"
+  n="02"
+  label="ingest"
+  title="Ingestion"
+  lead="Before a question can be answered, each document is read, split into passages, turned into vectors and stored with a record of where it came from."
+>
+  <Steps
+    label="Ingestion pipeline"
+    steps={[
+      { title: 'Upload', sub: 'a file or a whole folder', kind: 'input' },
+      { title: 'Detect & extract', sub: 'format read from the bytes · pages and cells kept' },
+      { title: 'Chunk', sub: '≈300 words, 50 overlap · tables keep their header' },
+      { title: 'Embed', sub: 'text-embedding-3-small · 1,536 numbers' },
+      { title: 'Store', sub: 'Postgres + pgvector, with provenance', kind: 'store' },
+    ]}
+  />
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        CompanyBrain takes PDF, Word, Excel, CSV, JSON, HTML, Markdown and plain-text files, one at a time or as a
+        whole folder. It decides the format from the file’s contents rather than its name, so a PDF renamed to .txt
+        is still read as a PDF, and an old .doc file gets told how to re-save it instead of being read as noise.
+      </p>
+      <p>
+        Citations need locations, so extraction keeps them. A passage from a PDF knows its page, and a passage from
+        a spreadsheet knows its sheet and cell and keeps the table’s header row, so the numbers still make sense on
+        their own. Text is split into passages of about 300 words that overlap by 50, so a sentence cut at a
+        boundary still appears whole in one of them. Each passage is then turned into 1,536 numbers by OpenAI’s
+        text-embedding-3-small model, which is what lets search match meaning as well as words.
+      </p>
+      <p>
+        Every document also gets a provenance record. Its effective date says when the content is from and how that
+        date was set, so a search can be limited to a date range or an author, for questions like “what did we
+        decide last quarter?”. A fingerprint of each upload stops the same file from being embedded and paid for
+        twice. Deleting a document hides it from every search at once, and a purge removes it for good after a
+        30-day grace period.
+      </p>
+    </div>
+
+    <figure class="record ego-card reveal" style="--d:80ms">
+      <p class="label">example record · one test-company document</p>
+      <dl>
+        {
+          record.map(([k, v]) => (
+            <div>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </figure>
+  </div>
+
+  <p class="ego-callout reveal mt-10">
+    <strong>Connectors.</strong> Documents arrive by upload today. A Google Drive connector through Nango, which would
+    carry over each file’s sharing settings, is designed but not built.
+  </p>
+</Chapter>
+
+<style>
+  .record {
+    margin: 0;
+    padding: 1.2rem 1.3rem;
+    align-self: start;
+  }
+  .record dl {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+  }
+  .record dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .record dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .record dd {
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  @media (max-width: 480px) {
+    .record dl > div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

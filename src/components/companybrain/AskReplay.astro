@@ -1,0 +1,122 @@
+---
+/**
+ * Hero figure: replays one recorded answer from the repo's evaluation run (question typed, search, answer, sources)
+ * in a re-creation of the app's answer screen. Without JavaScript, or with reduced motion, it shows the finished
+ * answer. One button skips to the end while it plays and replays it afterwards.
+ */
+import Icon from '@/components/site/Icon.astro';
+import AnswerCard from './AnswerCard.astro';
+import { answers, corpus, uncited } from '@/data/companybrain/answers';
+
+const a = answers.find((x) => x.id === 'q3')!;
+const sources = a.cited.map((c) => ({
+  n: c.n,
+  title: corpus[c.slug].title,
+  scope: 'workspace' as const,
+  kind: corpus[c.slug].kind,
+}));
+---
+
+<figure class="replay" data-cb-replay aria-label="A recorded CompanyBrain answer, replayed">
+  <div class="replay-frame">
+    <div class="replay-bar">
+      <span class="label">recorded answer · fictional test company</span>
+      <button class="replay-btn" type="button" data-replay-btn aria-label="Replay the answer">
+        <Icon name="refresh" size={15} />
+      </button>
+    </div>
+    <AnswerCard question={a.question} answer={a.answer} sources={sources} uncited={uncited(a)} />
+  </div>
+  <figcaption class="label mt-3 leading-relaxed">
+    Recorded during the repo’s evaluation run. The answer is built from a deal note and a call note, and each claim
+    points back to them.
+  </figcaption>
+</figure>
+
+<style>
+  .replay {
+    margin: 0;
+  }
+  .replay-frame {
+    padding: 0.9rem 1rem 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: 0 18px 40px -28px rgb(17 19 23 / 0.35);
+  }
+  .replay-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .replay-btn {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .replay-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Staged reveal. Only applies once the script has set data-step, so without JavaScript everything shows. */
+  .replay :global(.cb-a-box),
+  .replay :global(.cb-sources),
+  .replay :global(.cb-status) {
+    transition:
+      opacity 0.5s var(--ease-expo),
+      transform 0.5s var(--ease-expo);
+  }
+  .replay[data-step] :global(.cb-status) {
+    display: block;
+  }
+  .replay[data-step='0'] :global(.cb-status),
+  .replay[data-step='0'] :global(.cb-a-box),
+  .replay[data-step='0'] :global(.cb-sources),
+  .replay[data-step='1'] :global(.cb-a-box),
+  .replay[data-step='1'] :global(.cb-sources),
+  .replay[data-step='2'] :global(.cb-sources) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .replay[data-step='0'] :global(.cb-q-text)::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--accent);
+    animation: caret 0.9s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .replay :global(.cb-a-box),
+    .replay :global(.cb-sources),
+    .replay :global(.cb-status) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/cb/ask-replay';
+</script>

@@ -1,0 +1,145 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Icon from '@/components/site/Icon.astro';
+import { REPO } from '@/data/companybrain/eval';
+
+const layers = [
+  {
+    name: 'Factual memory',
+    state: 'built in part',
+    built:
+      'Every passage keeps its source, date, author and visibility. Documents link to each other, and facts are extracted with a quote from their source.',
+    missing:
+      'Marking a fact as out of date when a newer document contradicts it, knowing which source is authoritative, a summary for each person or project, and surfacing facts before anyone asks.',
+  },
+  {
+    name: 'Interaction memory',
+    state: 'started',
+    built:
+      'Conversations can be found again, which is what LongMemEval-S measures, and an extracted fact can be a commitment or a belief.',
+    missing:
+      'Reading chats and meetings straight from the tools they live in, and labelling decisions, commitments and open questions. The standup answer that reported a decision as already done shows this gap.',
+  },
+  {
+    name: 'Action memory',
+    state: 'guardrails only',
+    built:
+      'Background jobs run one at a time per workspace, under a spending cap, with checkpoints and a record of failures. AI agents can query CompanyBrain over MCP with the same permissions as people.',
+    missing:
+      'Doing anything in other tools, such as drafting a follow-up or opening a ticket, and asking a person to approve an action before it happens.',
+  },
+];
+const mine = [
+  'workspaces, with permissions enforced by Postgres instead of application code',
+  'Google sign-in, sessions and invites',
+  'the database security checks and cross-tenant tests',
+  'date and author filters for search',
+  'the answer safeguards: per-request evidence markers, citation checks and the warnings on screen',
+  'the evaluation harness, including the pre-registered held-out test',
+  'a spending ledger for background jobs that fails closed at its cap',
+];
+---
+
+<Chapter
+  id="next"
+  n="08"
+  label="next"
+  title="What’s next"
+  lead="CompanyBrain covers the base of a company brain. Measured against Ashwin Gopinath’s model, this is what is built and what is still missing."
+>
+  <div class="layers">
+    {
+      layers.map((l, i) => (
+        <article class="layer ego-card reveal" style={`--d:${i * 80}ms`}>
+          <p class="label layer-state">{l.state}</p>
+          <h3 class="layer-name">{l.name}</h3>
+          <p class="label mt-4">built</p>
+          <p class="layer-text">{l.built}</p>
+          <p class="label mt-4">missing</p>
+          <p class="layer-text">{l.missing}</p>
+        </article>
+      ))
+    }
+  </div>
+  <p class="ego-prose reveal mt-8">
+    Before any of that, the product needs its basics: permissions for teams inside a workspace, admin screens, and the
+    Google Drive connector, which is designed but not built.
+  </p>
+
+  <div class="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+    <a href={REPO} class="card spot reveal code-card">
+      <Icon name="si:github" size={44} />
+      <span class="code-card-title">CompanyBrain on GitHub ↗</span>
+      <span class="label">code, setup guide and a log of over 100 design decisions and their reasons</span>
+    </a>
+    <div class="ego-prose reveal" style="--d:80ms">
+      <h3 class="ego-h3">Built on gbrain</h3>
+      <p>
+        CompanyBrain started as a fork of Garry Tan’s <a href="https://github.com/garrytan/gbrain" target="_blank"
+          rel="noopener">gbrain</a
+        >, an MIT-licensed knowledge base for a single owner. The chunker, hybrid search and fusion, deduplication, job
+        queue, model gateway, MCP tool layer, link and fact extraction, the background-job engine and the question
+        classifier tested in the evaluation are adapted from it; the repo’s NOTICE file credits them.
+      </p>
+      <p>What I added:</p>
+      <ul class="mine">
+        {mine.map((m) => <li>{m}</li>)}
+      </ul>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .layers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .layer {
+    padding: 1.2rem 1.25rem 1.3rem;
+  }
+  .layer-state {
+    color: var(--accent);
+  }
+  .layer-name {
+    margin-top: 0.35rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .layer-text {
+    margin-top: 0.3rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .code-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 13rem;
+    padding: 1.6rem;
+  }
+  .code-card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mine {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+  .mine li::marker {
+    color: var(--accent);
+  }
+  @media (max-width: 860px) {
+    .layers {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

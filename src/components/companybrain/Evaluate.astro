@@ -1,0 +1,152 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { longMemEval, multiHop, handCheck } from '@/data/companybrain/eval';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const s = multiHop.sweep;
+---
+
+<Chapter
+  id="evaluate"
+  n="07"
+  label="evaluate"
+  title="Evaluation"
+  lead="I measured retrieval on two public benchmarks and checked answers on a small fictional company. Retrieval numbers show whether the right evidence was found, not whether a generated answer is right."
+>
+  <section class="eval-part" aria-labelledby="eval-lme-title">
+    <div class="eval-part-heading reveal">
+      <h3 id="eval-lme-title">1. Finding the right conversations</h3>
+    </div>
+    <div class="ego-prose reveal mt-5">
+      <p>
+        <a href="https://huggingface.co/datasets/xiaowu0162/longmemeval" target="_blank" rel="noopener"
+          >LongMemEval-S</a
+        > is a public benchmark for long-term memory in chat assistants. Each of its {longMemEval.questions} questions
+        comes with dozens of past chat sessions, and only one or a few of them hold the answer. Company memory lives in
+        conversations too, so this is the closest public test of the job. I loaded each question’s sessions into its own
+        permission-scoped workspace and asked CompanyBrain for the five passages most likely to contain the answer.
+      </p>
+    </div>
+    <div class="mt-8 reveal">
+      <h4 class="eval-results-title">Results</h4>
+      <p class="label mb-3">{longMemEval.setup}</p>
+      <ScoreCards cards={longMemEval.headline} label="LongMemEval-S results" />
+    </div>
+  </section>
+
+  <section class="eval-part" aria-labelledby="eval-mh-title">
+    <div class="eval-part-heading reveal">
+      <h3 id="eval-mh-title">2. Finding every piece of a multi-step answer</h3>
+    </div>
+    <div class="ego-prose reveal mt-5">
+      <p>
+        <a href="https://huggingface.co/datasets/yixuantt/MultiHopRAG" target="_blank" rel="noopener">MultiHop-RAG</a> has
+        {n(multiHop.articles)} news articles from late 2023 and {n(multiHop.answerable)} answerable questions, each
+        needing two to four of the articles. A question only counts as found when every one of its articles is among
+        the eight passages handed to the answer step.
+      </p>
+    </div>
+    <div class="mt-8">
+      <h4 class="eval-results-title">Results</h4>
+      <p class="label mb-3">baseline search · top 8 passages · the final run’s tuning questions</p>
+      <ScoreCards cards={multiHop.headline} label="MultiHop-RAG results" />
+    </div>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+      <BarChart
+        title="All evidence in the top 8"
+        subtitle="by how many articles the question needs"
+        rows={multiHop.byHops.map((r) => ({ label: r.label, value: r.value, display: `${r.value}%` }))}
+        max={100}
+      />
+      <div class="ego-prose reveal">
+        <p>
+          Most misses are a ranking problem rather than a finding problem: 84% of the needed articles were somewhere
+          among the 60 candidates but didn’t rank into the top eight. Questions that need three or four articles are
+          far harder than those that need two.
+        </p>
+        <p>
+          Answer accuracy isn’t scored on this benchmark. These are 2023 news stories, so a model may already know the
+          answer without retrieving anything.
+        </p>
+      </div>
+    </div>
+
+    <div class="sweep ego-card reveal mt-10">
+      <h4 class="sweep-title">The tuning that didn’t ship</h4>
+      <div class="ego-prose mt-3">
+        <p>
+          I tried two ways to rank better: a classifier that sorts each question into one of five kinds (a lookup of a
+          person or thing, an event, a time question and so on) and reweights the four search methods for it, and a
+          preference for recent documents. I wrote down {s.configurations} configurations and the pass mark before
+          running anything. Each configuration was scored on 70% of the questions. Only the best, {s.winner}, was then
+          compared with the baseline on the other {n(multiHop.holdout)} questions, which none of the tuning had seen.
+        </p>
+        <p>
+          It fixed {s.fixed} questions and broke {s.broken}, a gain of {s.holdoutLiftPoints} points. Once you allow for
+          having tried {s.configurations} configurations, that is within noise. By the rule set before the run, the
+          baseline stayed the default.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="eval-part" aria-labelledby="eval-hand-title">
+    <div class="eval-part-heading reveal">
+      <h3 id="eval-hand-title">3. Checking answers by hand</h3>
+    </div>
+    <div class="ego-prose reveal mt-5">
+      <p>
+        The repo includes Northstar Robotics, a fictional company of {handCheck.documents} documents written for testing.
+        I asked it ten questions and kept every answer; they are in the explorer in the answers chapter. Search put the
+        right document first for {handCheck.hitAt1} of 10 questions and in the top three for all {handCheck.hitAt3}. An
+        automated check then read each answer against the documents.
+      </p>
+    </div>
+    <div class="mt-8 reveal">
+      <h4 class="eval-results-title">Results</h4>
+      <p class="label mb-3">10 questions · automated check · not yet graded by a person</p>
+      <ScoreCards cards={handCheck.headline} label="Hand-check results" />
+      <p class="label mt-3 leading-relaxed">
+        No person has graded these answers yet, and ten questions over {handCheck.passages} passages can show how the
+        system behaves, not how accurate it is.
+      </p>
+    </div>
+  </section>
+</Chapter>
+
+<style>
+  .eval-results-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .eval-part + .eval-part {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--line-strong);
+  }
+  .eval-part-heading h3 {
+    color: var(--ink);
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .sweep {
+    padding: 1.3rem 1.4rem 1.4rem;
+    border-color: color-mix(in oklab, var(--c-edge) 40%, var(--line));
+    background: color-mix(in oklab, var(--c-edge) 4%, var(--surface));
+  }
+  .sweep-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .sweep .ego-prose {
+    max-width: 78ch;
+  }
+</style>

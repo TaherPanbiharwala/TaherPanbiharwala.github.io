@@ -1,0 +1,134 @@
+---
+/**
+ * The ten answers from the repo's own evaluation run, shown in the re-created answer screen. Without JavaScript all
+ * ten are listed one after another; the script turns the question list into tabs.
+ */
+import AnswerCard from './AnswerCard.astro';
+import { answers, corpus, uncited } from '@/data/companybrain/answers';
+
+const items = answers.map((a, i) => ({
+  ...a,
+  label: `Q${i + 1}`,
+  sources: a.cited.map((c) => ({
+    n: c.n,
+    title: corpus[c.slug].title,
+    scope: 'workspace' as const,
+    kind: corpus[c.slug].kind,
+  })),
+  uncited: uncited(a),
+}));
+---
+
+<div class="explorer ego-card reveal" data-cb-explorer>
+  <div class="ex-list" data-ex-list aria-label="Recorded questions">
+    {
+      items.map((it, i) => (
+        <button
+          type="button"
+          class="ex-q"
+          id={`ex-tab-${it.id}`}
+          data-ex-tab={it.id}
+          aria-controls={`ex-panel-${it.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <span class="label ex-n">{it.label}</span>
+          <span class="ex-text">{it.question}</span>
+          {it.note && <span class="ex-flag label">imprecise</span>}
+        </button>
+      ))
+    }
+  </div>
+  <div class="ex-panels">
+    {
+      items.map((it) => (
+        <section class="ex-panel" id={`ex-panel-${it.id}`} data-ex-panel={it.id} aria-labelledby={`ex-tab-${it.id}`}>
+          <AnswerCard
+            question={it.question}
+            answer={it.answer}
+            sources={it.sources}
+            uncited={it.uncited}
+            note={it.note}
+          />
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  /* Without JavaScript: one column, every answer listed. With it: question tabs on the left. */
+  .explorer {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 1.2rem;
+  }
+  .ex-list {
+    display: none;
+  }
+  :global(.js) .ex-list {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+  :global(.js) .explorer {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+  .ex-q {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    gap: 0.15rem 0.5rem;
+    align-items: baseline;
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .ex-q:hover {
+    background: var(--bg);
+  }
+  .ex-q[aria-selected='true'] {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+    background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+    color: var(--ink);
+  }
+  .ex-flag {
+    grid-column: 2;
+    color: var(--c-edge);
+  }
+  .ex-panels {
+    display: grid;
+    gap: 1.6rem;
+  }
+  :global(.js) .ex-panel[hidden] {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    :global(.js) .explorer {
+      grid-template-columns: 1fr;
+    }
+    :global(.js) .ex-list {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(13rem, 1fr);
+      overflow-x: auto;
+      padding-bottom: 0.3rem;
+      scroll-snap-type: x mandatory;
+    }
+    .ex-q {
+      scroll-snap-align: start;
+      border-color: var(--line);
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/cb/answer-explorer';
+</script>
