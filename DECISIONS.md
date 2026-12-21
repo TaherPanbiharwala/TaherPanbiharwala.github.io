@@ -9,9 +9,9 @@
 
 ## Current state
 
-The portfolio includes dedicated EgoAnnotate and CompanyBrain walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; the latest deployed commit is `37081c4` (Dec 21). Three newer commits are on your machine but not pushed: `1bdb9c8` (CompanyBrain rebuild), `a5a9099` (Plant Disease rebuild) and the commit that adds these records.
+The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed by the deploy of `d102181` (Dec 21), which published `1bdb9c8` (CompanyBrain rebuild) and `a5a9099` (Plant Disease rebuild). Later commits that only touch this file also deploy but change nothing on the site.
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (committed locally as `1bdb9c8`, not pushed). The Plant Disease page was rebuilt the same way on Dec 21 (committed locally as `a5a9099`, not pushed). This file mirrors the Claude Doc; both are updated together.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -91,7 +91,7 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 - Added automatic muted playback for the hero and camera-rig examples, a caption-layer slider, linked Zainab Barwaniwala’s name to her LinkedIn, and updated the Hugging Face and GitHub release links and logos.
 - The latest committed EgoAnnotate revision is `fca601c` (`Refine EgoAnnotate project story`). Verify the GitHub Actions workflow separately for the current deployment status.
 
-### Plant Disease (rebuilt Dec 21, committed locally, not pushed)
+### Plant Disease (rebuilt Dec 21, live)
 
 - Rebuilt as a guided-story microsite: a hero with four lab-vs-field photo pairs, a clickable pipeline, and seven chapters (why, data, baseline, model, training, results, next).
 - Sources: the repo `mobilenetv2-plantdoc-adaptation` at `48f0892` (README and both notebooks' printed outputs), the résumé PDF, and the PlantDoc dataset on Hugging Face (to rebuild the 28 class names; per-class test counts match the notebook at all 28 positions). The CS 231N writeup was read as background and is not cited.
@@ -100,7 +100,7 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 - Photos: PlantVillage (CC BY-SA 3.0) and PlantDoc (CC BY 4.0), credited on the page; candidates with stock marks, watermarks, text overlays or wrong labels were rejected.
 - Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, both toggles and the photo loading were checked in the browser.
 
-### CompanyBrain walkthrough (rebuilt Dec 21, committed locally, not pushed)
+### CompanyBrain walkthrough (rebuilt Dec 21, live)
 
 - Rebuilt as a guided story like EgoAnnotate: a hero that replays a recorded answer, a clickable pipeline, and eight chapters (why, ingestion, search, permissions, answers, derived knowledge, evaluation, what's next).
 - Sources: the public CompanyBrain repo at `4806c07`, your earlier CompanyBrain session notes, and Ashwin Gopinath's five company-brain posts on the Sentra blog.
@@ -114,11 +114,12 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 76 decisions: 61 are in force and 15 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 77 decisions: 61 are in force and 16 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
-| Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally") | In force |
+| Dec 21 | Push the three Dec 21 commits to `main`, which deploys the site | Your instruction ("push it") | In force |
+| Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally"). Replaced the same day when you said to push | Replaced |
 | Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
 | Dec 21 | The CS 231N writeup the project reproduces is not cited; the page never claims the approach is original and uses none of the paper's text, figures or numbers | Your choice | In force |
 | Dec 21 | Plant Disease page and project row lead with test results (48.31% accuracy, 47% weighted F1); 51.4% and 50.1% are labelled validation | Your choice; the notebook shows 50.1% is the validation score at epoch 20. Replaces the Dec 14 choice to show 50.1% | In force |
@@ -199,18 +200,18 @@ There are 76 decisions: 61 are in force and 15 were later replaced. The standing
 
 ## Change log
 
-The latest deployed commit is `37081c4` (Dec 21, CompanyBrain walkthrough). Rows marked local are committed on your machine but not pushed; everything else is live. Newest first.
+The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
-| Dec 21 | Committed locally (not pushed) | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild, then these records. The live site is still `37081c4` |
-| Dec 21 | Plant Disease page rebuilt (local) | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
-| Dec 21 | Plant Disease project row (local) | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
-| Dec 21 | Plant Disease fixes after browser testing (local) | Photo pairs load immediately, so switching tabs shows no blank tiles; copy checked against the notebook (fixed 20 epochs with no early stopping; BatchNorm stays fixed only in frozen layers) |
-| Dec 21 | CompanyBrain fixes after browser testing (local) | Pipeline re-laid out, evaluation score cards made full width, the permissions toggle reworded as hypothetical, and the gbrain credit list corrected |
-| Dec 21 | CompanyBrain page rebuilt (local) | Hero replaying a recorded answer, clickable pipeline, eight chapters, an explorer with all ten recorded answers, a two-person permissions toggle, and a three-part evaluation. New files in `src/components/companybrain/`, `src/data/companybrain/` and `src/scripts/cb/` |
-| Dec 21 | Nango claim removed (local) | The page calls the Drive connector designed, not built; the project summary no longer lists connectors; the web résumé bullet drops the Nango clause |
-| Dec 21 | CompanyBrain dates (local) | `Jul – Sep 2026` on the page and project row |
+| Dec 21 | Pushed and deployed | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild and `d102181` records, pushed to `main`; the deploy run passed and both pages are live |
+| Dec 21 | Plant Disease page rebuilt | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
+| Dec 21 | Plant Disease project row | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
+| Dec 21 | Plant Disease fixes after browser testing | Photo pairs load immediately, so switching tabs shows no blank tiles; copy checked against the notebook (fixed 20 epochs with no early stopping; BatchNorm stays fixed only in frozen layers) |
+| Dec 21 | CompanyBrain fixes after browser testing | Pipeline re-laid out, evaluation score cards made full width, the permissions toggle reworded as hypothetical, and the gbrain credit list corrected |
+| Dec 21 | CompanyBrain page rebuilt | Hero replaying a recorded answer, clickable pipeline, eight chapters, an explorer with all ten recorded answers, a two-person permissions toggle, and a three-part evaluation. New files in `src/components/companybrain/`, `src/data/companybrain/` and `src/scripts/cb/` |
+| Dec 21 | Nango claim removed | The page calls the Drive connector designed, not built; the project summary no longer lists connectors; the web résumé bullet drops the Nango clause |
+| Dec 21 | CompanyBrain dates | `Jul – Sep 2026` on the page and project row |
 | Dec 21 | Claude Doc brought up to date | It had stopped at Dec 14 (rev 29); it now mirrors this file, including the commits through `37081c4` |
 | Dec 21 | CompanyBrain walkthrough added | New page `/projects/companybrain`, commit `37081c4`; details under Recent project-page changes |
 | Dec 18 | EgoAnnotate story refined | Commit `fca601c`: the guided-story layout and removals listed under Recent project-page changes |
