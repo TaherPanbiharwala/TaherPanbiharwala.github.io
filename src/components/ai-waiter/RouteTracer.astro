@@ -1,0 +1,215 @@
+---
+/**
+ * Pick a guest message and see how the app routes it: the intent, whether a fixed rule or the model decided it, the
+ * manager and worker, and the reply. Worked through by hand from the code (src/data/ai-waiter/routes.ts), not
+ * recorded. Tabs are radio inputs (no JavaScript).
+ */
+import { routes } from '@/data/ai-waiter/routes';
+---
+
+<div class="tracer ego-card reveal">
+  <p class="label">traced by hand from the code · one table, in order</p>
+  {routes.map((r, i) => <input type="radio" name="route-msg" id={`rt-${r.id}`} class="sr-only rt-input" checked={i === 0} />)}
+  <div class="rt-tabs" role="presentation">
+    {
+      routes.map((r) => (
+        <label for={`rt-${r.id}`} class={`rt-tab tab-${r.id}`}>
+          “{r.says}”
+        </label>
+      ))
+    }
+  </div>
+
+  <div class="rt-panels">
+    {
+      routes.map((r) => (
+        <div class={`rt-panel panel-${r.id}`}>
+          <p class="rt-context">{r.context}</p>
+          <ol class="rt-path">
+            <li>
+              <span class="rt-k">guest</span>
+              <span class="rt-v">“{r.says}”</span>
+            </li>
+            <li>
+              <span class="rt-k">router</span>
+              <span class="rt-v">
+                <strong>{r.intent}</strong>
+                <span class:list={['rt-badge', r.decidedBy]}>{r.decidedBy === 'rule' ? 'fixed rule' : 'the model'}</span>
+                <span class="rt-why">{r.why}</span>
+              </span>
+            </li>
+            <li>
+              <span class="rt-k">step</span>
+              <span class="rt-v">
+                {r.manager ? (
+                  <>
+                    <strong>
+                      {r.manager} → {r.worker}
+                    </strong>
+                    <span class="rt-why">{r.does}</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>none</strong>
+                    <span class="rt-why">{r.does}</span>
+                  </>
+                )}
+              </span>
+            </li>
+            <li>
+              <span class="rt-k">waiter</span>
+              <span class="rt-v rt-reply">
+                {r.reply.map((line, j) => (
+                  <>
+                    {j > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </span>
+            </li>
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .tracer {
+    padding: 1.2rem 1.3rem 1.3rem;
+  }
+  .rt-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.8rem;
+  }
+  .rt-tab {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    font: 500 0.78rem var(--font-mono);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .rt-tab:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .rt-panels {
+    display: grid;
+    margin-top: 1.1rem;
+  }
+  .rt-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  .rt-context {
+    font-size: 0.86rem;
+    color: var(--ink-3);
+  }
+  .rt-path {
+    margin-top: 0.6rem;
+  }
+  .rt-path li {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .rt-k {
+    padding-top: 0.15rem;
+    font: 500 0.66rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .rt-v {
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .rt-v strong {
+    font-weight: 600;
+  }
+  .rt-why {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+  }
+  .rt-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.08rem 0.5rem;
+    border-radius: 999px;
+    font: 500 0.66rem var(--font-mono);
+    vertical-align: 0.1em;
+  }
+  .rt-badge.rule {
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+  }
+  .rt-badge.model {
+    border: 1px solid var(--accent);
+    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+    color: var(--accent);
+  }
+  .rt-reply {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    font-size: 0.86rem;
+  }
+  /* one rule per message: show its panel and mark its tab */
+  #rt-menu:checked ~ .rt-panels .panel-menu,
+  #rt-take:checked ~ .rt-panels .panel-take,
+  #rt-confirm:checked ~ .rt-panels .panel-confirm,
+  #rt-split:checked ~ .rt-panels .panel-split,
+  #rt-pay:checked ~ .rt-panels .panel-pay,
+  #rt-exit:checked ~ .rt-panels .panel-exit {
+    opacity: 1;
+    visibility: visible;
+  }
+  #rt-menu:checked ~ .rt-tabs .tab-menu,
+  #rt-take:checked ~ .rt-tabs .tab-take,
+  #rt-confirm:checked ~ .rt-tabs .tab-confirm,
+  #rt-split:checked ~ .rt-tabs .tab-split,
+  #rt-pay:checked ~ .rt-tabs .tab-pay,
+  #rt-exit:checked ~ .rt-tabs .tab-exit {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #rt-menu:focus-visible ~ .rt-tabs .tab-menu,
+  #rt-take:focus-visible ~ .rt-tabs .tab-take,
+  #rt-confirm:focus-visible ~ .rt-tabs .tab-confirm,
+  #rt-split:focus-visible ~ .rt-tabs .tab-split,
+  #rt-pay:focus-visible ~ .rt-tabs .tab-pay,
+  #rt-exit:focus-visible ~ .rt-tabs .tab-exit {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  @media (max-width: 560px) {
+    .rt-path li {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rt-panel {
+      transition: none;
+    }
+  }
+</style>

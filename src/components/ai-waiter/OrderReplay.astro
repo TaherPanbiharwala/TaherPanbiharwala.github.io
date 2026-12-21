@@ -1,0 +1,226 @@
+---
+/**
+ * Hero figure: a short order conversation replayed in a chat card, ending in a kitchen ticket. The replies follow the
+ * app's reply templates (see src/data/ai-waiter/routes.ts); the ticket is the last order in orders.json. Without
+ * JavaScript, or with reduced motion, everything shows at once. One button skips to the end while it plays and
+ * replays it afterwards.
+ */
+import Icon from '@/components/site/Icon.astro';
+import { heroChat } from '@/data/ai-waiter/routes';
+import { heroOrder, orderDate, orderId, rupees } from '@/data/ai-waiter/orders';
+---
+
+<figure class="replay" data-aw-replay aria-label="An order conversation with the AI waiter, replayed">
+  <div class="replay-frame">
+    <div class="replay-bar">
+      <span class="label">AI Waiter · chat</span>
+      <button class="replay-btn" type="button" data-replay-btn aria-label="Replay the conversation">
+        <Icon name="refresh" size={15} />
+      </button>
+    </div>
+
+    <ol class="chat">
+      {
+        heroChat.map((m, i) => (
+          <li class:list={['msg', `msg-${m.who}`]} data-step={i}>
+            <span class="msg-who">{m.who}</span>
+            {typeof m.text === 'string' ? (
+              <p class="bubble" data-type>
+                {m.text}
+              </p>
+            ) : (
+              <p class="bubble">
+                {m.text.map((line, j) => (
+                  <>
+                    {j > 0 && <br />}
+                    {line}
+                  </>
+                ))}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="ticket" data-step={heroChat.length}>
+      <div class="ticket-head">
+        <span>Kitchen ticket</span>
+        <span class="tnum">order …{orderId(heroOrder)}</span>
+      </div>
+      <ul class="ticket-lines">
+        {
+          heroOrder.items.map((l) => (
+            <li>
+              <span class="tnum">{l.qty} ×</span>
+              <span>{l.name}</span>
+              <span class="tnum">{rupees(l.price * l.qty)}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="ticket-total">
+        <span>Total</span>
+        <span class="tnum">{rupees(heroOrder.total)}</span>
+      </div>
+      <p class="ticket-foot">placed {orderDate(heroOrder)} · status: placed</p>
+    </div>
+  </div>
+  <figcaption class="label mt-3 leading-relaxed">
+    Re-created from the app’s own reply templates. The ticket is real: the last order the app logged, on
+    {orderDate(heroOrder)}.
+  </figcaption>
+</figure>
+
+<style>
+  .replay {
+    margin: 0;
+  }
+  .replay-frame {
+    padding: 0.9rem 1rem 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: 0 18px 40px -28px rgb(17 19 23 / 0.35);
+  }
+  .replay-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .replay-btn {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .replay-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 88%;
+  }
+  .msg-guest {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .msg-who {
+    font: 500 0.64rem var(--font-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .bubble {
+    padding: 0.55rem 0.8rem;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .msg-guest .bubble {
+    border-bottom-right-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+  }
+  .msg-waiter .bubble {
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .ticket {
+    margin: 0.9rem auto 0;
+    max-width: 21rem;
+    padding: 0.85rem 1rem 0.8rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+  .ticket-head {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--line-strong);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .ticket-lines li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr auto;
+    gap: 0.4rem;
+    padding: 0.4rem 0 0;
+  }
+  .ticket-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.55rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--line-strong);
+    font-weight: 600;
+  }
+  .ticket-foot {
+    margin-top: 0.45rem;
+    color: var(--ink-3);
+    font-size: 0.7rem;
+  }
+
+  /* Staged reveal. Only applies while the script has set data-playing, so without JavaScript everything shows. */
+  .replay [data-step] {
+    transition:
+      opacity 0.45s var(--ease-expo),
+      transform 0.45s var(--ease-expo);
+  }
+  .replay [data-step].is-pending {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .replay [data-type].is-typing::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: caret 0.9s steps(1) infinite;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .replay [data-step] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/aw/order-replay';
+</script>

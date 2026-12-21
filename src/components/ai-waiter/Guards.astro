@@ -1,0 +1,88 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import DataTable from '@/components/kit/DataTable.astro';
+import { menu } from '@/data/ai-waiter/facts';
+
+const steps = [
+  { title: 'Removals first', sub: '“remove …” is read by a fixed pattern, not the model', kind: 'input' as const },
+  { title: 'Model lists changes', sub: 'dish · quantity · add or remove', kind: 'step' as const },
+  { title: 'Match to the menu', sub: 'no match, no change', kind: 'check' as const },
+  { title: 'Price from the menu', sub: 'totals added up in code', kind: 'step' as const },
+  { title: 'Guest says yes', sub: 'only then does it reach the kitchen', kind: 'output' as const },
+];
+
+/**
+ * Worked through by running the repo's own matching functions (nodes/ordering.py at d299be0) on menu.json, with no
+ * menu list on screen, so the whole menu is the pool. Ties go to whichever dish the menu search returns first.
+ */
+const examples = [
+  ['“garlic naans”', 'Garlic Naan · ₹85', 'Works. The plural is trimmed, then both words match.'],
+  ['“hot basil chicken”', 'Hot Basil Chicken Krapow · ₹450', 'Works. Every word matches; the extra word in the dish name costs a little.'],
+  ['“chicken tikka”', 'Chicken Tikka · ₹425', 'Works. An exact name beats Peri-Peri and Lasooni Chicken Tikka, which score lower.'],
+  [
+    '“butter chicken”',
+    'Lakkans Butter Chicken or Butter Chicken Kulcha',
+    'A tie: both score the same, so the dish the menu search lists first wins. The menu has no plain Butter Chicken.',
+  ],
+  [
+    '“garlic bread”',
+    'Garlic Naan · ₹85',
+    'Wrong. The menu has no garlic bread; half the words match and the garlic check passes, so a different dish goes in.',
+  ],
+  ['“rogan josh”', 'nothing', 'Dropped. The menu spells it “Roganjosh”, so no word matches.'],
+  ['“pizza”', 'nothing', 'Dropped. No dish shares a word, and the waiter asks again.'],
+];
+---
+
+<Chapter
+  id="guards"
+  n="05"
+  label="guards"
+  title="Rules around the model"
+  lead="The model reads what the guest asked for. Code decides what actually goes on the order."
+>
+  <Steps steps={steps} label="What happens to a cart update" />
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        A small model will sometimes name a dish slightly wrong, or one the restaurant doesn’t serve. So every dish it
+        returns is matched against the menu’s {menu.dishes} dishes before it touches the cart.
+      </p>
+      <p>
+        An <strong>exact name</strong> wins outright. Otherwise each menu dish gets a score: the share of the returned
+        name’s words found in the dish’s name, a small bonus when the whole phrase appears, and a small penalty for every
+        extra word. Below 0.45 nothing is added. The best match must also share at least one real word, and if the
+        returned name says “garlic”, the dish must contain garlic.
+      </p>
+      <p>
+        Prices always come from the menu and totals are added up in code, so the model never sets a price. And nothing
+        reaches the kitchen until the guest has seen the cart and said yes.
+      </p>
+    </div>
+    <div class="ego-prose reveal" style="--d:80ms">
+      <p>
+        Most steps also check their input and output against a fixed shape (with Pydantic), and LangSmith traces every
+        step, so a bad turn can be followed step by step.
+      </p>
+      <p>
+        The matching is simple word overlap, and the table shows both sides of that. It handles plurals, partial names
+        and dishes the menu doesn’t have. It can’t tell two equally good matches apart, and it can swap in a different
+        dish that shares a word.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <DataTable
+      caption="What the matching does with a dish name"
+      columns={['The model returns', 'The cart gets', 'Why']}
+      rows={examples}
+      strong={[0, 1]}
+      ink={[2]}
+      minWidth="40rem"
+      note="Worked through by running the repo’s own matching code on the real menu, with no menu list on screen, so every dish is a candidate."
+    />
+  </div>
+</Chapter>
