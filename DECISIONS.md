@@ -1,17 +1,17 @@
 # Portfolio site: decisions and changes
 
-**Date:** 2026-12-14 · **Owner:** Taher Panbiharwala  
-**Consolidated from:**
-- Claude Doc: `Portfolio site: decisions and changes` (rev 29 — https://claude.ai/artifact/9oVMZvRgGz7uXUWuXnAAXh)
+**Date:** 2026-12-21 · **Owner:** Taher Panbiharwala  
+**Kept in sync with:**
+- Claude Doc: `Portfolio site: decisions and changes` (https://claude.ai/artifact/9oVMZvRgGz7uXUWuXnAAXh)
 - Claude Project Memory: `~/.claude/projects/-Users-taherpanbiharwala-Desktop-Portofolio-/memory/`
 
 ---
 
 ## Current state
 
-The portfolio includes dedicated EgoAnnotate and CompanyBrain walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; check Git and the workflow for the current commit and deployment status.
+The portfolio includes dedicated EgoAnnotate and CompanyBrain walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; the latest deployed commit is `37081c4` (Dec 21). Three newer commits are on your machine but not pushed: `1bdb9c8` (CompanyBrain rebuild), `a5a9099` (Plant Disease rebuild) and the commit that adds these records.
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the new CompanyBrain walkthrough.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (committed locally as `1bdb9c8`, not pushed). The Plant Disease page was rebuilt the same way on Dec 21 (committed locally as `a5a9099`, not pushed). This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -45,7 +45,7 @@ These rules apply to every change, in every session, until you change them.
 - "Ask Taher" AI assistant (you said no)
 - Command palette (`⌘K`) / terminal
 - Blog
-- Additional microsites for AI Waiter or Plant Disease
+- An AI Waiter microsite (Plant Disease got one on Dec 21 at your request)
 
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
@@ -56,7 +56,7 @@ These rules apply to every change, in every session, until you change them.
 
 ## Where things live
 
-The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate and CompanyBrain project sites, four standard project pages, two summer-school pages, and a 404 page.
+The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page.
 
 | To change | Edit |
 | --- | --- |
@@ -72,8 +72,9 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | Summer-school photos | `src/assets/summer-schools/nus/` and `src/assets/summer-schools/utc/` (JPG, PNG, or WebP; rendered in file-name order) |
 | Résumé page and PDF | `src/pages/resume.astro` and `public/resume/Taher_Panbiharwala_Resume.pdf` |
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
-| CompanyBrain project site | `src/pages/projects/companybrain.astro`; project metadata and `microsite` tier in `src/content/projects/companybrain.md` |
-| The other four project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
+| CompanyBrain project site | `src/pages/projects/companybrain.astro` (composes the chapters), chapters in `src/components/companybrain/`, numbers and recorded answers in `src/data/companybrain/` (transcribed from the CompanyBrain repo at `4806c07`), scripts in `src/scripts/cb/`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/companybrain.md` |
+| Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); the training chart is `src/components/kit/LineChart.astro`; project metadata in `src/content/projects/plant-disease.md` |
+| The other three project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
 | Skills list (résumé and project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
@@ -90,26 +91,74 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 - Added automatic muted playback for the hero and camera-rig examples, a caption-layer slider, linked Zainab Barwaniwala’s name to her LinkedIn, and updated the Hugging Face and GitHub release links and logos.
 - The latest committed EgoAnnotate revision is `fca601c` (`Refine EgoAnnotate project story`). Verify the GitHub Actions workflow separately for the current deployment status.
 
-### CompanyBrain walkthrough
+### Plant Disease (rebuilt Dec 21, committed locally, not pushed)
 
-- Added a dedicated walkthrough at `/projects/companybrain`, with a clickable pipeline, chapter navigation, examples of hybrid search and cited answers, a workspace-permissions illustration, and engineering decisions. The examples are illustrative, not live responses.
-- Described Google Drive and direct uploads as inputs; meeting notes, messages, and tickets are described as content types rather than additional implemented connectors.
-- Documented the LongMemEval-S retrieval results: 91.46% strict Recall-All@5, 97.56% any-session recall@5, 94.31% evidence recall@5, and 500 questions. These are retrieval results, not generated-answer accuracy. Search latency is listed separately.
-- Astro checks and the production build passed. Desktop and mobile layouts and a keyboard-operated pipeline link were reviewed. Check Git and the deployment workflow for the current publication status.
+- Rebuilt as a guided-story microsite: a hero with four lab-vs-field photo pairs, a clickable pipeline, and seven chapters (why, data, baseline, model, training, results, next).
+- Sources: the repo `mobilenetv2-plantdoc-adaptation` at `48f0892` (README and both notebooks' printed outputs), the résumé PDF, and the PlantDoc dataset on Hugging Face (to rebuild the 28 class names; per-class test counts match the notebook at all 28 positions). The CS 231N writeup was read as background and is not cited.
+- Test results lead (48.31% accuracy, 47% weighted F1); 51.4% and 50.1% are shown as validation. +148% stays, with a note on the keyword-matching baseline: 25 of the 236 test photos could never count as correct, and 12 classes accept some wrong answers.
+- Real data: a phase 1 / phase 2 toggle with exact trainable-parameter counts (32% → 79%), a 30-epoch accuracy chart from the notebook logs, training photos per class, and per-class test F1 with real names.
+- Photos: PlantVillage (CC BY-SA 3.0) and PlantDoc (CC BY 4.0), credited on the page; candidates with stock marks, watermarks, text overlays or wrong labels were rejected.
+- Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, both toggles and the photo loading were checked in the browser.
+
+### CompanyBrain walkthrough (rebuilt Dec 21, committed locally, not pushed)
+
+- Rebuilt as a guided story like EgoAnnotate: a hero that replays a recorded answer, a clickable pipeline, and eight chapters (why, ingestion, search, permissions, answers, derived knowledge, evaluation, what's next).
+- Sources: the public CompanyBrain repo at `4806c07`, your earlier CompanyBrain session notes, and Ashwin Gopinath's five company-brain posts on the Sentra blog.
+- Visuals use real recorded answers from the repo's evaluation run on its fictional Northstar Robotics company, shown in a re-creation of the app's answer screen. The permissions toggle and the fact card are labelled illustrative.
+- The answers chapter has an explorer with all ten recorded answers; the two the automated check found imprecise (q4, q7) are marked with what they got wrong.
+- The evaluation chapter shows LongMemEval-S, MultiHop-RAG (all evidence in the top 8: 38.76%, plus the pre-registered tuning test that failed, so the baseline stayed) and the 10-question hand check, each with its caveats.
+- The Google Drive connector through Nango is described as designed, not built: the public repo has no Nango code. gbrain is credited only in the closing section, with a list of what you added.
+- Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, the toggle and all ten explorer entries were checked in the browser.
 
 ---
 
 ## Decisions
 
-The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 76 decisions: 61 are in force and 15 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally") | In force |
+| Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
+| Dec 21 | The CS 231N writeup the project reproduces is not cited; the page never claims the approach is original and uses none of the paper's text, figures or numbers | Your choice | In force |
+| Dec 21 | Plant Disease page and project row lead with test results (48.31% accuracy, 47% weighted F1); 51.4% and 50.1% are labelled validation | Your choice; the notebook shows 50.1% is the validation score at epoch 20. Replaces the Dec 14 choice to show 50.1% | In force |
+| Dec 21 | +148% stays as a Plant Disease headline metric, with a note explaining the keyword-matching baseline | Your choice | In force |
+| Dec 21 | Real dataset photos on the Plant Disease page: four lab/field pairs (squash powdery mildew, apple scab, potato late blight, tomato early blight), credited under their licences; no stock-agency, watermarked, text-overlaid or mislabelled photos, so corn rust was dropped | Your choice; every candidate was viewed before use | In force |
+| Dec 21 | PlantVillage photos come from the dataset author's GitHub repo (spMohanty/PlantVillage-Dataset), not the Hugging Face copy | The Hugging Face repo only offers a 2.2 GB zip; same dataset and author | In force |
+| Dec 21 | Plant Disease class names come from rebuilding the notebook's sorted label list from PlantDoc on Hugging Face | The notebook prints classes by number only; the rebuilt list's test counts match the notebook at all 28 positions | In force |
+| Dec 21 | The web résumé's Plant Disease bullets stay as on the PDF (including 50.1% weighted F1) | Your test-first choice covered the page and project row; fixing the PDF is your open item | In force |
+| Dec 21 | The Plant Disease page doesn't link to the Weights & Biases project | It is private: logged-out visitors see "page not found" | In force |
+| Dec 21 | A reusable build-time line chart (src/components/kit/LineChart.astro) shows the training curves | Real per-epoch data from the notebook, drawn without client scripts | In force |
+| Dec 21 | Keep the Dec 21 record updates and the CompanyBrain and Plant Disease rebuilds uncommitted until you say to commit | Your instruction ("Leave it local"; "I will tell you when to commit"). Replaced the same day when you asked to commit locally | Replaced |
+| Dec 21 | The CompanyBrain hero replays recorded q3 (Finch's discount request), not q4 | q4 is one of the two imprecise answers; q3 is cited correctly from both the deal notes and the call notes | In force |
+| Dec 21 | The re-created answer screen doesn't expand cited passages on click | For two-passage documents the recorded report doesn't say which passage was cited | In force |
+| Dec 21 | The answer explorer shows each answer's own retrieval list from the recorded run, with a note that it used the earlier two-method search | Keeps every citation number lined up with its source | In force |
+| Dec 21 | The replay's search line says "searching · 8 passages retrieved", not "searching four ways" | The recorded answers came from the earlier two-method search | In force |
+| Dec 21 | The permissions toggle is framed as "if the deal notes were private"; the ingest example and the recorded answers show the deal notes as shared with the workspace | The page showed the same document as both shared and private; the toggle is hypothetical | In force |
+| Dec 21 | MultiHop-RAG figures come from the final sweep run's 1,579 tuning questions, not the Aug 24 full run | The final run is clean (no degraded rows, committed code) and is the same run as the tuning story | In force |
+| Dec 21 | The CompanyBrain pipeline puts the store directly above search and Row-Level Security under search, and drops the Nango node | The first layout made search → answer look like a two-way arrow | In force |
+| Dec 21 | Fact copy says a fact records when it was recorded, and that a near-duplicate is pointed at the earlier fact, not merged | Matches the repo: `valid_from` defaults to extraction time; duplicates are linked through `consolidated_into` | In force |
+| Dec 21 | "What I added" lists date and author filters and the fail-closed spending ledger, not provenance columns or job locks | gbrain already had the provenance columns and the row-based job lock (repo roadmap and D111) | In force |
+| Dec 21 | The evaluation chapter describes the question classifier without naming gbrain | gbrain is credited only in the closing section | In force |
+| Dec 21 | Shared story components (`Chapter`, `Steps`, `ScoreCards`) stay in `src/components/egoannotate/`, and the CompanyBrain page imports them | Avoids touching the EgoAnnotate page | In force |
+| Dec 21 | The permissions toggle uses radio inputs and the answer explorer lists all ten answers without JavaScript; with scripts the explorer becomes keyboard tabs | Works without JavaScript, like the EgoAnnotate caption tabs | In force |
+| Dec 21 | The hero replay plays once when it comes into view, then offers Replay; it stays still with reduced motion | No looping distraction; respects the reduced-motion setting | In force |
+| Dec 21 | Rebuild the CompanyBrain page as a guided story like EgoAnnotate: replayed recorded answer in the hero, clickable pipeline, eight chapters | Your request | In force |
+| Dec 21 | The Google Drive connector through Nango is described as designed, not built | The public repo has no Nango code, dependency or keys; the Sep 5 session only designed it | In force |
+| Dec 21 | Ashwin Gopinath's company-brain posts frame the page only in the Why and What's next chapters, paraphrased and linked, with a line saying the project is not affiliated with Sentra | Your choice (framing only) | In force |
+| Dec 21 | The private Python first version (now the Brain2 repo) gets a short "how it started" in the Why chapter, with no link | Your choice | In force |
+| Dec 21 | CompanyBrain visuals use real recorded answers from the repo's evaluation run, in a re-creation of the app's answer screen; anything written for the page is labelled illustrative | Your choice | In force |
+| Dec 21 | The CompanyBrain evaluation shows LongMemEval-S, MultiHop-RAG (including the failed pre-registered tuning test) and the 10-question hand check, with caveats | Your choice | In force |
+| Dec 21 | CompanyBrain dates are `Jul – Sep 2026` on the page and project row; the web résumé keeps the PDF's `Aug 2026 – Sept 2026` | Your choice; matches the repo history (local work from Jul 23, last push Sep 24) | In force |
+| Dec 21 | gbrain (Garry Tan, MIT) is credited only in the closing section of the CompanyBrain page, with a list of what you added | Your choice | In force |
+| Dec 21 | The web résumé's CompanyBrain bullet drops "integrated Nango for permission-preserving Google Drive sync", so it differs from the PDF until you fix the PDF | Your choice; the claim isn't supported by the public repo | In force |
+| Dec 21 | Keep `DECISIONS.md` and the Claude Doc in sync: both are updated in the same session as each change or decision | Your choice, after the Claude Doc had stopped at Dec 14 | In force |
 | Dec 14 | Use robot perception in place of robot learning across the site | Your wording preference | In force |
+| Dec 14 | The project listing, web résumé and EgoAnnotate hero use the PDF's numbers: `52,474` hand records, `132` caption windows, `4.3 GB`. The rest of the microsite keeps the v1 release data | Your choice: match the résumé PDF. The two sets describe different clips and still need reconciling | In force |
 | Dec 14 | Compact background on About: VIT centred above Xibotix, NUS and UTC, using official logos; no Experience tab | Your approved preview; summer-school detail pages remain linked | In force |
-| Dec 14 | `Research interests:` set to `Embodied AI, Robot Learning, Video Understanding, Vision-Language Models, and Multimodal Learning` | Your choice — tightens focus around physical AI, robotics, and multimodal video | In force |
+| Dec 14 | `Research interests:` set to `Embodied AI, Robot Learning, Video Understanding, Vision-Language Models, and Multimodal Learning` | Your choice — tightens focus around physical AI, robotics, and multimodal video (Robot Learning became Robot Perception later on Dec 14) | Replaced |
 | Dec 14 | `Research interests:` line restored below the bio (`egocentric video, robot-learning data, video understanding, retrieval-augmented generation, LLMs on edge devices`) | Your request — matches the academic homepage layout (list updated later on Dec 14) | Replaced |
-| Dec 14 | Internship line: `"I'm looking for internships in robot learning, video understanding, and applied LLM systems. If you're working on something similar, feel free to reach out by email."` | Your choice (Option 4 without `egocentric`, keeping `video understanding` broad) | In force |
+| Dec 14 | Internship line: `"I'm looking for internships in robot learning, video understanding, and applied LLM systems. If you're working on something similar, feel free to reach out by email."` | Your choice (Option 4 without `egocentric`, keeping `video understanding` broad). Later on Dec 14 it became robot perception, and the closing sentence became "Feel free to reach out." | Replaced |
 | Dec 14 | Xibotix bio paragraph updated with VIT TBI startup context, IIT Bombay Techfest demo, RAG + Qwen 2.5 / `llama.cpp` stack, and `3–5 seconds to 1.5–3 seconds` latency reduction | Your choice — aligns bio with résumé PDF and repo README | In force |
 | Dec 14 | Bio names `"public dataset on Hugging Face"` and links `"Hugging Face"` directly to the EgoAnnotate dataset | Your choice (Option 1) — makes it immediately clear where the dataset is published | In force |
 | Dec 14 | Bio projects paragraph expanded: `EgoAnnotate` and `CompanyBrain` in two sentences, detailing CompanyBrain's ingestion, keyword + vector search, citations, and database-enforced workspace permissions | Your choice (Option 1) — balances CompanyBrain's depth with EgoAnnotate | In force |
@@ -139,7 +188,7 @@ The standing rules under *Ground rules* are not repeated here. Newest first; rec
 | Dec 12 | EgoAnnotate gets its own project site; the other projects share one standard page template | You want separate sites for some projects over time | In force |
 | Dec 12 | The EgoAnnotate page uses no copyrighted stills, product photos or paper charts, and no frames from the held-back clips `GX010057` and `GX010061` | Copyright and privacy | In force |
 | Dec 12 | Evaluation numbers come from your deck (Nov 2026) and keep its caveats (self-graded, preliminary) | They are in no public file | In force |
-| Dec 12 | EgoAnnotate numbers come from the v1 release: `30,287` frames, `174` caption windows, `248` events, `130` labels, `3.5 GB`. The résumé page uses them too | The older `52,474` / `132` / `4.3 GB` counted clips that were not released | In force |
+| Dec 12 | EgoAnnotate numbers come from the v1 release: `30,287` frames, `174` caption windows, `248` events, `130` labels, `3.5 GB`. The résumé page uses them too | The older `52,474` / `132` / `4.3 GB` counted clips that were not released (replaced Dec 14 for the listing, résumé and microsite hero) | Replaced |
 | Dec 12 | EgoAnnotate credit mirrors the dataset card: `"Pipeline by Taher Panbiharwala · dataset built with Zainab Barwaniwala"`, with both names in the citation & Dataset JSON-LD | It matches the Hugging Face card and its citation | In force |
 | Dec 12 | A dark "research lab" look with a light toggle | Your first pick. Replaced the same day by light only | Replaced |
 | Dec 12 | An updates timeline and an updates page | Your first pick. Removed on Dec 13 | Replaced |
@@ -150,10 +199,22 @@ The standing rules under *Ground rules* are not repeated here. Newest first; rec
 
 ## Change log
 
-The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local changes are being published to `main`. Newest first.
+The latest deployed commit is `37081c4` (Dec 21, CompanyBrain walkthrough). Rows marked local are committed on your machine but not pushed; everything else is live. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Committed locally (not pushed) | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild, then these records. The live site is still `37081c4` |
+| Dec 21 | Plant Disease page rebuilt (local) | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
+| Dec 21 | Plant Disease project row (local) | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
+| Dec 21 | Plant Disease fixes after browser testing (local) | Photo pairs load immediately, so switching tabs shows no blank tiles; copy checked against the notebook (fixed 20 epochs with no early stopping; BatchNorm stays fixed only in frozen layers) |
+| Dec 21 | CompanyBrain fixes after browser testing (local) | Pipeline re-laid out, evaluation score cards made full width, the permissions toggle reworded as hypothetical, and the gbrain credit list corrected |
+| Dec 21 | CompanyBrain page rebuilt (local) | Hero replaying a recorded answer, clickable pipeline, eight chapters, an explorer with all ten recorded answers, a two-person permissions toggle, and a three-part evaluation. New files in `src/components/companybrain/`, `src/data/companybrain/` and `src/scripts/cb/` |
+| Dec 21 | Nango claim removed (local) | The page calls the Drive connector designed, not built; the project summary no longer lists connectors; the web résumé bullet drops the Nango clause |
+| Dec 21 | CompanyBrain dates (local) | `Jul – Sep 2026` on the page and project row |
+| Dec 21 | Claude Doc brought up to date | It had stopped at Dec 14 (rev 29); it now mirrors this file, including the commits through `37081c4` |
+| Dec 21 | CompanyBrain walkthrough added | New page `/projects/companybrain`, commit `37081c4`; details under Recent project-page changes |
+| Dec 18 | EgoAnnotate story refined | Commit `fca601c`: the guided-story layout and removals listed under Recent project-page changes |
+| Dec 17 | Project pages and EgoAnnotate pipeline refined | Commit `df40d55`: tighter section spacing on project pages, a clearer hand-landmark frame, and edits to the EgoAnnotate hero and Why chapter |
 | Dec 14 | Clearer hand landmark example | Replaced the hand diagram with the more readable open hand from GX010063, frame 2340; pinned the source frame in data preparation. |
 | Dec 14 | Project detail section spacing reduced | Reduced spacing between EgoAnnotate chapters and between sections on standard project pages; restored a little space after reviewing the local version. |
 | Dec 14 | EgoAnnotate hero simplified | Removed the project-site label and evaluation footnote; changed the hero count to 52,474 frame-level hand records as on the résumé. The caption result remains marked self-graded and preliminary. |
@@ -224,7 +285,7 @@ The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local
 
 ## Open items
 
-22 items are open: 15 need your answer, 4 are for you to do outside the site, and 3 are clean-ups I can do when you say. (Checked items record questions already answered.)
+27 items are open: 16 need your answer, 7 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
 
 ### Needs your answer
 
@@ -241,13 +302,16 @@ The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local
 - [ ] RLHF line in the EgoAnnotate site's Why chapter: switch to the ImageNet comparison, use the reworded RLHF version, or keep it? (Your deck uses the same comparison.)
 - [x] Xibotix latency: the deck says `5–7 s` to under `3 s`; the site and résumé say `3–5 s` to `1.5–3 s`. — *Confirmed Dec 14: bio uses `3–5 seconds to 1.5–3 seconds` (matching résumé PDF and `xibotix.md`).*
 - [ ] Xibotix dates: the deck says `Nov–Dec 2025`; the site says `Nov 2025 – Jan 2026`.
-- [ ] Project dates: the deck says EgoAnnotate `Jun 2026` and CompanyBrain `Jul 2026`; the site says `Sep 2026` and `Aug – Sep 2026`.
+- [ ] Project dates: the deck says EgoAnnotate `Jun 2026`; the site says `Sep 2026`. (CompanyBrain settled Dec 21: `Jul – Sep 2026`.)
 - [x] Plant Disease weighted F1: use `50.1%` from the résumé; the repo README says `47%`.
 - [ ] AI Waiter credit: the project page already says `"Team Biscuit, VIT Vellore"`. Keep it, or name your teammates instead?
 - [ ] The Drive link on `"AI Intern"` in your résumé: what it is, and whether it should be public.
 - [ ] `GX010057` on Hugging Face: about `0.8 GB` of its video and annotations are public but not part of the v1 release. Remove it, or add it to the release?
 - [ ] More projects: any repos to hide besides `Etch-A-Sketch`?
 - [ ] EgoAnnotate site: keep or remove the field-of-view note (about `100°`) and the `29.97 fps` detail, both left in after the setup table went?
+- [ ] EgoAnnotate hero: it shows the PDF's `52,474` hand records beside the v1 release's `248` events and `130` labels. Reconcile the two number sets?
+- [ ] EgoAnnotate captions chapter names the model `Qwen 3.8 Max`. Is that the exact model name?
+- [ ] Three open items look outdated: the RLHF line (the rewritten Why chapter no longer has it), the résumé-PDF item's "web résumé uses the v1 numbers" (it now uses the PDF's), and "More projects" (that list is gone). Close or reword them?
 
 ### For you, outside the site
 
@@ -255,12 +319,16 @@ The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local
 - [ ] Add the test run behind the `94.43%` to the Deepfake-Detection notebook on GitHub. The notebook shows the `88.9%` validation result, but only the README states the test figure.
 - [ ] Check where you say `"about 30 minutes"` (résumé, deck, dataset page). The released clips add up to about 17 minutes.
 - [ ] Your personal email shows in the public repo's commit history. GitHub's "Keep my email address private" setting gives you a no-reply address for future commits.
+- [ ] CompanyBrain: remove the Nango / Google Drive sync claim from the GitHub README and the résumé PDF (the connector was designed, never built), and consider changing the PDF's dates to `Jul – Sep 2026`.
+- [ ] Plant Disease résumé PDF: the `50.1%` weighted F1 is the validation score; on the test set it is `47%`. Say "validation" or use the test figure.
+- [ ] Plant Disease README: its Weights & Biases link goes to a private project (visitors see "page not found"), and "Pre-trained on: 10,878 images" is the size of your PlantVillage check set, not the model's training data.
 
 ### Clean-ups I can do when you say
 
 - [ ] Remove two unused Python packages, `fastembed` and `scikit-learn`, from `tools/pyproject.toml`. They are left over from the skill map.
 - [ ] Rename the project folder to drop its trailing space, which breaks some tools.
 - [ ] Upgrade Node and Astro to clear a moderate Astro security advisory. It is low risk for a static site.
+- [ ] Delete four EgoAnnotate components no page uses any more: `Explore.astro`, `Explorer.astro`, `MergeDemo.astro`, `FileTree.astro` (and `src/scripts/ego/explorer.ts`).
 
 ---
 
@@ -274,7 +342,11 @@ The Dec 14 portfolio updates were deployed in commit `eda9e2b`. Subsequent local
 
 ## How this doc stays current
 
-- Keep `DECISIONS.md` updated in the same session whenever a change or decision is made (and mirror updates to the Claude Doc `4746cbfe-7723-4418-a7d5-e8040c1649b0` when using Claude Docs):
-  - Add a new row at the top of the **Change log**, and at the top of **Decisions** when a choice is made (marking any superseded decision `Replaced`).
-  - Check off or add **Open items** and update the summary counts.
-  - Update **Current state** and the **Change log** live-status line after every deploy.
+This file and the Claude Doc (`4746cbfe-7723-4418-a7d5-e8040c1649b0`) hold the same content and are updated together, in the same session as each change or decision:
+
+- A new row at the top of the **Change log**, and at the top of **Decisions** when a choice is made (marking any superseded decision `Replaced`).
+- **Open items** checked off or added, with the counts in the section's lead updated.
+- **Current state** and the **Change log** live-status line updated after every deploy.
+- The date at the top, which shows when both were last updated.
+
+You can edit either one directly or leave a comment on the Claude Doc; edits and comments are read at the start of the next session and copied to the other.
