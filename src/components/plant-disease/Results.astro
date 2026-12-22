@@ -35,7 +35,7 @@ const cards = [
   title="Results"
 >
   <h4 class="results-title reveal">Test set</h4>
-  <p class="label mb-3 reveal">{test.photos} PlantDoc field photos</p>
+  <p class="label results-subtitle mb-3 reveal">{test.photos} PlantDoc field photos</p>
   <ScoreCards cards={cards} label="Test results" hideNotes />
   <p class="ego-prose reveal mt-5">
     On the {validation.photos} validation photos the model reached {validation.accuracy} accuracy and
@@ -74,8 +74,11 @@ const cards = [
   :global(#results.ego-chapter > .reveal:first-child) {
     margin-bottom: 1.75rem;
   }
+  .results-subtitle {
+    font-size: 0.95rem;
+  }
   .results-title {
-    font-size: 1.25rem;
+    font-size: 1.55rem;
     font-weight: 600;
     color: var(--ink);
     margin-bottom: 0.35rem;

@@ -3,21 +3,16 @@ import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
 import { devices } from '@/data/xibotix/manoo';
 
-const brief = [
-  { what: 'Topic', detail: 'Xibotix, its three devices and how clinics use them, and nothing else' },
-  { what: 'Length', detail: 'a sentence or two, because the robot says it out loud' },
-  { what: 'Where it runs', detail: 'offline, on one Mac, with no cloud model behind it' },
-  { what: 'Hard limit', detail: 'never give medical advice; send those questions to a clinician' },
-];
+
 ---
 
 <Chapter id="why" n="01" label="why" title="What Manoo had to do">
-  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+  <div class="max-w-4xl">
     <div class="ego-prose reveal">
       <p>
-        Xibotix builds three devices that help patients recover hand and wrist movement. Manoo, the company’s humanoid
-        robot, talks to people about them at events such as IIT Bombay Techfest. Visitors ask what the company does,
-        what each device is for, and sometimes about their own injuries.
+        Xibotix builds rehabilitation devices for the hand and wrist. The company wanted Manoo, its humanoid robot,
+        to represent Xibotix at events such as IIT Bombay Techfest and talk to visitors about the company and its
+        devices. I built the voice assistant that lets Manoo answer their questions.
       </p>
       <p>
         The robot needed to answer in a sentence or two, out loud, about this one company. It had to run offline on a
@@ -31,17 +26,7 @@ const brief = [
       </p>
     </div>
 
-    <div class="brief reveal" style="--d:80ms" aria-label="The brief">
-      <h3 class="ego-h3">The brief</h3>
-      {
-        brief.map((b) => (
-          <div class="brief-row">
-            <span class="brief-what">{b.what}</span>
-            <span class="brief-detail">{b.detail}</span>
-          </div>
-        ))
-      }
-    </div>
+
   </div>
 
   <div class="mt-14 reveal">
@@ -49,43 +34,6 @@ const brief = [
     <Steps
       steps={devices}
       label="ExoCarp, then Gyrosphere, then ExoFist"
-      caption="Manoo describes the devices in the order of recovery, as Xibotix does. Which device a patient uses is for a clinician to decide, and Manoo says so."
     />
   </div>
 </Chapter>
-
-<style>
-  .brief {
-    padding: 1.2rem 1.3rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--surface);
-    align-self: start;
-  }
-  .brief-row {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: 0.8rem;
-    align-items: baseline;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--line);
-    font-size: 0.95rem;
-    line-height: 1.45;
-  }
-  .brief .ego-h3 {
-    margin-bottom: 0.7rem;
-  }
-  .brief-what {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .brief-detail {
-    color: var(--ink-2);
-  }
-  @media (max-width: 520px) {
-    .brief-row {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
-    }
-  }
-</style>

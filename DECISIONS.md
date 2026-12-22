@@ -90,6 +90,12 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Recent project-page changes
 
+### Recent Plant Disease and Manoo edits
+
+- Plant Disease: simplified the hero, pipeline, dataset, baseline and training presentation; combined model and training into one chapter; removed selected comparison diagrams, result captions and excess spacing. The test and validation figures remain separately labelled.
+- Manoo: clarified that Manoo is the humanoid and the project is its offline voice assistant; removed the hero illustration and metrics, the brief, selected knowledge-base examples and cards, and the future-work cards. Reworded the device descriptions and retained code and credits.
+- These changes were checked with Astro and a production build before committing. Verify the latest GitHub Actions run for deployment status.
+
 ### AI Waiter (built Dec 21, live)
 
 - Rebuilt as a guided-story microsite: a hero that replays an order conversation and ends in a kitchen ticket, a clickable pipeline, and eight chapters (why, data, model, agents, guards, orders, evaluate, next).

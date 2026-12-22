@@ -98,9 +98,9 @@ export const greetings = ['hi', 'hello', 'hey', 'hola', 'namaste', 'hi manoo', '
 
 /** The devices Manoo explains, in the order of the recovery stages it describes (llm/prompt_context). */
 export const devices = [
-  { title: 'ExoCarp', sub: 'moves the wrist for the patient · before they can move it' },
-  { title: 'Gyrosphere', sub: 'trains and measures wrist movement · once they can move it' },
-  { title: 'ExoFist', sub: 'a glove that copies the healthy hand onto the weaker one' },
+  { title: 'ExoCarp', sub: 'Moves the wrist when a person cannot move it on their own.' },
+  { title: 'Gyrosphere', sub: 'Helps train and measure wrist movement.' },
+  { title: 'ExoFist', sub: 'A glove that mirrors movements from the healthy hand to the weaker hand.' },
 ];
 
 /** "What's next" (the first four follow from gaps on this page; the last two are from the repo's README). */
