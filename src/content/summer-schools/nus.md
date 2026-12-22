@@ -12,9 +12,8 @@ org: National University of Singapore
 short: NUS
 place: Singapore
 start: Jun 2024
-end: Jul 2024
 sortDate: 2024-06-01
-summary: In Singapore, my team of five built Deepfake Detection, a Meso-4 network in Keras that labels face images as real or fake, with 94.43% test accuracy.
+summary: In Singapore, for a five-person team project, I trained Meso-4, a small neural network that labels face photos as real or fake. It got 89.0% of 2,200 validation faces right.
 project: deepfake-detection
 captions:
   01-campus.jpg: The NUS campus
@@ -23,4 +22,4 @@ captions:
   04-universal-studios.jpg: Universal Studios Singapore
 ---
 
-I spent June and July 2024 at the National University of Singapore for a summer school. My team's project there was the deepfake detector below.
+I spent June 2024 at the National University of Singapore for a summer school. My team's project there was the deepfake detector below.

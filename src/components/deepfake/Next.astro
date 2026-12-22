@@ -1,0 +1,123 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Icon from '@/components/site/Icon.astro';
+import { credits, next, REPO } from '@/data/deepfake/facts';
+---
+
+<Chapter
+  id="next"
+  n="06"
+  label="next"
+  title="What’s next"
+  lead="The network learned a lot in one run. These are the gaps I would close first, and where it could go after that."
+>
+  <div class="next-grid">
+    {next.map((c, i) => (
+      <article class="next-card ego-card reveal" style={`--d:${(i % 3) * 70}ms`}>
+        <h3 class="next-title">{c.title}</h3>
+        <p class="next-text">{c.text}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+    <a href={REPO} class="card spot reveal code-card">
+      <Icon name="si:github" size={44} />
+      <span class="code-card-title">The notebook on GitHub ↗</span>
+      <span class="label">the network, the training run with its full log, and the images</span>
+    </a>
+    <div class="reveal" style="--d:80ms">
+      <h3 class="ego-h3">About this project</h3>
+      <p class="ego-prose mt-3">
+        This was Team 8’s project at the <a href="/experience/nus">NUS summer school</a> in Singapore, in June
+        2024. We were a team of five and presented it together. I prepared the images, set up the network and
+        trained it; my teammates made the slides.
+      </p>
+      <h3 class="ego-h3 mt-9">Credits</h3>
+      <ul class="credits">
+        {credits.map((c) => (
+          <li>
+            <span class="credit-what">{c.what}</span>
+            <a href={c.href} class="text-link" target="_blank" rel="noopener">
+              {c.who} ↗
+            </a>
+            <span class="label">{c.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="label mt-4 leading-relaxed">
+        The photos in the dataset show real people, so none of them appear on this page. The face is a
+        drawing.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .next-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .next-card {
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+  .next-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .next-text {
+    margin-top: 0.5rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .code-card {
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 12rem;
+    padding: 1.6rem;
+  }
+  .code-card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .credits {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+  .credits li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.15rem 0.9rem;
+    align-items: baseline;
+  }
+  .credits .label {
+    grid-column: 2;
+  }
+  .credit-what {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    .next-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .credits li {
+      grid-template-columns: 1fr;
+    }
+    .credits .label {
+      grid-column: 1;
+    }
+  }
+</style>

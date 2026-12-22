@@ -1,0 +1,269 @@
+---
+/**
+ * Hero figure: how much of a face one cell of the network sees after each of its four blocks (the cell's receptive
+ * field, worked out in src/data/deepfake/facts.ts). The square on the face and the magnified view next to it both follow
+ * one CSS variable, --patch, set by whichever tab is checked. Tabs are radio inputs (no JavaScript).
+ */
+import { blocks, INPUT } from '@/data/deepfake/facts';
+
+/** The point the patches are centred on: the edge of an iris, so even the smallest patch has something in it. */
+const FOCUS = { x: 103, y: 117 };
+
+const sees = [
+  'A speck of skin, or a bit of an edge.',
+  'Part of an eyelid, or the corner of a mouth.',
+  'About one eye.',
+  'An eye, its brow and part of the nose, or a whole mouth.',
+];
+const tabs = blocks.map((b, i) => ({ ...b, id: `df-block-${b.n}`, sees: sees[i] }));
+const vars = [
+  ...blocks.map((b) => `--p${b.n}:${b.patch}`),
+  `--input:${INPUT}`,
+  `--fx:${FOCUS.x}`,
+  `--fy:${FOCUS.y}`,
+].join(';');
+---
+
+<figure class="patches" aria-labelledby="df-patches-title">
+  <div class="pe-frame" role="group" aria-labelledby="df-patches-title" style={vars}>
+    <p class="pe-title" id="df-patches-title">
+      What one cell of the network sees
+    </p>
+    {tabs.map((t) => (
+      <input type="radio" name="df-block" id={t.id} class="sr-only" checked={t.n === tabs.length} />
+    ))}
+    <div class="seg pe-tabs">
+      {tabs.map((t) => (
+        <label for={t.id} class={`tab-${t.n}`}>
+          Block {t.n}
+        </label>
+      ))}
+    </div>
+
+    <div class="pe-stage" aria-hidden="true">
+      <div class="pe-photo">
+        <svg viewBox={`0 0 ${INPUT} ${INPUT}`}>
+          <use href="#df-face" width={INPUT} height={INPUT}></use>
+        </svg>
+        <span class="pe-patch"></span>
+        <span class="pe-tag">
+          {INPUT} × {INPUT} px
+        </span>
+      </div>
+      <div class="pe-side">
+        <div class="pe-zoom">
+          <svg viewBox="0 0 100 100">
+            <g class="pe-lens">
+              <use href="#df-face" width={INPUT} height={INPUT}></use>
+            </g>
+          </svg>
+          <span class="pe-grid"></span>
+        </div>
+        <span class="label">the patch, magnified</span>
+      </div>
+    </div>
+
+    <div class="pe-panels">
+      {tabs.map((t) => (
+        <div class={`pe-panel panel-${t.n}`}>
+          <p class="pe-text">
+            <strong class="tnum">
+              {t.patch} × {t.patch} pixels.
+            </strong>{' '}
+            {t.sees}
+          </p>
+          <p class="label">
+            block {t.n} gives a grid of {t.cells} × {t.cells} cells, in {t.maps} feature maps
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <figcaption class="label mt-3 leading-relaxed">
+    The face is a drawing, not a real person. The patch sizes are worked out from the network’s layers.
+  </figcaption>
+</figure>
+
+<style>
+  .patches {
+    margin: 0;
+  }
+  .pe-frame {
+    padding: 1rem 1.1rem 1.15rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 18px 40px -28px rgb(17 19 23 / 0.35);
+  }
+  .pe-title {
+    margin-bottom: 0.7rem;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .pe-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    width: fit-content;
+  }
+  .pe-tabs label {
+    font-size: 0.78rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pe-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: center;
+    margin-top: 0.9rem;
+  }
+  .pe-photo,
+  .pe-zoom {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--raised);
+  }
+  .pe-photo svg,
+  .pe-zoom svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The square is centred on the focus point; its shadow dims the rest of the photo. */
+  .pe-patch {
+    position: absolute;
+    left: calc(var(--fx) / var(--input) * 100%);
+    top: calc(var(--fy) / var(--input) * 100%);
+    width: calc(var(--patch) / var(--input) * 100%);
+    height: calc(var(--patch) / var(--input) * 100%);
+    transform: translate(-50%, -50%);
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 40rem rgb(247 247 245 / 0.5);
+    transition:
+      width 0.55s var(--ease-expo),
+      height 0.55s var(--ease-expo);
+  }
+  .pe-tag {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(12 14 17 / 0.66);
+    color: #eef0f2;
+    font: 500 0.66rem var(--font-mono);
+  }
+  .pe-side {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: center;
+    text-align: center;
+  }
+  .pe-zoom {
+    width: 100%;
+    border: 2px solid var(--accent);
+  }
+  /* 100 units across the magnified view show --patch pixels of the photo */
+  .pe-lens {
+    transform: translate(50px, 50px) scale(calc(100 / var(--patch)))
+      translate(calc(var(--fx) * -1px), calc(var(--fy) * -1px));
+    transition: transform 0.55s var(--ease-expo);
+  }
+  /* pixel edges, drawn only while single pixels are big enough to see */
+  .pe-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(17 19 23 / 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(17 19 23 / 0.22) 1px, transparent 1px);
+    background-size: calc(100% / var(--patch)) calc(100% / var(--patch));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pe-panels {
+    display: grid;
+    margin-top: 0.95rem;
+  }
+  .pe-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  .pe-text {
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .pe-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .pe-panel .label {
+    margin-top: 0.3rem;
+    line-height: 1.5;
+  }
+
+  #df-block-1:checked ~ .pe-stage {
+    --patch: var(--p1);
+  }
+  #df-block-2:checked ~ .pe-stage {
+    --patch: var(--p2);
+  }
+  #df-block-3:checked ~ .pe-stage {
+    --patch: var(--p3);
+  }
+  #df-block-4:checked ~ .pe-stage {
+    --patch: var(--p4);
+  }
+  #df-block-1:checked ~ .pe-stage .pe-grid,
+  #df-block-2:checked ~ .pe-stage .pe-grid {
+    opacity: 1;
+  }
+  #df-block-1:checked ~ .pe-panels .panel-1,
+  #df-block-2:checked ~ .pe-panels .panel-2,
+  #df-block-3:checked ~ .pe-panels .panel-3,
+  #df-block-4:checked ~ .pe-panels .panel-4 {
+    opacity: 1;
+    visibility: visible;
+  }
+  #df-block-1:checked ~ .pe-tabs .tab-1,
+  #df-block-2:checked ~ .pe-tabs .tab-2,
+  #df-block-3:checked ~ .pe-tabs .tab-3,
+  #df-block-4:checked ~ .pe-tabs .tab-4 {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  #df-block-1:focus-visible ~ .pe-tabs .tab-1,
+  #df-block-2:focus-visible ~ .pe-tabs .tab-2,
+  #df-block-3:focus-visible ~ .pe-tabs .tab-3,
+  #df-block-4:focus-visible ~ .pe-tabs .tab-4 {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  @media (max-width: 520px) {
+    .pe-tabs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+    }
+    .pe-tabs label {
+      padding-inline: 0.2rem;
+      font-size: 0.74rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pe-patch,
+    .pe-lens,
+    .pe-grid,
+    .pe-panel {
+      transition: none;
+    }
+  }
+</style>

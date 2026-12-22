@@ -1,0 +1,78 @@
+---
+import Icon from '@/components/site/Icon.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import PatchExplorer from './PatchExplorer.astro';
+import type { Project } from '@/lib/content';
+import { count, dataset, epochs, final, run, totalParams } from '@/data/deepfake/facts';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const code = d.links.find((l) => l.href.includes('github'));
+const when = d.date.replace(' ', '\u00a0'); // keeps the month and year on one line
+const metrics = [
+  { value: final.accuracy, label: `validation accuracy, on ${count(final.faces)} faces` },
+  { value: count(dataset.train.used), label: 'training faces, half real and half fake' },
+  { value: count(totalParams), label: 'parameters in the whole network' },
+  { value: String(epochs.length), label: 'epochs, in an hour and a half on a laptop' },
+];
+---
+
+<header class="container-x pt-10 md:pt-14">
+  <a href="/projects" class="label link-u inline-flex items-center gap-1.5">
+    <Icon name="arrow-left" size={13} /> all projects
+  </a>
+
+  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div>
+      <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
+        {d.title}
+      </h1>
+      <p class="pitch mt-5">
+        From a face photo to{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">
+          real or deepfake.
+        </span>
+      </p>
+      <p class="lead mt-5">
+        For my team’s project at the NUS summer school in Singapore, I trained Meso-4, a very small neural
+        network, to tell real face photos from deepfakes. It learned from {count(dataset.train.used)} faces on
+        my {run.computer} and then labelled {count(final.right)} of {count(final.faces)} validation faces
+        correctly.
+      </p>
+      <p class="label mt-5 text-sm font-bold text-ink">
+        Team 8, five people · NUS summer school, Singapore · {when}
+      </p>
+      <div class="mt-7 flex flex-wrap gap-2">
+        {code && (
+          <a href={code.href} class="btn btn-primary">
+            <Icon name="si:github" size={16} /> Code
+          </a>
+        )}
+        <a href="#model" class="btn btn-ghost">
+          <Icon name="arrow-down" size={16} /> How it works
+        </a>
+        <a href="#results" class="btn btn-ghost">
+          <Icon name="chart-bar" size={16} /> Results
+        </a>
+      </div>
+    </div>
+    <PatchExplorer />
+  </div>
+
+  <section class="mt-14 md:mt-16" aria-label="Project in numbers">
+    <MetricGrid metrics={metrics} />
+  </section>
+</header>
+
+<style>
+  .pitch {
+    font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 22ch;
+  }
+</style>

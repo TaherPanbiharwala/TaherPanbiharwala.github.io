@@ -1,0 +1,68 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import LineChart from '@/components/kit/LineChart.astro';
+import { count, dataset, epochs, lastEpoch, pct, run, saved } from '@/data/deepfake/facts';
+
+const val = epochs.map((e) => e.valAcc * 100);
+const train = epochs.map((e) => e.trainAcc * 100);
+const lowest = epochs.reduce((a, b) => (b.valAcc < a.valAcc ? b : a));
+const highest = epochs.reduce((a, b) => (b.valAcc > a.valAcc ? b : a));
+const summary = `Validation accuracy starts at ${pct(epochs[0].valAcc)}, dips to ${pct(lowest.valAcc)} at epoch ${lowest.n}, reaches ${pct(highest.valAcc)} at epoch ${highest.n} and ends at ${pct(lastEpoch.valAcc)} at epoch ${lastEpoch.n}. Training accuracy climbs steadily from ${pct(epochs[0].trainAcc)} to ${pct(lastEpoch.trainAcc)}.`;
+---
+
+<Chapter
+  id="training"
+  n="04"
+  label="training"
+  title={`${epochs.length} epochs on a laptop`}
+  lead={`One run, on ${run.date}: an hour and a half on my ${run.computer}.`}
+>
+  <div class="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        In each epoch the network went through all {count(dataset.train.used)} training faces, four at a time,
+        and adjusted itself after every four. Then it was checked on the {count(dataset.validation.used)}{' '}
+        validation faces. The optimiser was Adam, with a learning rate of {run.learningRate}.
+      </p>
+      <p>
+        I allowed up to {run.maxEpochs} epochs, with a rule to stop early: finish once the validation loss,
+        which measures how far off the scores are, has gone {run.patience} epochs without a new low. The low
+        came at epoch {saved.n}, so the run ended after epoch {lastEpoch.n}.
+      </p>
+      <p>
+        The validation line jumps around: {pct(lowest.valAcc)} at epoch {lowest.n}, {pct(highest.valAcc)} at
+        epoch
+        {highest.n}, {pct(lastEpoch.valAcc)} one epoch later. Learning from four faces at a time is noisy, and
+        the validation faces were zoomed and flipped at random too, so no two checks were quite the same.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <LineChart
+        title="Accuracy after each epoch"
+        subtitle="from the notebook’s log · 50% is guessing"
+        series={[
+          { label: `validation (${count(dataset.validation.used)} faces)`, values: val },
+          {
+            label: `training (${count(dataset.train.used)} faces)`,
+            values: train,
+            dashed: true,
+            color: 'var(--ink-3)',
+          },
+        ]}
+        bands={[
+          { from: 1, to: saved.n, label: 'still finding new lows' },
+          { from: saved.n + 1, to: lastEpoch.n, label: 'no new low' },
+        ]}
+        yMin={50}
+        yMax={100}
+        yTicks={[50, 60, 70, 80, 90, 100]}
+        summary={summary}
+        replay
+      />
+    </div>
+  </div>
+</Chapter>
+
+<script>
+  import '@/scripts/df/curve-replay';
+</script>

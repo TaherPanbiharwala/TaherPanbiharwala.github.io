@@ -1,0 +1,80 @@
+---
+/**
+ * Deepfake Detection microsite, built like the Plant Disease one: a hero with a drawn face, a clickable pipeline and six
+ * chapters. Every number comes from src/data/deepfake/facts.ts (the project's notebook at a pinned commit). The project
+ * rows still read src/content/projects/deepfake-detection.md.
+ */
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import FaceSymbol from '@/components/deepfake/FaceSymbol.astro';
+import Hero from '@/components/deepfake/Hero.astro';
+import PipelineOverview from '@/components/deepfake/PipelineOverview.astro';
+import Why from '@/components/deepfake/Why.astro';
+import Data from '@/components/deepfake/Data.astro';
+import Model from '@/components/deepfake/Model.astro';
+import Training from '@/components/deepfake/Training.astro';
+import Results from '@/components/deepfake/Results.astro';
+import Next from '@/components/deepfake/Next.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+import { REPO } from '@/data/deepfake/facts';
+import { profile } from '@/data/profile';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'deepfake-detection');
+if (!project) throw new Error('src/content/projects/deepfake-detection.md is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+
+const chapters = [
+  { id: 'why', n: '01', label: 'why' },
+  { id: 'data', n: '02', label: 'data' },
+  { id: 'model', n: '03', label: 'model' },
+  { id: 'training', n: '04', label: 'training' },
+  { id: 'results', n: '05', label: 'results' },
+  { id: 'next', n: '06', label: 'next' },
+];
+
+const codeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'Deepfake Detection (Meso-4 in Keras)',
+  description: project.data.summary,
+  codeRepository: REPO,
+  programmingLanguage: ['Python'],
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+};
+---
+
+<MicrositeLayout project={project} chapters={chapters} jsonLd={[codeLd]}>
+  <Fragment slot="hero">
+    <FaceSymbol />
+    <Hero project={project} />
+  </Fragment>
+  <PipelineOverview project={project} />
+  <Why />
+  <Data />
+  <Model />
+  <Training />
+  <Results />
+  <Next />
+
+  <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {[
+      { p: prev, dir: 'previous', icon: 'arrow-left' },
+      { p: next, dir: 'next', icon: 'arrow-right' },
+    ].map(({ p, dir, icon }) => (
+      <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+        <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+          <Icon name={icon} size={13} /> {dir}
+        </span>
+        <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+        <span class="label mt-1 block">{p.data.kicker}</span>
+      </a>
+    ))}
+  </nav>
+</MicrositeLayout>
+
+<script>
+  import '@/scripts/ego/chapter-flow';
+</script>
