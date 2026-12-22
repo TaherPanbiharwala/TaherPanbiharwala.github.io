@@ -3,7 +3,7 @@ import Icon from '@/components/site/Icon.astro';
 import MetricGrid from '@/components/kit/MetricGrid.astro';
 import AskReplay from './AskReplay.astro';
 import type { Project } from '@/lib/content';
-import { longMemEval, securityChecks } from '@/data/companybrain/eval';
+import { longMemEval } from '@/data/companybrain/eval';
 
 interface Props {
   project: Project;
@@ -15,7 +15,7 @@ const metrics = [
   { value: longMemEval.headline[0].value, label: 'strict recall@5 on LongMemEval-S' },
   { value: longMemEval.headline[1].value, label: 'any-session recall@5' },
   { value: String(longMemEval.questions), label: 'benchmark questions' },
-  { value: String(securityChecks), label: 'automated database security checks' },
+  { value: longMemEval.headline[3].value, label: 'median search time' },
 ];
 ---
 
@@ -30,15 +30,14 @@ const metrics = [
         {d.title}
       </h1>
       <p class="pitch mt-5">
-        From a team’s documents to{' '}
-        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">answers with sources.</span>
+        A shared knowledge base for your{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">team’s information.</span>
       </p>
       <p class="lead mt-5">
         CompanyBrain is a multi-tenant knowledge platform. A team uploads its documents, then anyone in it can ask a
         question in plain English and get an answer that cites the passages it came from. An answer only draws on
         documents that person is allowed to see, and the database enforces that rule rather than the application.
       </p>
-      <p class="label mt-5 text-sm font-bold text-ink">Solo project · open source · {d.date}</p>
       <div class="mt-7 flex flex-wrap gap-2">
         {
           code && (

@@ -1,58 +1,11 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 
-const posts = [
-  { title: 'From systems of record to the company brain', slug: 'from-systems-of-record-to-the-company-brain' },
-  { title: 'Why most companies have data but no memory', slug: 'company-brain-why-most-companies-have-data' },
-  { title: 'Part 2: Factual memory', slug: 'company-brain-part-2-factual-memory' },
-  { title: 'Part 3: Interaction memory', slug: 'company-brain-part-3-interaction-memory' },
-  { title: 'Part 4: Action memory', slug: 'company-brain-part-4-action-memory' },
-];
-const layers = [
-  {
-    name: 'action memory',
-    text: 'How work actually gets done, and when an agent should act, wait or ask a person.',
-  },
-  {
-    name: 'interaction memory',
-    text: 'What people decided, promised or disputed in meetings and chats.',
-  },
-  {
-    name: 'factual memory',
-    text: 'What exists, where it came from, who owns it and when it changed.',
-    here: true,
-  },
-];
-const versions = [
-  {
-    name: 'Version 1',
-    stack: 'Python · FastAPI · Next.js',
-    dates: 'Jun – Jul 2026',
-    points: [
-      'A graph of people, projects and facts',
-      'Retracting a source closed its facts',
-      'Six search channels',
-      'Onboarding plans for new hires',
-      'One deployment per company',
-    ],
-  },
-  {
-    name: 'Version 2 · this page',
-    stack: 'TypeScript · Bun · Postgres',
-    dates: 'Jul – Sep 2026',
-    points: [
-      'Many workspaces in one database',
-      'Permissions enforced by Postgres',
-      'Four-method hybrid search',
-      'Links and facts built in the background',
-      'Measured on public benchmarks',
-    ],
-  },
-];
+
 ---
 
 <Chapter id="why" n="01" label="why" title="Why a company brain?">
-  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+  <div class="max-w-3xl">
     <div class="ego-prose reveal">
       <p>
         Every team makes decisions in documents, meetings and chat threads. A few months later the decision is
@@ -60,181 +13,16 @@ const versions = [
         asking whoever was in the room.
       </p>
       <p>
-        Ashwin Gopinath, who started Sentra, describes this in a series of posts: most companies have plenty of
-        data but no memory. In his model a company brain holds three kinds of memory. <strong>Factual memory</strong>
-        records what exists, where it came from, who owns it and when it changed. <strong>Interaction memory</strong>
-        keeps what people decided, promised or disputed in conversation. <strong>Action memory</strong> knows how
-        work actually moves, including when an agent should act, wait or ask a person. All three rest on one store
-        that keeps each item’s source and who is allowed to see it.
+        While exploring ideas from <a href="https://www.ycombinator.com/rfs" class="text-link">Y Combinator’s Requests for Startups</a>,
+        I became interested in how a company could make its knowledge easier to find and use. Important information
+        often ends up scattered across documents, making it difficult to find the context behind a decision.
       </p>
       <p>
-        That is the problem I wanted to work on. CompanyBrain builds the base: a store that records where every
-        passage came from and enforces who can read it, and search that finds the right evidence for a question.
-        That makes it the start of factual memory, not all of it. The last chapter lists what is still missing.
+        CompanyBrain brings those documents together in a searchable workspace. A person can ask a question and
+        receive an answer with sources, drawn only from information they have permission to access.
       </p>
     </div>
 
-    <figure class="memory ego-card reveal" style="--d:80ms" aria-labelledby="memory-cap">
-      <div class="memory-stack">
-        {
-          layers.map((l) => (
-            <div class:list={['memory-layer', { here: l.here }]}>
-              <p class="label">{l.name}</p>
-              <p class="memory-text">{l.text}</p>
-            </div>
-          ))
-        }
-        <div class="memory-layer memory-base here">
-          <p class="label">one governed store</p>
-          <p class="memory-text">Keeps every item’s source and who may see it.</p>
-        </div>
-      </div>
-      <figcaption id="memory-cap" class="label mt-4 leading-relaxed">
-        Ashwin Gopinath’s model of a company brain, as I read it. The highlighted parts are what this project
-        builds.
-      </figcaption>
-    </figure>
   </div>
 
-  <div class="posts reveal mt-10">
-    <p class="label">his posts, on the Sentra blog</p>
-    <ul>
-      {
-        posts.map((p) => (
-          <li>
-            <a href={`https://www.sentra.app/blog/${p.slug}`} class="text-link" target="_blank" rel="noopener">
-              {p.title} ↗
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="label mt-3">CompanyBrain is my own project. It is not affiliated with Sentra.</p>
-  </div>
-
-  <div class="mt-14 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-    <div class="ego-prose reveal">
-      <h3 class="ego-h3">How it started</h3>
-      <p>
-        I built the first version in Python in June and July 2026. It used a language model to pull the people,
-        projects and facts out of each document and merged repeated names into one entry. Every fact had a validity
-        window, so retracting a source closed its facts instead of deleting them. Search ran six channels over
-        facts, entities and passages, and a Plan tab turned a job title into an onboarding plan built from the
-        company’s own documents.
-      </p>
-      <p>
-        It had one limit I couldn’t design around: each company needed its own copy of the system, protected by a
-        single shared password. To serve many companies from one database, permissions had to live in the database
-        itself. In late July I started again in TypeScript, built around that requirement. The first version stays
-        private.
-      </p>
-    </div>
-    <div class="versions reveal" style="--d:80ms">
-      {
-        versions.map((v, i) => (
-          <article class:list={['version ego-card', { current: i === 1 }]}>
-            <p class="label">{v.dates}</p>
-            <h4 class="version-name">{v.name}</h4>
-            <p class="label">{v.stack}</p>
-            <ul>
-              {v.points.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
-  </div>
 </Chapter>
-
-<style>
-  .memory {
-    margin: 0;
-    padding: 1.3rem;
-  }
-  .memory-stack {
-    display: grid;
-    gap: 0.55rem;
-  }
-  .memory-layer {
-    padding: 0.8rem 0.95rem;
-    border: 1px dashed var(--line-strong);
-    border-radius: 12px;
-    background: var(--bg);
-  }
-  .memory-layer.here {
-    border-style: solid;
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
-    background: color-mix(in oklab, var(--accent) 7%, var(--surface));
-  }
-  .memory-layer.here .label {
-    color: var(--accent);
-  }
-  .memory-base {
-    margin-top: 0.35rem;
-    border-width: 2px;
-  }
-  .memory-text {
-    margin-top: 0.25rem;
-    font-size: 0.93rem;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-  .posts ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.4rem;
-    margin-top: 0.6rem;
-    font-size: 0.98rem;
-  }
-  .versions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
-    align-content: start;
-  }
-  .version {
-    padding: 1.1rem 1.15rem 1.2rem;
-  }
-  .version.current {
-    border-color: color-mix(in oklab, var(--accent) 50%, var(--line));
-  }
-  .version-name {
-    margin: 0.35rem 0 0.15rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-  .version ul {
-    display: grid;
-    gap: 0.35rem;
-    margin-top: 0.85rem;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-  .version li {
-    padding-left: 0.95rem;
-    position: relative;
-  }
-  .version li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.55em;
-    width: 0.35rem;
-    height: 0.35rem;
-    border-radius: 999px;
-    background: var(--ink-3);
-  }
-  .version.current li::before {
-    background: var(--accent);
-  }
-  @media (max-width: 560px) {
-    .versions {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

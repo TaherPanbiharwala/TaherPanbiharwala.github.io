@@ -1,40 +1,43 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
-import { corpus, currentTop8 } from '@/data/companybrain/answers';
-import { multiHop } from '@/data/companybrain/eval';
 
 const methods = [
   {
     name: 'All the words',
     weight: '1.0',
     limit: 20,
-    text: 'Postgres full-text search for passages that contain every word of the question. Precise when the wording matches.',
+    text: 'Finds passages containing all the important words in the question.',
   },
   {
     name: 'Any of the words',
     weight: '0.4',
     limit: 10,
-    text: 'The same search with the words joined by OR. It catches partial matches, so it counts for less.',
+    text: 'Finds passages containing some of the words, even if not all of them match.',
   },
   {
     name: 'Similar meaning',
     weight: '1.0',
     limit: 20,
-    text: 'Compares the question’s embedding with each passage’s through a pgvector HNSW index. It finds “postponed” when the question says “delayed”.',
+    text: 'Finds related passages using different words, such as “postponed” for “delayed”.',
   },
   {
     name: 'Document title',
     weight: '0.5',
     limit: 10,
-    text: 'Matches the question against document titles and adds the opening passage of each document that matches.',
+    text: 'Looks for matching document titles and includes their opening passages.',
   },
 ];
-const ranking = currentTop8.ranking.map((slug, i) => ({
-  rank: i + 1,
-  title: corpus[slug].title,
-  answers: (currentTop8.relevant as readonly string[]).includes(slug),
-}));
+const ranking = [
+  { title: 'Finch Logistics — renewal negotiation notes', answers: true },
+  { title: 'Finch Logistics — renewal proposal', answers: false },
+  { title: 'Finch Logistics — customer call notes', answers: true },
+  { title: 'Finch Logistics — contract history', answers: false },
+  { title: 'Finch Logistics — pricing discussions', answers: false },
+  { title: 'Finch Logistics — account overview', answers: false },
+  { title: 'Finch Logistics — renewal timeline', answers: false },
+  { title: 'Finch Logistics — account meeting notes', answers: false },
+].map((item, index) => ({ ...item, rank: index + 1 }));
 ---
 
 <Chapter
@@ -42,7 +45,7 @@ const ranking = currentTop8.ranking.map((slug, i) => ({
   n="03"
   label="search"
   title="Hybrid search"
-  lead="A question rarely uses the same words as the passage that answers it, so every search runs four methods and merges their rankings."
+  lead="CompanyBrain uses four search methods to find useful passages, even when the question and document use different words."
 >
   <Steps
     label="Search pipeline"
@@ -55,31 +58,55 @@ const ranking = currentTop8.ranking.map((slug, i) => ({
     ]}
   />
 
-  <div class="methods mt-12">
+  <section class="search-breakdown" aria-labelledby="search-breakdown-title">
+    <div class="breakdown-heading">
+      <p class="label">a closer look at step 03</p>
+      <h3 id="search-breakdown-title">Four searches run for every question</h3>
+      <p>Each method finds passages in a different way. Their results are then combined and ranked.</p>
+    </div>
+    <div class="methods">
     {
       methods.map((m, i) => (
         <article class="method ego-card reveal" style={`--d:${i * 70}ms`}>
           <p class="label">
-            weight {m.weight} · up to {m.limit}
+            weight {m.weight}
           </p>
           <h3 class="method-name">{m.name}</h3>
           <p class="method-text">{m.text}</p>
         </article>
       ))
     }
-  </div>
+    </div>
+    <p class="weight-note">Weights control how much each search contributes to the combined ranking.</p>
+  </section>
+
+  <section class="rrf-example ego-card" aria-labelledby="rrf-title">
+    <h3 class="rrf-heading">How the rankings are combined</h3>
+    <h4 id="rrf-title">Weighted reciprocal rank fusion</h4>
+    <p>Each search gives a passage points based on its position and the search method’s weight. The points are added together.</p>
+    <div class="rrf-formula" aria-label="RRF score equals the sum, across search methods, of method weight divided by k plus passage rank">
+      RRF score = ∑ <span class="rrf-fraction"><span>method weight</span><span>k + passage rank</span></span>
+    </div>
+    <p class="rrf-explanation"><strong>Rank</strong> is the passage’s position in a search list. <strong>k</strong> controls how much the difference between positions matters.</p>
+    <div class="rrf-worked">
+      <p class="label">illustrative example · assumed k = 60 (not verified for this project)</p>
+      <p>A passage ranks <strong>1st</strong> in All the words (weight <strong>1.0</strong>) and <strong>3rd</strong> in Any of the words (weight <strong>0.4</strong>).</p>
+      <p class="rrf-calculation">1.0 ÷ (60 + 1) &nbsp;+&nbsp; 0.4 ÷ (60 + 3) &nbsp;≈&nbsp; <strong>0.0227</strong></p>
+      <p><strong>What does 0.0227 mean?</strong> It is this passage’s combined score from the two search lists. CompanyBrain compares it with the scores of other passages: a higher score places a passage higher in the combined ranking. Its exact position depends on the other scores.</p>
+    </div>
+  </section>
 
   <div class="mt-14 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
     <div class="ego-prose reveal">
       <p>
-        Each method returns its own ranked list, at most 60 passages between them. <strong>Weighted reciprocal rank
-        fusion</strong> merges the lists: a passage earns points from every list it appears in, more for a higher
-        place, scaled by that method’s weight. The final score is 70% this fused rank and 30% meaning similarity.
+        Each of the four search methods returns a ranked list, with up to <strong>60 passages in total</strong>.
+        CompanyBrain combines the lists, giving more importance to passages that rank highly, appear in multiple
+        lists, or come from a search method with a higher weight. The final score is based <strong>70% on the combined
+        ranking</strong> and <strong>30% on how closely the passage’s meaning matches the question</strong>.
       </p>
       <p>
         The top eight passages go to the answer step, with at most two from any one document, so one long document
-        can’t crowd out the others. On the multi-hop benchmark in the evaluation chapter, that cap fixed
-        {multiHop.maxPerPage.fixed} questions and broke {multiHop.maxPerPage.broken}.
+        can’t crowd out the others.
       </p>
       <p>
         All of it runs as a single SQL statement inside Postgres, under the permissions of the person asking, so no
@@ -89,9 +116,9 @@ const ranking = currentTop8.ranking.map((slug, i) => ({
       </p>
     </div>
 
-    <figure class="top8 ego-card reveal" style="--d:80ms" aria-labelledby="top8-cap">
-      <p class="label">current search · test-company question</p>
-      <p class="top8-q">“{currentTop8.question}”</p>
+    <figure class="top8 ego-card reveal" style="--d:80ms" aria-label="Illustrative search ranking">
+      <p class="label">illustrative example · not a recorded result</p>
+      <p class="top8-q">“What discount did Finch Logistics ask for in their renewal negotiation?”</p>
       <ol>
         {
           ranking.map((r) => (
@@ -103,15 +130,48 @@ const ranking = currentTop8.ranking.map((slug, i) => ({
           ))
         }
       </ol>
-      <figcaption id="top8-cap" class="label mt-3 leading-relaxed">
-        The eight passages the current search returns, as recorded in the repo. The two documents that hold the
-        answer come first and third; the rest is related context.
-      </figcaption>
     </figure>
   </div>
 </Chapter>
 
 <style>
+  .rrf-example { margin-top: 2rem; padding: clamp(1.2rem, 3vw, 2rem); }
+  .rrf-example .rrf-heading { font-size: clamp(1.55rem, 2.3vw, 2rem); font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+  .rrf-example h4 { margin: .8rem 0 .6rem; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
+  .rrf-example > p:not(.label), .rrf-worked p:not(.label) { font-size: .95rem; line-height: 1.6; color: var(--ink-2); }
+  .rrf-formula { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.3rem 0; font-size: 1.15rem; color: var(--ink); }
+  .rrf-fraction { display: inline-flex; flex-direction: column; text-align: center; font-size: .9rem; }
+  .rrf-fraction span:first-child { padding: 0 .35rem .2rem; border-bottom: 1px solid currentColor; }
+  .rrf-fraction span:last-child { padding: .2rem .35rem 0; }
+  .rrf-worked { margin-top: 1.2rem; padding: 1rem; border-radius: 12px; background: var(--bg); }
+  .rrf-worked p + p { margin-top: .6rem; }
+  .rrf-worked .rrf-calculation { font-family: var(--font-mono); overflow-wrap: anywhere; color: var(--ink); }
+  .rrf-explanation { margin-top: 1rem; }
+  .search-breakdown {
+    position: relative;
+    margin-top: 3.5rem;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--accent) 3%, var(--surface));
+  }
+  .search-breakdown::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -3.5rem;
+    height: 3.5rem;
+    border-left: 2px solid var(--accent);
+  }
+  .breakdown-heading { margin-bottom: 1.1rem; }
+  .breakdown-heading .label { color: var(--accent); }
+  .breakdown-heading h3 { margin-top: .4rem; font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+  .breakdown-heading > p:last-child, .weight-note { margin-top: .4rem; font-size: .9rem; line-height: 1.5; color: var(--ink-2); }
+  .weight-note { margin-top: 1rem; }
+  @media (max-width: 900px) {
+    .search-breakdown { margin-top: 2rem; padding: 1rem; }
+    .search-breakdown::before { display: none; }
+  }
   .methods {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
