@@ -1,6 +1,6 @@
 # Portfolio site: decisions and changes
 
-**Date:** 2026-12-21 · **Owner:** Taher Panbiharwala  
+**Date:** 2026-12-22 · **Owner:** Taher Panbiharwala  
 **Kept in sync with:**
 - Claude Doc: `Portfolio site: decisions and changes` (https://claude.ai/artifact/9oVMZvRgGz7uXUWuXnAAXh)
 - Claude Project Memory: `~/.claude/projects/-Users-taherpanbiharwala-Desktop-Portofolio-/memory/`
@@ -76,7 +76,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 | Résumé page and PDF | `src/pages/resume.astro` and `public/resume/Taher_Panbiharwala_Resume.pdf` |
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
 | CompanyBrain project site | `src/pages/projects/companybrain.astro` (composes the chapters), chapters in `src/components/companybrain/`, numbers and recorded answers in `src/data/companybrain/` (transcribed from the CompanyBrain repo at `4806c07`), scripts in `src/scripts/cb/`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/companybrain.md` |
-| Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); the training chart is `src/components/kit/LineChart.astro`; project metadata in `src/content/projects/plant-disease.md` |
+| Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); project metadata in `src/content/projects/plant-disease.md` |
 | Manoo (Xibotix) project site | `src/pages/projects/xibotix.astro` (composes the chapters), chapters in `src/components/xibotix/`, hand-written facts in `src/data/xibotix/manoo.ts` (from the xibotix repo at `089e9af`), and `retrieval.json`, `stats.json` and `mouth.json` beside it from `npm run data:xibotix` (`tools/prepare_xibotix.py`); the voice clip is `public/xibotix/manoo-voice.mp3`; the lip-sync script is `src/scripts/xb/lip-sync.ts`; project metadata in `src/content/projects/xibotix.md` |
 | AI Waiter project site | `src/pages/projects/ai-waiter.astro` (composes the chapters), chapters in `src/components/ai-waiter/`, facts in `src/data/ai-waiter/` (`facts.ts`, `orders.ts`, `routes.ts`, `dialogue.ts`; transcribed from the Waiter-chatbot repo at `d299be0` and the project's Drive evaluation sheet), the hero replay script in `src/scripts/aw/`, tables via `src/components/kit/DataTable.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/ai-waiter.md` |
 | Deepfake Detection project site | `src/pages/projects/deepfake-detection.astro` (composes the chapters), chapters in `src/components/deepfake/`, every number in `src/data/deepfake/facts.ts` (transcribed from the Deepfake-Detection repo's notebook at `a9942d8`), the slider and replay scripts in `src/scripts/df/`; the drawn face is `FaceSymbol.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/deepfake-detection.md` |
@@ -123,6 +123,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Numbers follow the repo: about 480 Q&A pairs (405 indexed + 83 chat examples, 477 different questions), Gemma 2B → Qwen 2.5 3B → Qwen 2.5 1.5B. The 3–5 s → 1.5–3 s chart is marked as your own timing, with the README's 1.5–4 s noted.
 - A lip-sync demo plays the repo's 2.8 s voice clip while a drawn face, a 0–180 servo dial and a loudness strip follow the code's own loudness mapping (peak 55 of 180).
 - Astro check and the production build pass; desktop and mobile (375) layouts, all pipeline links, the explorer (click and arrow keys) and the voice demo (including reduced motion) were checked in the browser.
+- Edited Dec 21, pushed Dec 22: What's next is now "Code and credits" (tab "07 code"), with the GitHub card and the credits only; the idea cards and the intro line are gone.
 
 ### Plant Disease (rebuilt Dec 21, live)
 
@@ -132,6 +133,12 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Real data: a phase 1 / phase 2 toggle with exact trainable-parameter counts (32% → 79%), a 30-epoch accuracy chart from the notebook logs, training photos per class, and per-class test F1 with real names.
 - Photos: PlantVillage (CC BY-SA 3.0) and PlantDoc (CC BY 4.0), credited on the page; candidates with stock marks, watermarks, text overlays or wrong labels were rejected.
 - Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, both toggles and the photo loading were checked in the browser.
+- Edited Dec 21, pushed Dec 22; where this differs from the points above, this is what the page shows now:
+  - Six chapters: why, data, baseline, fine-tuning, results, code. Training is a section inside "Fine-tuning MobileNetV2"; the phase toggle, the 30-epoch chart and the parameter counts are gone.
+  - The six idea cards in What's next were removed, and the chapter, now the GitHub card and the credits, is called "Code and credits" (tab "06 code").
+  - The data chapter's heading is now "From lab photos to field photos", with a new line under it; its note about labels that don't line up is gone.
+  - The baseline chapter no longer has the keyword-matching note or the five matching examples; +148% stays in the hero.
+  - The hero has a new tagline and a shorter description; the pipeline has four steps with short descriptions; the photo pairs no longer show F1 scores; the result cards no longer show explanations.
 
 ### CompanyBrain walkthrough (updated and deployed)
 
@@ -150,10 +157,18 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 123 decisions: 99 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 131 decisions: 106 are in force and 25 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | Commit all local changes, update these records and push to `main`, which deploys the site | Your instruction ("commit everything i have changes update decisions and push to github") | In force |
+| Dec 21 | Cut the Plant Disease page to six chapters: training moves inside the model chapter, now "Fine-tuning MobileNetV2" (tab "04 fine-tuning"), and results and code become 05 and 06; the phase toggle, the 30-epoch chart and the parameter counts come off | Your edits | In force |
+| Dec 21 | +148% stays as a Plant Disease headline metric, without the note on keyword matching or the five matching examples | Your edits | In force |
+| Dec 21 | Shorten the Plant Disease hero, photo pairs, pipeline, Why, data and results text | Your edits | In force |
+| Dec 21 | Turn the Manoo page's What's next chapter into "Code and credits" (tab "07 code"), without the idea cards or intro line; its anchor stays `#next` | Your edits; matches the Plant Disease page | In force |
+| Dec 21 | Change the Plant Disease data chapter's heading from "Two datasets" to "From lab photos to field photos", with a new line under it; the tab stays "02 data" | Your choice from five options; it says what each dataset was used for and follows on from "Why field photos?" | In force |
+| Dec 21 | Rename the Plant Disease page's What's next chapter to "Code and credits", drop its intro line, and change its tab to "07 code" | Your choice ("Rename it"); with the cards gone, nothing in the chapter said what comes next | In force |
+| Dec 21 | Remove the six idea cards from the Plant Disease page's What's next chapter; keep its heading, the GitHub card and the credits | Your request | In force |
 | Dec 21 | Delete the merged branches `xibotix`, `ai-waiter`, `deepfake` and `codex/company-brain`, locally and on GitHub | Your instruction ("delete the merged branches too"); all four were fully merged into `main` | In force |
 | Dec 21 | Keep `DECISIONS.md` and the Claude Doc in sync after all; the CompanyBrain revision records are copied into the doc and the closing note goes back to the sync wording | Your choice ("Keep both in sync"), after a Codex session had called the doc a historical copy | In force |
 | Dec 21 | Delete the `xibotix`, `ai-waiter`, `deepfake` and Codex worktrees now that everything is in `main`; stop the dev servers and the Playwright process running from them; keep the branches | Your instruction ("delete the worktrees now after pushing everything to main"; "Stop them and delete"; Codex: "Delete it too") | In force |
@@ -205,7 +220,7 @@ There are 123 decisions: 99 are in force and 24 were later replaced. The standin
 | Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
 | Dec 21 | The CS 231N writeup the project reproduces is not cited; the page never claims the approach is original and uses none of the paper's text, figures or numbers | Your choice | In force |
 | Dec 21 | Plant Disease page and project row lead with test results (48.31% accuracy, 47% weighted F1); 51.4% and 50.1% are labelled validation | Your choice; the notebook shows 50.1% is the validation score at epoch 20. Replaces the Dec 14 choice to show 50.1% | In force |
-| Dec 21 | +148% stays as a Plant Disease headline metric, with a note explaining the keyword-matching baseline | Your choice | In force |
+| Dec 21 | +148% stays as a Plant Disease headline metric, with a note explaining the keyword-matching baseline | Your choice. Replaced the same day when you removed the note | Replaced |
 | Dec 21 | Real dataset photos on the Plant Disease page: four lab/field pairs (squash powdery mildew, apple scab, potato late blight, tomato early blight), credited under their licences; no stock-agency, watermarked, text-overlaid or mislabelled photos, so corn rust was dropped | Your choice; every candidate was viewed before use | In force |
 | Dec 21 | PlantVillage photos come from the dataset author's GitHub repo (spMohanty/PlantVillage-Dataset), not the Hugging Face copy | The Hugging Face repo only offers a 2.2 GB zip; same dataset and author | In force |
 | Dec 21 | Plant Disease class names come from rebuilding the notebook's sorted label list from PlantDoc on Hugging Face | The notebook prints classes by number only; the rebuilt list's test counts match the notebook at all 28 positions | In force |
@@ -282,10 +297,16 @@ There are 123 decisions: 99 are in force and 24 were later replaced. The standin
 
 ## Change log
 
-The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter and Deepfake Detection pages into `main`; later commits that only touch this file don't change it. Everything below is live. Newest first.
+The site was last changed on Dec 22 by the push with the Plant Disease and Manoo edits (`1245c22`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | Page edits pushed | The Plant Disease and Manoo edits below (`1245c22`), pushed to `main` with these records; the Astro check and production build passed first |
+| Dec 21 | Plant Disease page shortened | Six chapters instead of seven, with training inside "Fine-tuning MobileNetV2"; removed the phase toggle, the 30-epoch chart, the parameter counts, the keyword-matching note and examples, the F1 lines under the photo pairs and the text under the result cards; new hero text and a four-step pipeline |
+| Dec 21 | Manoo What's next chapter cut down | Now "Code and credits" (tab "07 code"): the idea cards and intro line are gone, and the card is more compact |
+| Dec 21 | Plant Disease data heading changed | "Two datasets" is now "From lab photos to field photos"; the line reads "I started with a model trained on PlantVillage's lab photos, then trained it further on PlantDoc's photos of real plants." |
+| Dec 21 | Plant Disease chapter renamed | "What's next" is now "Code and credits", without the intro line; the anchor is `#code`, and the tab reads "06 code" since the page went to six chapters |
+| Dec 21 | Plant Disease What's next cards removed | The six cards (a fair baseline, error review, other set-ups, more rare-class data, on a phone, what it looks at) are gone, with their styles, from `src/components/plant-disease/Next.astro` |
 | Dec 21 | Merged branches deleted | `xibotix`, `ai-waiter`, `deepfake` and `codex/company-brain` deleted locally and on GitHub after checking each was fully merged into `main`; `main` is the only branch. No page changed |
 | Dec 21 | Worktrees removed | `~/Desktop/xibotix`, `~/Desktop/ai-waiter`, `~/Desktop/deepfake` and `~/.codex/worktrees/company-brain/portfolio` deleted after checking every branch was fully merged into `main`; their dev servers (ports 4330, 4331, 4341) and a Playwright process were stopped first. The main folder's `.tooling` was untouched. No page changed |
 | Dec 21 | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
