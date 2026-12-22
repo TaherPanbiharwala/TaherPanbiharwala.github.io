@@ -11,7 +11,7 @@
 
 The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. The CompanyBrain revisions were merged into `main` as `ea620e1` and deployed successfully by [GitHub Actions run 50959279252](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io/actions/runs/50959279252). The live page is [CompanyBrain](https://taherpanbiharwala.github.io/projects/companybrain).
 
-GitHub Actions deploys the site when changes are pushed to `main`. This document records the latest deployed website state; this documentation update is local until committed and pushed.
+GitHub Actions deploys the site when changes are pushed to `main`. This document records the latest deployed website state.
 
 | Item | Status |
 | --- | --- |
@@ -51,11 +51,9 @@ These rules apply to every change, in every session, until you change them.
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
 - **Dev server cache after editing `src/data/skills.ts`:** Restart the Astro dev server after adding or editing skill IDs, or it keeps the old skill enum and silently drops projects using new skill IDs.
-- **AI Waiter worktree:** `~/Desktop/ai-waiter` (no trailing space) is a git worktree of this repo on branch `ai-waiter`. It has its own `node_modules` and `.tooling/npm-cache`; its gitignored `.claude/launch.json` runs the dev server on port 4331 so it doesn't clash with the main folder's 4321. The main folder can't check out `ai-waiter` while the worktree holds it.
-- **Deepfake worktree:** `~/Desktop/deepfake` is a git worktree of this repo on branch `deepfake`. It has its own `node_modules`; its `.tooling` is a link to the main folder's (excluded from git locally). Its gitignored `.claude/launch.json` runs the dev server on port 4341 and a preview of the built site on 4342.
+- **No worktrees:** the `xibotix`, `ai-waiter`, `deepfake` and Codex `codex/company-brain` worktrees were removed on Dec 21 after their work was merged into `main`. Their branches are still on GitHub. Work happens in the main folder again.
 - **Don't run `npm run format`:** with the current Prettier plugin it moves punctuation after a link onto its own line, which shows as a stray space on the page (for example "gbrain , an MIT-licensed" on CompanyBrain).
 - **Trip photos provenance:** Originals live in `.tooling/downloads/trip-photos/` (from `~/Downloads/WhatsApp Image 2026-12-13 at 12.0x`); the uncropped profile photo original is in `.tooling/downloads/photo/original.jpg`.
-- **Xibotix worktree:** `~/Desktop/xibotix` is a git worktree of this repo on branch `xibotix`. Its `.tooling` is a link to the main folder's, so caches and models are shared (the link is excluded from git locally). Its dev server is the main folder's `xibotix-dev` entry in `.claude/launch.json` (port 4323, or the next free one).
 
 ---
 
@@ -145,17 +143,18 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Permissions and answers: removed the joining explanation and the incorrect claim that the database snapshot was reviewed by hand; simplified the source-material and answer-warning explanations. Removed the ten-recorded-answers explorer from the page.
 - Derived knowledge: simplified its introduction and removed the graph-search benchmark and disabled-schedule paragraphs.
 - Evaluation: removed the MultiHop-RAG and tuning sections and renumbered the remaining sections. The LongMemEval-S results measure retrieval, not generated-answer accuracy. The ten-question section describes an automated answer check; the user removed the labels and note about the absence of human grading, so these results should not be described as human-graded or as a reliable accuracy estimate.
-- Worktree: `~/.codex/worktrees/company-brain/portfolio` on `codex/company-brain`. Its work was committed as `a21bdef`, merged into `main` as `ea620e1`, and deployed successfully by the run linked above. Astro checks and production builds passed for the branch and the merged site.
+- Worktree (removed Dec 21): `~/.codex/worktrees/company-brain/portfolio` on `codex/company-brain`. Its work was committed as `a21bdef`, merged into `main` as `ea620e1`, and deployed successfully by the run linked above. Astro checks and production builds passed for the branch and the merged site.
 - Source code and evaluation figures are under `src/components/companybrain/` and `src/data/companybrain/`; the repo data was transcribed from CompanyBrain commit `4806c07`.
 
 ---
 
 ## Decisions
 
-There are 120 decisions: 96 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 121 decisions: 97 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Delete the `xibotix`, `ai-waiter`, `deepfake` and Codex worktrees now that everything is in `main`; stop the dev servers and the Playwright process running from them; keep the branches | Your instruction ("delete the worktrees now after pushing everything to main"; "Stop them and delete"; Codex: "Delete it too") | In force |
 | Dec 21 | Push the `xibotix` branch to GitHub, merge `xibotix`, `ai-waiter` and `deepfake` into `main`, and push `main`, which deploys all three pages | Your instructions ("push everything on github and merge to main"; "All three") | In force |
 | Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice | In force |
@@ -285,6 +284,7 @@ The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Worktrees removed | `~/Desktop/xibotix`, `~/Desktop/ai-waiter`, `~/Desktop/deepfake` and `~/.codex/worktrees/company-brain/portfolio` deleted after checking every branch was fully merged into `main`; their dev servers (ports 4330, 4331, 4341) and a Playwright process were stopped first. The main folder's `.tooling` was untouched. No page changed |
 | Latest | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
 | Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed and the three pages are live. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
 | Dec 21 | Manoo work committed | Committed on the `xibotix` branch with these records |
