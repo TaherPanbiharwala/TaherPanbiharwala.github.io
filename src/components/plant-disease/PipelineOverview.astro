@@ -7,15 +7,21 @@ interface Props {
   project: Project;
 }
 const { project } = Astro.props;
-const diagram = project.data.diagram;
-const links = {
-  pv: '#data',
-  field: '#data',
-  head: '#model',
-  p1: '#training',
-  p2: '#training',
-  test: '#results',
+const diagram = {
+  columns: 4,
+  nodes: [
+    { id: 'model', label: 'Start with the lab model', sub: 'MobileNetV2 · lab leaf photos', col: 0, row: 0, kind: 'input' as const },
+    { id: 'train', label: 'Train on field photos', sub: 'Train the new output layer', col: 1, row: 0, kind: 'step' as const },
+    { id: 'tune', label: 'Fine-tune the model', sub: 'Adjust the last three blocks', col: 2, row: 0, kind: 'step' as const },
+    { id: 'test', label: 'Test on field photos', sub: 'Evaluate on unseen photos', col: 3, row: 0, kind: 'output' as const },
+  ],
+  edges: [
+    { from: 'model', to: 'train' },
+    { from: 'train', to: 'tune' },
+    { from: 'tune', to: 'test' },
+  ],
 };
+const links = { model: '#model', train: '#training', tune: '#training', test: '#results' };
 ---
 
 {
@@ -24,9 +30,9 @@ const links = {
       <h2 id="pipeline-title" class="h2">
         The pipeline
       </h2>
-      <p class="pipeline-intro">Select a step to see how it works.</p>
+      <p class="pipeline-intro">I use transfer learning to adapt the lab model to field photos. Select a step to learn more.</p>
       <PipelineDiagram
-        diagram={{ ...diagram, caption: undefined, nodes: diagram.nodes.map((node) => ({ ...node, sub: undefined })) }}
+        diagram={diagram}
         accent={`var(--c-${project.data.cluster})`}
         nodeLinks={links}
       />

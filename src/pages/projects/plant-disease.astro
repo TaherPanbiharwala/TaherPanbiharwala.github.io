@@ -1,7 +1,7 @@
 ---
 /**
  * Plant Disease Detection microsite, built like the CompanyBrain and EgoAnnotate ones: a hero with lab-vs-field photo
- * pairs, a clickable pipeline and seven chapters. Numbers live in src/data/plant-disease/results.ts (transcribed from
+ * pairs, a clickable pipeline and six chapters. Numbers live in src/data/plant-disease/results.ts (transcribed from
  * the project's notebooks at a pinned commit); photos and their licences in src/assets/plant-disease/.
  * The project rows and the résumé still read src/content/projects/plant-disease.md.
  */
@@ -12,7 +12,6 @@ import Why from '@/components/plant-disease/Why.astro';
 import Data from '@/components/plant-disease/Data.astro';
 import Baseline from '@/components/plant-disease/Baseline.astro';
 import Model from '@/components/plant-disease/Model.astro';
-import Training from '@/components/plant-disease/Training.astro';
 import Results from '@/components/plant-disease/Results.astro';
 import Next from '@/components/plant-disease/Next.astro';
 import Icon from '@/components/site/Icon.astro';
@@ -31,10 +30,9 @@ const chapters = [
   { id: 'why', n: '01', label: 'why' },
   { id: 'data', n: '02', label: 'data' },
   { id: 'baseline', n: '03', label: 'baseline' },
-  { id: 'model', n: '04', label: 'model' },
-  { id: 'training', n: '05', label: 'training' },
-  { id: 'results', n: '06', label: 'results' },
-  { id: 'next', n: '07', label: 'next' },
+  { id: 'model', n: '04', label: 'fine-tuning' },
+  { id: 'results', n: '05', label: 'results' },
+  { id: 'code', n: '06', label: 'code' },
 ];
 
 const codeLd = {
@@ -55,7 +53,6 @@ const codeLd = {
   <Data />
   <Baseline />
   <Model />
-  <Training />
   <Results />
   <Next />
 

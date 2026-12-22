@@ -30,16 +30,15 @@ const metrics = [
         {d.title}
       </h1>
       <p class="pitch mt-5">
-        From clean lab photos to{' '}
-        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">real field photos.</span>
+        From controlled images to{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">plant disease detection in the field.</span>
       </p>
       <p class="lead mt-5">
         A model trained on lab photos of leaves falls apart on photos taken in real fields and gardens. I took
         MobileNetV2, a small image model already trained on 38 kinds of lab leaf photo, and adapted it to 28 kinds of
-        field photo with two-phase transfer learning: first a new classification head, then the last three blocks of
-        the network. On {test.photos} field photos it had never seen, it named {test.correct} correctly.
+        field photo. Training happened in two stages: I first trained a new output layer, then fine-tuned the last
+        three blocks of the model.
       </p>
-      <p class="label mt-5 text-sm font-bold text-ink">Solo project · PyTorch · {d.date}</p>
       <div class="mt-7 flex flex-wrap gap-2">
         {
           code && (

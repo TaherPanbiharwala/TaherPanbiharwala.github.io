@@ -30,18 +30,16 @@ const cards = [
 
 <Chapter
   id="results"
-  n="06"
+  n="05"
   label="results"
   title="Results"
-  lead="The test photos were used once, at the very end. Everything below is on those 236 field photos unless it says validation."
 >
   <h4 class="results-title reveal">Test set</h4>
-  <p class="label mb-3 reveal">{test.photos} PlantDoc field photos · {scored.length} classes with test photos</p>
-  <ScoreCards cards={cards} label="Test results" />
+  <p class="label mb-3 reveal">{test.photos} PlantDoc field photos</p>
+  <ScoreCards cards={cards} label="Test results" hideNotes />
   <p class="ego-prose reveal mt-5">
     On the {validation.photos} validation photos the model reached {validation.accuracy} accuracy and
-    {validation.weightedF1} weighted F1. The test scores are a little lower; the test photos played no part in
-    training.
+    {validation.weightedF1} weighted F1.
   </p>
 
   <div class="mt-12 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
@@ -66,14 +64,16 @@ const cards = [
         (0.24). Healthy apple leaves scored 0.22, as did corn gray leaf spot, which had only four test photos.
       </p>
       <p>
-        Each class has only {minTest} to {maxTest} test photos, so a single photo moves a class's F1 a lot. Read these as
-        rough signals of where the model struggles, not exact rankings.
+        Each class has only {minTest} to {maxTest} test photos, so a single photo moves a class's F1 a lot.
       </p>
     </div>
   </div>
 </Chapter>
 
 <style>
+  :global(#results.ego-chapter > .reveal:first-child) {
+    margin-bottom: 1.75rem;
+  }
   .results-title {
     font-size: 1.25rem;
     font-weight: 600;

@@ -75,10 +75,6 @@ const pairs = photoPairs.map((p) => ({
                 <span class="lf-tag">field photo · PlantDoc</span>
               </div>
             </div>
-            <p class="lf-result">
-              After fine-tuning, test-set F1 on {p.label.toLowerCase()}: <strong class="tnum">{p.result.f1?.toFixed(2)}</strong>
-              <span class="label"> · {p.result.test} test photos</span>
-            </p>
           </div>
         ))
       }
@@ -149,15 +145,6 @@ const pairs = photoPairs.map((p) => ({
     font: 500 0.66rem var(--font-mono);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
-  }
-  .lf-result {
-    margin-top: 0.75rem;
-    font-size: 0.9rem;
-    color: var(--ink-2);
-  }
-  .lf-result strong {
-    color: var(--accent);
-    font-weight: 600;
   }
   #lf-squash-powdery-mildew:checked ~ .lf-panels .panel-squash-powdery-mildew,
   #lf-apple-scab:checked ~ .lf-panels .panel-apple-scab,

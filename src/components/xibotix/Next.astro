@@ -1,28 +1,16 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import Icon from '@/components/site/Icon.astro';
-import { REPO, next, credits } from '@/data/xibotix/manoo';
+import { REPO, credits } from '@/data/xibotix/manoo';
 ---
 
 <Chapter
   id="next"
   n="07"
-  label="next"
-  title="What’s next"
-  lead="Manoo answers in a few seconds and is told to keep to its rules. Measuring how often it does is the next step."
+  label="code"
+  title="Code and credits"
 >
-  <div class="next-grid">
-    {
-      next.map((c, i) => (
-        <article class="next-card ego-card reveal" style={`--d:${(i % 3) * 70}ms`}>
-          <h3 class="next-title">{c.title}</h3>
-          <p class="next-text">{c.text}</p>
-        </article>
-      ))
-    }
-  </div>
-
-  <div class="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+  <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
     <a href={REPO} class="card spot reveal code-card">
       <Icon name="si:github" size={44} />
       <span class="code-card-title">The code on GitHub ↗</span>
@@ -52,25 +40,12 @@ import { REPO, next, credits } from '@/data/xibotix/manoo';
 </Chapter>
 
 <style>
-  .next-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
+  :global(#next.ego-chapter) {
+    min-height: 0;
+    padding-block: clamp(1.25rem, 3vw, 2rem);
   }
-  .next-card {
-    padding: 1.15rem 1.2rem 1.25rem;
-  }
-  .next-title {
-    font-size: 1.08rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-  .next-text {
-    margin-top: 0.5rem;
-    font-size: 0.93rem;
-    line-height: 1.55;
-    color: var(--ink-2);
+  :global(#next.ego-chapter > .reveal:first-child) {
+    margin-bottom: 1rem;
   }
   .code-card {
     align-self: start;
@@ -79,8 +54,8 @@ import { REPO, next, credits } from '@/data/xibotix/manoo';
     align-items: flex-start;
     justify-content: center;
     gap: 0.7rem;
-    min-height: 12rem;
-    padding: 1.6rem;
+    min-height: 8rem;
+    padding: 1.1rem;
   }
   .code-card-title {
     font-size: 1.2rem;
@@ -104,11 +79,6 @@ import { REPO, next, credits } from '@/data/xibotix/manoo';
   .credit-what {
     font-weight: 600;
     color: var(--ink);
-  }
-  @media (max-width: 860px) {
-    .next-grid {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 480px) {
     .credits li {

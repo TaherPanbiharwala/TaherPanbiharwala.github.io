@@ -2,7 +2,6 @@
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import { params } from '@/data/plant-disease/results';
 
-const n = (v: number) => v.toLocaleString('en-US');
 const differences = [
   {
     what: 'Background',
@@ -43,12 +42,8 @@ const differences = [
       </p>
       <p>
         I wanted a model small enough to run on a phone, so I kept MobileNetV2, whose backbone has about
-        {(params.backbone / 1e6).toFixed(1)} million parameters ({n(params.backbone)}), and adapted it rather than
+        {(params.backbone / 1e6).toFixed(1)} million parameters, and adapted it rather than
         training a larger network.
-      </p>
-      <p>
-        Field data is noisy in another way too. While choosing photos for this page I found a grape leaf filed under
-        squash powdery mildew and a tomato leaf filed under potato late blight.
       </p>
     </div>
 

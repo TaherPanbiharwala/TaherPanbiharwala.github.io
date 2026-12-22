@@ -4,8 +4,9 @@ import { countAttrs } from '@/lib/content';
 interface Props {
   cards: readonly { value: string; label: string; note: string; primary?: boolean }[];
   label: string;
+  hideNotes?: boolean;
 }
-const { cards, label } = Astro.props;
+const { cards, label, hideNotes = false } = Astro.props;
 ---
 
 <dl class="scores" aria-label={label}>
@@ -15,7 +16,7 @@ const { cards, label } = Astro.props;
       <dd class="order-1 tnum score-v" {...countAttrs(c.value)}>
         {c.value}
       </dd>
-      <dd class="order-3 label mt-1.5 leading-relaxed">{c.note}</dd>
+      {!hideNotes && <dd class="order-3 label mt-1.5 leading-relaxed">{c.note}</dd>}
     </div>
   ))}
 </dl>

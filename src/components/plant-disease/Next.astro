@@ -3,32 +3,6 @@ import Chapter from '@/components/egoannotate/Chapter.astro';
 import Icon from '@/components/site/Icon.astro';
 import { REPO, BASE_MODEL, BASE_MODEL_URL } from '@/data/plant-disease/results';
 
-const next = [
-  {
-    title: 'A fair baseline',
-    text: 'Replace the keyword matching with an explicit map from each PlantVillage class to its PlantDoc class, so the zero-shot number can be trusted.',
-  },
-  {
-    title: 'Error review',
-    text: 'A confusion matrix of the test predictions, to see which diseases get mixed up with which.',
-  },
-  {
-    title: 'Other set-ups',
-    text: 'Compare against training only the head, or the whole network, with and without augmentation.',
-  },
-  {
-    title: 'More rare-class data',
-    text: 'Tomato spider mites has two training photos and several classes have fewer than sixty.',
-  },
-  {
-    title: 'On a phone',
-    text: 'Export the model and measure its size and speed on a real device, which is why MobileNetV2 was chosen.',
-  },
-  {
-    title: 'What it looks at',
-    text: 'Saliency maps, to check that predictions rest on the lesions and not on the background.',
-  },
-];
 const credits = [
   {
     what: 'Base model',
@@ -52,24 +26,12 @@ const credits = [
 ---
 
 <Chapter
-  id="next"
-  n="07"
-  label="next"
-  title="What’s next"
-  lead="The model now handles field photos far better than it did, and there is plenty left to try."
+  id="code"
+  n="06"
+  label="code"
+  title="Code and credits"
 >
-  <div class="next-grid">
-    {
-      next.map((c, i) => (
-        <article class="next-card ego-card reveal" style={`--d:${(i % 3) * 70}ms`}>
-          <h3 class="next-title">{c.title}</h3>
-          <p class="next-text">{c.text}</p>
-        </article>
-      ))
-    }
-  </div>
-
-  <div class="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+  <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
     <a href={REPO} class="card spot reveal code-card">
       <Icon name="si:github" size={44} />
       <span class="code-card-title">The notebooks on GitHub ↗</span>
@@ -90,34 +52,16 @@ const credits = [
           ))
         }
       </ul>
-      <p class="label mt-4 leading-relaxed">
-        The photos on this page come from these two datasets. PlantDoc's images were collected from the web, so the
-        copyright of individual photos may sit with their original photographers.
-      </p>
     </div>
   </div>
 </Chapter>
 
 <style>
-  .next-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
+  :global(#code.ego-chapter) {
+    min-height: 0;
   }
-  .next-card {
-    padding: 1.15rem 1.2rem 1.25rem;
-  }
-  .next-title {
-    font-size: 1.08rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-  }
-  .next-text {
-    margin-top: 0.5rem;
-    font-size: 0.93rem;
-    line-height: 1.55;
-    color: var(--ink-2);
+  :global(#code.ego-chapter > .reveal:first-child) {
+    margin-bottom: 2rem;
   }
   .code-card {
     display: flex;
@@ -150,11 +94,6 @@ const credits = [
   .credit-what {
     font-weight: 600;
     color: var(--ink);
-  }
-  @media (max-width: 860px) {
-    .next-grid {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 480px) {
     .credits li {

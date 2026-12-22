@@ -14,16 +14,15 @@ const under60 = classes.filter((c) => c.train < 60).length;
   id="data"
   n="02"
   label="data"
-  title="Two datasets"
-  lead="The starting model knows PlantVillage's lab photos; the target is PlantDoc's field photos."
+  title="From lab photos to field photos"
+  lead="I started with a model trained on PlantVillage's lab photos, then trained it further on PlantDoc's photos of real plants."
 >
   <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
     <div class="ego-prose reveal">
       <p>
-        The starting point came from Hugging Face: <a href={BASE_MODEL_URL} target="_blank" rel="noopener"
-          >a MobileNetV2</a
-        > pre-trained on ImageNet and then fine-tuned on PlantVillage's {dataset.plantVillageClasses} classes. Its model
-        card reports {zeroShot.modelCardAccuracy} accuracy on its own data.
+        I used a <a href={BASE_MODEL_URL} target="_blank" rel="noopener">MobileNetV2 model from Hugging Face</a>.
+        It was pre-trained on ImageNet and fine-tuned to recognize {dataset.plantVillageClasses} PlantVillage classes.
+        Its model card reports <strong>{zeroShot.modelCardAccuracy} accuracy</strong> on its own data.
       </p>
       <p>
         The target was PlantDoc: {n(dataset.plantDocPhotos)} photos of real plants, {n(dataset.plantDocTrain)} for
@@ -33,11 +32,6 @@ const under60 = classes.filter((c) => c.train < 60).length;
       <p>
         I split the training photos 80/20 with a fixed seed: {n(dataset.train)} to train on and {dataset.validation} to
         check progress after every epoch. The {dataset.test} test photos stayed untouched until the end.
-      </p>
-      <p class="ego-callout">
-        <strong>The labels don’t line up.</strong> PlantVillage has {dataset.plantVillageClasses} classes and PlantDoc
-        {dataset.classes}, and the same disease goes by different names: “Pepper, bell — bacterial spot” in one,
-        “Bell_pepper leaf spot” in the other. That matters for the baseline in the next chapter.
       </p>
     </div>
     <div class="reveal" style="--d:80ms">

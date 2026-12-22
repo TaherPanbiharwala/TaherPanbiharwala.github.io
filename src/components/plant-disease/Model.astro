@@ -1,9 +1,7 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
-import MetricGrid from '@/components/kit/MetricGrid.astro';
-import { params } from '@/data/plant-disease/results';
+import Training from './Training.astro';
 
-const n = (v: number) => v.toLocaleString('en-US');
 const head = [
   { size: '1,280', note: 'features from the backbone' },
   { size: '640', note: 'ReLU' },
@@ -16,8 +14,8 @@ const head = [
   id="model"
   n="04"
   label="model"
-  title="MobileNetV2 and a new head"
-  lead="A network built for phones, with its 38-class output swapped for one that names PlantDoc's 28 classes."
+  title="Fine-tuning MobileNetV2"
+  lead="I replaced the model’s output layer so it could identify the 28 classes in PlantDoc."
 >
   <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
     <div class="ego-prose reveal">
@@ -49,15 +47,7 @@ const head = [
       </ol>
     </figure>
   </div>
-  <div class="mt-10 reveal">
-    <MetricGrid
-      metrics={[
-        { value: n(params.backbone), label: 'parameters in the MobileNetV2 backbone' },
-        { value: n(params.head), label: 'parameters in the new head' },
-        { value: n(params.total), label: 'parameters in total' },
-      ]}
-    />
-  </div>
+  <Training />
 </Chapter>
 
 <style>
