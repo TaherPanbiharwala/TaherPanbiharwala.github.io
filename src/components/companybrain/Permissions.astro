@@ -24,11 +24,11 @@ const checks = [
   },
   {
     title: `${securityChecks} automated security checks`,
-    text: 'A doctor command compares every access policy, table permission and privileged function in the live database with a snapshot I reviewed by hand. Any difference fails.',
+    text: 'A doctor command compares access policies, table permissions and privileged functions in the live database with a snapshot. Any difference fails.',
   },
   {
-    title: 'Documents are untrusted input',
-    text: 'Anyone in a workspace can upload text, so the answer prompt marks the evidence with a random code that changes on every request. A document can’t pretend to end the evidence or ask a new question.',
+    title: 'Treat documents as source material',
+    text: 'Uploaded documents may contain instructions as well as useful information. CompanyBrain marks retrieved passages as source material to help the AI distinguish them from the user’s question.',
   },
 ];
 ---
@@ -59,9 +59,7 @@ const checks = [
         links and facts alike.
       </p>
       <p>
-        People sign in with Google. Each person has a role in each workspace (owner, admin or member) and joins
-        through an invite link whose token never reaches a server log, or automatically if their verified Google
-        account belongs to a company domain the workspace has claimed. Every citation shows whether its document is
+        Every citation shows whether its document is
         private or shared with the workspace, so you know whether it is safe to forward. AI agents can use the same
         operations over MCP and pass the same checks as people.
       </p>

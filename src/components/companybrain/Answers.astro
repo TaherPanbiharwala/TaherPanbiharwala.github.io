@@ -1,6 +1,5 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
-import AnswerExplorer from './AnswerExplorer.astro';
 
 const rules = [
   {
@@ -16,19 +15,18 @@ const rules = [
     text: 'If the passages don’t contain the answer, the answer says so plainly instead of guessing.',
   },
 ];
-// The app's own messages, from web/src/components/AnswerView.tsx in the CompanyBrain repo.
 const warnings = [
   {
-    message: 'Search was running at reduced quality.',
-    when: 'Shown above the answer when the embedding service was down and only keyword search ran.',
+    message: 'Limited search',
+    when: 'Meaning-based search was unavailable, so CompanyBrain searched using keywords instead.',
   },
   {
-    message: 'No sources matched — this is not grounded in your documents',
-    when: 'Nothing the person can see matched. The answer may be in a document nobody uploaded, or one they can’t access.',
+    message: 'No matching sources',
+    when: 'CompanyBrain couldn’t find relevant documents that you have permission to see.',
   },
   {
-    message: 'This answer cites none of the documents that were found',
-    when: 'Passages were found but the answer used none of them, so it is labelled as the model’s general knowledge.',
+    message: 'No sources cited',
+    when: 'CompanyBrain found documents, but the answer didn’t cite them.',
   },
 ];
 ---
@@ -38,7 +36,7 @@ const warnings = [
   n="05"
   label="answers"
   title="Cited answers"
-  lead="The answer step sees only the passages search returned, and has to cite each claim."
+  lead="The answer is based on the passages found by search, with citations pointing back to the source documents."
 >
   <div class="rules">
     {
@@ -52,26 +50,9 @@ const warnings = [
   </div>
 
   <div class="mt-14">
-    <h3 class="ego-h3 reveal">Ten recorded answers</h3>
+    <h3 class="ego-h3 reveal">When an answer needs a closer look</h3>
     <p class="ego-prose reveal mt-3">
-      These are the ten answers CompanyBrain gave in its own evaluation run on Northstar Robotics, a fictional company
-      written for testing: twelve documents such as meeting notes, deal notes and project pages. Pick a question to
-      see the answer and its sources as the app shows them.
-    </p>
-    <div class="mt-6">
-      <AnswerExplorer />
-    </div>
-    <p class="label mt-3 leading-relaxed">
-      Recorded on 30 July 2026 with an earlier, two-method version of search. Answers and citations are shown exactly
-      as recorded. An automated check found two of them imprecise; those are marked.
-    </p>
-  </div>
-
-  <div class="mt-14">
-    <h3 class="ego-h3 reveal">When an answer isn’t grounded</h3>
-    <p class="ego-prose reveal mt-3">
-      A confident answer with no sources looks the same as a grounded one, so the screen says so in words. These are
-      the app’s own messages.
+      CompanyBrain shows a warning when it can’t fully support an answer with your documents.
     </p>
     <div class="warnings mt-6">
       {
@@ -110,14 +91,14 @@ const warnings = [
   }
   .warning {
     padding: 0.95rem 1.05rem;
-    border: 1px dashed color-mix(in oklab, var(--c-edge) 50%, var(--line));
+    border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--bg);
   }
   .warning-msg {
     font-size: 0.93rem;
     font-weight: 560;
-    color: var(--c-edge);
+    color: var(--ink);
     line-height: 1.4;
   }
   .warning-when {

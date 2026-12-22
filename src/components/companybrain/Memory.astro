@@ -1,7 +1,6 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
-import { multiHop } from '@/data/companybrain/eval';
 
 const fact: [string, string][] = [
   ['subject', 'Finch Logistics'],
@@ -37,7 +36,7 @@ const guardrails = [
   n="06"
   label="memory"
   title="Derived knowledge"
-  lead="After ingest, background jobs add structure that passages alone don’t have: links between documents and individual facts."
+  lead="After documents are uploaded, background jobs find connections between them and extract individual facts."
 >
   <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
     <div class="ego-prose reveal">
@@ -48,11 +47,6 @@ const guardrails = [
         background job catches mentions of documents uploaded later. Titles shorter than six characters are ignored,
         so a page called “Notes” doesn’t link to everything. The same edges give every document its backlinks: the
         other documents that mention it.
-      </p>
-      <p>
-        Search can follow these links one step out from its first results. On the multi-hop benchmark that scored
-        {multiHop.graphOnly} against the baseline’s {multiHop.sweep.baselineTuning}, so it stays switched off until it
-        earns its place.
       </p>
     </div>
     <div class="ego-prose reveal" style="--d:80ms">
@@ -118,9 +112,6 @@ const guardrails = [
           ))
         }
       </div>
-      <p class="label mt-4 leading-relaxed">
-        An hourly schedule for these jobs is written but switched off; they run on demand for now.
-      </p>
     </div>
   </div>
 </Chapter>

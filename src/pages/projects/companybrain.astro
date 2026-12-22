@@ -1,6 +1,6 @@
 ---
 /**
- * CompanyBrain microsite, built like the EgoAnnotate one: a hero, a clickable pipeline and eight chapters. Its figures
+ * CompanyBrain microsite, built like the EgoAnnotate one: a hero, a clickable pipeline and seven chapters. Its figures
  * and recorded answers live in src/data/companybrain/ (transcribed from the public repo at a pinned commit); the
  * project rows and the résumé still read src/content/projects/companybrain.md.
  */
@@ -14,7 +14,6 @@ import Permissions from '@/components/companybrain/Permissions.astro';
 import Answers from '@/components/companybrain/Answers.astro';
 import Memory from '@/components/companybrain/Memory.astro';
 import Evaluate from '@/components/companybrain/Evaluate.astro';
-import Next from '@/components/companybrain/Next.astro';
 import Icon from '@/components/site/Icon.astro';
 import { getProjects, projectHref } from '@/lib/content';
 import { REPO } from '@/data/companybrain/eval';
@@ -35,7 +34,6 @@ const chapters = [
   { id: 'answers', n: '05', label: 'answers' },
   { id: 'memory', n: '06', label: 'memory' },
   { id: 'evaluate', n: '07', label: 'evaluate' },
-  { id: 'next', n: '08', label: 'next' },
 ];
 
 const codeLd = {
@@ -59,7 +57,6 @@ const codeLd = {
   <Answers />
   <Memory />
   <Evaluate />
-  <Next />
 
   <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
     {

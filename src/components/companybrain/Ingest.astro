@@ -24,34 +24,33 @@ const record: [string, string][] = [
   <Steps
     label="Ingestion pipeline"
     steps={[
-      { title: 'Upload', sub: 'a file or a whole folder', kind: 'input' },
-      { title: 'Detect & extract', sub: 'format read from the bytes · pages and cells kept' },
-      { title: 'Chunk', sub: '≈300 words, 50 overlap · tables keep their header' },
-      { title: 'Embed', sub: 'text-embedding-3-small · 1,536 numbers' },
-      { title: 'Store', sub: 'Postgres + pgvector, with provenance', kind: 'store' },
+      { title: 'Upload', sub: 'Add a file or folder', kind: 'input' },
+      { title: 'Detect & extract', sub: 'Read the content and keep its location' },
+      { title: 'Chunk', sub: 'Split the text into smaller passages' },
+      { title: 'Embed', sub: 'Prepare each passage for meaning-based search' },
+      { title: 'Store', sub: 'Save passages with their source details', kind: 'store' },
     ]}
   />
 
   <div class="mt-14 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
     <div class="ego-prose reveal">
       <p>
-        CompanyBrain takes PDF, Word, Excel, CSV, JSON, HTML, Markdown and plain-text files, one at a time or as a
-        whole folder. It decides the format from the file’s contents rather than its name, so a PDF renamed to .txt
-        is still read as a PDF, and an old .doc file gets told how to re-save it instead of being read as noise.
+        CompanyBrain accepts files such as PDFs, Word documents, spreadsheets, and plain text, either individually
+        or in folders. It checks each file’s contents to decide how to read it, rather than relying on its name.
       </p>
       <p>
-        Citations need locations, so extraction keeps them. A passage from a PDF knows its page, and a passage from
-        a spreadsheet knows its sheet and cell and keeps the table’s header row, so the numbers still make sense on
-        their own. Text is split into passages of about 300 words that overlap by 50, so a sentence cut at a
-        boundary still appears whole in one of them. Each passage is then turned into 1,536 numbers by OpenAI’s
-        text-embedding-3-small model, which is what lets search match meaning as well as words.
+        The content is split into passages of about <strong>300 words</strong>, with <strong>50 words of overlap</strong>
+        so information isn’t lost at the boundaries. Each passage keeps its location, such as a PDF page or
+        spreadsheet cell, so an answer can point back to its source.
       </p>
       <p>
-        Every document also gets a provenance record. Its effective date says when the content is from and how that
-        date was set, so a search can be limited to a date range or an author, for questions like “what did we
-        decide last quarter?”. A fingerprint of each upload stops the same file from being embedded and paid for
-        twice. Deleting a document hides it from every search at once, and a purge removes it for good after a
-        30-day grace period.
+        OpenAI’s <strong>text-embedding-3-small</strong> model turns each passage into <strong>1,536 numbers</strong>,
+        allowing CompanyBrain to search by meaning as well as by matching words.
+      </p>
+      <p>
+        CompanyBrain also records details such as the document’s date and author, making it possible to filter
+        searches. It identifies duplicate uploads to avoid processing the same file twice. When a document is
+        deleted, it disappears from search and is permanently removed after a <strong>30-day grace period</strong>.
       </p>
     </div>
 
@@ -70,10 +69,6 @@ const record: [string, string][] = [
     </figure>
   </div>
 
-  <p class="ego-callout reveal mt-10">
-    <strong>Connectors.</strong> Documents arrive by upload today. A Google Drive connector through Nango, which would
-    carry over each file’s sharing settings, is designed but not built.
-  </p>
 </Chapter>
 
 <style>
