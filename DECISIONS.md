@@ -13,7 +13,7 @@ The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease wal
 
 Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). This file mirrors the Claude Doc; both are updated together.
 
-**In progress, not live:** an AI Waiter microsite, built on Dec 21 on branch `ai-waiter` in a separate worktree, `~/Desktop/ai-waiter`. It is committed on that branch but not merged or pushed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
+**In progress, not live:** an AI Waiter microsite, built on Dec 21 on branch `ai-waiter` in a separate worktree, `~/Desktop/ai-waiter`. It is committed on that branch and the branch is pushed to GitHub (`origin/ai-waiter`), but it isn't merged into `main`, so nothing is deployed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
 
 | Item | Status |
 | --- | --- |
@@ -129,10 +129,11 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 89 decisions: 73 are in force and 16 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 90 decisions: 74 are in force and 16 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Push branch `ai-waiter` to GitHub; still don't merge it into `main` | Your instructions (“Dont merge it”, then “push the ai-waiter branch to GitHub”). Only pushes to `main` deploy | In force |
 | Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”) | In force |
 | Dec 21 | Build an AI Waiter microsite like the other three, on branch `ai-waiter` in the worktree `~/Desktop/ai-waiter`: order-replay hero, clickable pipeline, eight chapters | Your request; it was on the deferred list | In force |
 | Dec 21 | Tables are allowed on the AI Waiter page; code and JSON still aren't | Your instruction ("here we can have tables") | In force |
@@ -231,6 +232,7 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Branch `ai-waiter` pushed to GitHub | `7ccbb9f` and the records-only commit after it are on `origin/ai-waiter`; not merged, so no deploy ran |
 | Dec 21 | AI Waiter microsite built and committed (branch `ai-waiter`, not merged) | Hero that replays an order conversation and ends in a kitchen ticket, clickable pipeline, eight chapters, a route tracer, worked dish-matching examples and six tables. New files in `src/components/ai-waiter/`, `src/data/ai-waiter/`, `src/scripts/aw/` and `src/components/kit/DataTable.astro` |
 | Dec 21 | AI Waiter project row (branch `ai-waiter`) | Now a microsite. The summary drops voice and "guaranteed JSON orders"; the context line reads "Solo build · Team Biscuit, Samsung PRISM hackathon"; "Demo video" became "Model & data"; Pydantic and Transformers added to its skills; the thumbnail's "asr" label became "chat". The four metrics and the résumé bullets are unchanged |
 | Dec 21 | Worktree for the AI Waiter work | `~/Desktop/ai-waiter`, branch `ai-waiter`, created from `80b537a` |
