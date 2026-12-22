@@ -1,10 +1,10 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import stats from '@/data/xibotix/stats.json';
-import { rules, fixedReplies, warningSigns, greetings } from '@/data/xibotix/manoo';
+import { rules, fixedReplies, warningSigns } from '@/data/xibotix/manoo';
 
 const notes: Record<string, string> = {
-  refuse: `${stats.refusalPairs} pairs in the knowledge base answer exactly this. In the explorer above, both off-topic questions find one as their closest match.`,
+  refuse: `${stats.refusalPairs} pairs in the knowledge base answer exactly this.`,
   clinician: 'The prompt asks for this wording, or close to it, whenever a question needs medical judgment.',
   stop: `Warning signs: ${warningSigns.join(', ')}.`,
 };
@@ -12,9 +12,9 @@ const notes: Record<string, string> = {
 
 <Chapter
   id="rules"
-  n="04"
+  n="05"
   label="rules"
-  title="Staying out of medicine"
+  title="Guidelines for safe responses"
   lead="Retrieval brings in facts. The rules in the prompt decide what Manoo may do with them."
 >
   <div class="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
@@ -28,10 +28,6 @@ const notes: Record<string, string> = {
           </li>
         ))}
       </ol>
-      <p class="ego-prose mt-6">
-        Greetings skip the model: {greetings.slice(0, 3).map((g) => `“${g}”`).join(', ')} or “namaste” get a fixed
-        introduction straight away.
-      </p>
     </div>
 
     <div class="replies reveal" style="--d:80ms">
@@ -49,10 +45,6 @@ const notes: Record<string, string> = {
     </div>
   </div>
 
-  <p class="ego-callout mt-12 max-w-[75ch] reveal">
-    <strong>These are instructions, not tested guarantees.</strong> I didn’t build a test set to measure how often the
-    model follows them. That is the first item under What’s next.
-  </p>
 </Chapter>
 
 <style>

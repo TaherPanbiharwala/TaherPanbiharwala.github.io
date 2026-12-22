@@ -31,8 +31,8 @@ const chapters = [
   { id: 'why', n: '01', label: 'why' },
   { id: 'knowledge', n: '02', label: 'knowledge' },
   { id: 'retrieval', n: '03', label: 'retrieval' },
-  { id: 'rules', n: '04', label: 'rules' },
-  { id: 'model', n: '05', label: 'model' },
+  { id: 'model', n: '04', label: 'model' },
+  { id: 'rules', n: '05', label: 'rules' },
   { id: 'voice', n: '06', label: 'voice' },
   { id: 'next', n: '07', label: 'code' },
 ];
@@ -54,8 +54,8 @@ const codeLd = {
   <Why />
   <Knowledge />
   <Retrieval />
-  <Rules />
   <Model />
+  <Rules />
   <Voice />
   <Next />
 
@@ -80,3 +80,18 @@ const codeLd = {
 <script>
   import '@/scripts/ego/chapter-flow';
 </script>
+
+<style>
+  :global(#why .ego-prose),
+  :global(#knowledge .ego-prose),
+  :global(#retrieval .ego-prose) {
+    max-width: none;
+  }
+  :global(.ego-chapter) {
+    min-height: 0;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  :global(.ego-chapter > .reveal:first-child) {
+    margin-bottom: 2rem;
+  }
+</style>

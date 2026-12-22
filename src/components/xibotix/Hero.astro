@@ -20,7 +20,7 @@ const pairs = Math.round(stats.totalUniqueQuestions / 10) * 10;
     <Icon name="arrow-left" size={13} /> all projects
   </a>
 
-  <div class="mt-8 max-w-4xl">
+  <div class="mt-8 max-w-5xl">
     <div>
       <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
         {d.title}
@@ -29,13 +29,13 @@ const pairs = Math.round(stats.totalUniqueQuestions / 10) * 10;
         An offline voice assistant for Manoo,{' '}
         <span class="serif-accent text-[1.08em]" style="color: var(--accent)">a humanoid robot.</span>
       </p>
-      <p class="lead mt-5">
+      <p class="lead hero-lead mt-5">
         Xibotix is a VIT TBI startup that builds hand and wrist rehabilitation devices. As an AI intern there, I built
         the software that lets Manoo, its humanoid robot, answer questions about the company. Manoo listens, finds the
         five closest of about {pairs} question-and-answer pairs, answers in a sentence or two with a small language
         model running on a Mac, and speaks while its mouth moves. It answered visitors at IIT Bombay Techfest.
       </p>
-      <p class="label mt-5 text-sm font-bold text-ink">{d.context} · {d.date}</p>
+      <p class="label mt-5 text-sm font-bold text-ink">{d.context.replace(' · Python', '')} · {d.date}</p>
       <div class="mt-7 flex flex-wrap gap-2">
         {
           code && (
@@ -52,11 +52,14 @@ const pairs = Math.round(stats.totalUniqueQuestions / 10) * 10;
 </header>
 
 <style>
+  .hero-lead {
+    max-width: 72ch;
+  }
   .pitch {
     font-size: clamp(1.45rem, 2.6vw, 2.1rem);
     line-height: 1.2;
     letter-spacing: -0.025em;
     color: var(--ink);
-    max-width: 22ch;
+    max-width: 26ch;
   }
 </style>

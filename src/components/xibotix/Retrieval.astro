@@ -1,12 +1,9 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
-import RetrievalExplorer from './RetrievalExplorer.astro';
-import retrieval from '@/data/xibotix/retrieval.json';
 import stats from '@/data/xibotix/stats.json';
 import { final } from '@/data/xibotix/manoo';
 
-const pain = retrieval.questions.find((q) => q.id === 'pain')!;
 const steps = [
   { title: 'Question', sub: 'the words Vosk heard', kind: 'input' as const },
   { title: `${final.dims} numbers`, sub: `${final.embedding} turns it into a vector` },
@@ -29,22 +26,9 @@ const steps = [
       <strong>ChromaDB</strong>. When someone asks something, the question gets the same treatment, and the
       {final.topK} closest pairs go into the prompt with it.
     </p>
-    <p>
-      This is why wording doesn’t have to match. Asked “{pain.question}”, the closest pair is “{pain.matches[0].q}”
-      with a score of {pain.matches[0].score.toFixed(2)} out of 1.
-    </p>
   </div>
   <div class="mt-10 reveal">
     <Steps steps={steps} label="How a question finds its pairs" />
   </div>
 
-  <div class="mt-12">
-    <h3 class="ego-h3 reveal">Try it: pick a question</h3>
-    <p class="label mt-2 mb-5 max-w-[70ch] leading-relaxed reveal">
-      The five pairs each question finds, with scores from 0 to 1 (higher is closer in meaning). Re-computed in Dec 2026
-      from the repo’s knowledge base with the same embedding model. Manoo’s language model wrote its reply from these
-      five; no replies were recorded, so this page shows the closest written answer instead.
-    </p>
-    <RetrievalExplorer />
-  </div>
 </Chapter>

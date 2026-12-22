@@ -19,17 +19,12 @@ import { final } from '@/data/xibotix/manoo';
         aloud in a voice called Ryan. Both run on the same Mac as the model.
       </p>
       <p>
-        Speech brought its own fixes. The prompts spell the company “Zaaybawtix”, the way it should sound, so the voice
-        says the name correctly, and some chat examples write people’s names in Devanagari for the same reason.
-      </p>
-      <p>
         While Manoo speaks, the code measures how loud each 10 milliseconds of audio is and turns it into a number from
         0 to 180, the servo’s range in degrees. The numbers go to the robot’s face over a WebSocket, or a serial cable,
         and the mouth servo opens that far. Press play to hear the clip from the repo and see the numbers it produces.
       </p>
       <p>
-        Each question also gets an emotion label from a small text classifier. For now it’s only printed next to the
-        timings; the face doesn’t use it yet.
+        Each question also gets an emotion label from a small text classifier.
       </p>
     </div>
 
