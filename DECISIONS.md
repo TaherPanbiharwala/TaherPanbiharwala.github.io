@@ -9,13 +9,9 @@
 
 ## Current state
 
-The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed by the deploy of `d102181` (Dec 21), which published `1bdb9c8` (CompanyBrain rebuild) and `a5a9099` (Plant Disease rebuild). Later commits that only touch this file also deploy but change nothing on the site.
+The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed on Dec 21, when the `xibotix`, `ai-waiter` and `deepfake` branches were merged into `main` (`f5e1ae7`, then merge commits `e500da8` and `1255833`) and pushed. Later commits that only touch this file also deploy but change nothing on the site.
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). A fourth microsite, Manoo (your Xibotix internship), was built on Dec 21 on the `xibotix` branch in the worktree `~/Desktop/xibotix`; it is committed on that branch but not merged into `main` or live. This file mirrors the Claude Doc; both are updated together.
-
-**In progress, not live:** an AI Waiter microsite, built on Dec 21 on branch `ai-waiter` in a separate worktree, `~/Desktop/ai-waiter`. It is committed on that branch and the branch is pushed to GitHub (`origin/ai-waiter`), but it isn't merged into `main`, so nothing is deployed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
-
-**In progress, not live:** a Deepfake Detection microsite, built on Dec 21 on branch `deepfake` in a separate worktree, `~/Desktop/deepfake`. It is committed on that branch but not merged or pushed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). Three more microsites were built on Dec 21 in separate worktrees and merged into `main` the same day: Manoo (your Xibotix internship, branch `xibotix`), AI Waiter (branch `ai-waiter`) and Deepfake Detection (branch `deepfake`). This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -73,7 +69,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 | Your photo | `src/assets/profile/photo.jpg` (the uncropped original is in `.tooling/downloads/photo/`) |
 | About page | `src/pages/index.astro` and `src/components/home/Intro.astro` |
 | Education and experience on About | `src/components/home/Background.astro`; official logo assets and sources in `public/logos/` |
-| The main projects: title, summary, results, links, dates | `src/content/projects/`: `egoannotate.md`, `companybrain.md`, `plant-disease.md`, `xibotix.md` (Manoo, on the `xibotix` branch), `ai-waiter.md`, `deepfake-detection.md`, `crazyworld-vr.md` |
+| The main projects: title, summary, results, links, dates | `src/content/projects/`: `egoannotate.md`, `companybrain.md`, `plant-disease.md`, `xibotix.md` (Manoo), `ai-waiter.md`, `deepfake-detection.md`, `crazyworld-vr.md` |
 | Projects page | `src/pages/projects/index.astro` |
 | "More projects" list (9 shown, `Etch-A-Sketch` hidden) | `src/content/archive.json` (`npm run sync:github` adds new public repos there as hidden) |
 | Xibotix internship | `src/content/experience/xibotix.md` |
@@ -96,7 +92,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Recent project-page changes
 
-### AI Waiter (built Dec 21, committed on branch `ai-waiter`, not live)
+### AI Waiter (built Dec 21, live)
 
 - Rebuilt as a guided-story microsite: a hero that replays an order conversation and ends in a kitchen ticket, a clickable pipeline, and eight chapters (why, data, model, agents, guards, orders, evaluate, next).
 - Sources: the Waiter-chatbot repo at `d299be0` (code, `menu.json`, `orders.json`, README), the project's public Google Drive folder (dataset, fine-tuned model folders, the evaluation sheet `predictions_fast_with_all_metrics`), your résumé, and the Team Biscuit deck as context for the goal. The deck isn't linked because it lists your teammates' names and student IDs.
@@ -105,7 +101,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - The evaluation chapter keeps the reported scores with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word.
 - Voice is described as planned, not built. Teammates are unnamed; the page credits the whole build to you.
 - Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, all six tracer tabs, the hero replay (and its reduced-motion fallback), `/projects` and `/resume` were checked in the browser.
-### Deepfake Detection (built Dec 21 on branch `deepfake`, committed on the branch, not live)
+### Deepfake Detection (built Dec 21, live)
 
 - Rebuilt as a guided-story microsite: a hero with a drawn face and tabs that show how much of it each of the network's four blocks sees, a clickable pipeline, and six chapters (why, data, model, training, results, next).
 - Sources: the Deepfake-Detection repo at `a9942d8` (the notebook with its full training log, the README and the image folders), your deck, your older résumé, the Kaggle dataset page, and the MesoNet and OpenForensics papers.
@@ -121,7 +117,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Added automatic muted playback for the hero and camera-rig examples, a caption-layer slider, linked Zainab Barwaniwala’s name to her LinkedIn, and updated the Hugging Face and GitHub release links and logos.
 - The latest committed EgoAnnotate revision is `fca601c` (`Refine EgoAnnotate project story`). Verify the GitHub Actions workflow separately for the current deployment status.
 
-### Manoo / Xibotix (built Dec 21 on the `xibotix` branch, committed on the branch, not live)
+### Manoo / Xibotix (built Dec 21, live)
 
 - A new guided-story microsite at `/projects/xibotix`: a hero with a drawn robot face and a real question with its closest written answer, a clickable pipeline, and seven chapters (why, knowledge, retrieval, rules, model, voice, next).
 - Sources: the xibotix repo at `089e9af` (code, prompts, the 405-pair knowledge base, the 83 chat examples and the voice clip), your résumé PDF, your Oct 25 interview-prep notes and your talk script.
@@ -153,11 +149,12 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 91 decisions: 74 are in force and 17 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 119 decisions: 96 are in force and 23 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
-| Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit") | In force |
+| Dec 21 | Push the `xibotix` branch to GitHub, merge `xibotix`, `ai-waiter` and `deepfake` into `main`, and push `main`, which deploys all three pages | Your instructions ("push everything on github and merge to main"; "All three") | In force |
+| Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice | In force |
 | Dec 21 | Work on the `xibotix` branch in the worktree `~/Desktop/xibotix`; nothing is committed until you say | Your instruction. Replaced the same day when you said to commit | Replaced |
 | Dec 21 | The Manoo page shows real retrieval only: the top 5 matches for 8 preset questions, re-computed with the robot's embedding model, and the closest written answer, labelled as not generated | Your choice; the repo has no recorded answers or timing logs | In force |
@@ -171,8 +168,8 @@ There are 91 decisions: 74 are in force and 17 were later replaced. The standing
 | Dec 21 | The session-length preset shows a note that two of its matches give 10–30 minute sessions, which the prompt's rule forbids | The knowledge base contradicts the rule there; the page says so instead of hiding it | In force |
 | Dec 21 | Project order: Manoo 4th; AI Waiter, Deepfake Detection and CrazyWorld VR move to 5, 6 and 7 | Date order | In force |
 | Dec 21 | `fastembed` in `tools/` is used again, by `npm run data:xibotix` | It already held the robot's embedding model offline in `.tooling/models` | In force |
-| Dec 21 | Push branch `ai-waiter` to GitHub; still don't merge it into `main` | Your instructions (“Dont merge it”, then “push the ai-waiter branch to GitHub”). Only pushes to `main` deploy | In force |
-| Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”) | In force |
+| Dec 21 | Push branch `ai-waiter` to GitHub; still don't merge it into `main` | Your instructions (“Dont merge it”, then “push the ai-waiter branch to GitHub”). Only pushes to `main` deploy. Replaced the same day when you said to merge all three into `main` | Replaced |
+| Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build an AI Waiter microsite like the other three, on branch `ai-waiter` in the worktree `~/Desktop/ai-waiter`: order-replay hero, clickable pipeline, eight chapters | Your request; it was on the deferred list | In force |
 | Dec 21 | Tables are allowed on the AI Waiter page; code and JSON still aren't | Your instruction ("here we can have tables") | In force |
 | Dec 21 | The fine-tuning scores (BLEU-4 84.45, slot F1 1.00, chrF, ROUGE, BERTScore, exact match) stay on the AI Waiter page with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word | Your choice ("keep them, with a note"). The sheet shows it in every row, including 42 rows where a repeated prompt has different references | In force |
@@ -184,7 +181,7 @@ There are 91 decisions: 74 are in force and 17 were later replaced. The standing
 | Dec 21 | The AI Waiter hero replays a conversation re-created from the app's reply templates, ending in the last order the app logged (₹940, Nov 5, 2025), and says so | No recorded transcripts exist; `orders.json` holds the real orders | In force |
 | Dec 21 | The route tracer and the dish-matching examples are worked through from the code (the matching examples by running the repo's own functions on the real menu) and labelled that way | Shows real behaviour, including a tie and a wrong swap, without a running app | In force |
 | Dec 21 | AI Waiter facts are pinned to the repo at `d299be0` and the Drive evaluation sheet (199 rows) | Same approach as the CompanyBrain and Plant Disease pages | In force |
-| Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes") | In force |
+| Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Deepfake Detection microsite like the others, on branch `deepfake` in the worktree `~/Desktop/deepfake`: drawn-face hero, clickable pipeline, six chapters | Your request | In force |
 | Dec 21 | The Deepfake page leads with 89.0% validation accuracy (1,958 of 2,200 faces). 94.43% appears once, as the training accuracy of the last epoch, with a line saying it was first reported as test accuracy. The Projects row and the NUS page follow | Your choice. The notebook's log shows what 94.43% is, and no test was run. Replaces the Dec 14 choice to show 94.43% test accuracy | In force |
 | Dec 21 | The Deepfake page says only how the network was trained (32 epochs on 19,202 faces) and doesn't mention pre-trained weights, fine-tuning or unfrozen layers | Your choice; the repo doesn't support those claims | In force |
@@ -280,22 +277,23 @@ There are 91 decisions: 74 are in force and 17 were later replaced. The standing
 
 ## Change log
 
-The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live except the Manoo rows, which are committed on the `xibotix` branch but not merged. Newest first.
+The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter and Deepfake Detection pages into `main`; later commits that only touch this file don't change it. Everything below is live. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
-| Dec 21 | Manoo work committed, not live | Committed on the `xibotix` branch with these records; not merged into `main` or pushed |
-| Dec 21 | Manoo (Xibotix) page built, not live | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
-| Dec 21 | Links to the Manoo page, not live | Manoo is 4th on Projects with a new voice thumbnail; the About row's Xibotix description and "Manoo" in the bio link to the page; the Projects page description mentions it |
-| Dec 21 | New data script, not live | `npm run data:xibotix` fetches the xibotix repo's files at `089e9af` (checked by SHA-256), re-computes the retrieval with the cached embedding model, counts the knowledge base, computes the mouth-servo values and makes a 22 KB MP3 |
+| Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed; the three pages go live with that deploy. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
+| Dec 21 | Manoo work committed | Committed on the `xibotix` branch with these records |
+| Dec 21 | Manoo (Xibotix) page built | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
+| Dec 21 | Links to the Manoo page | Manoo is 4th on Projects with a new voice thumbnail; the About row's Xibotix description and "Manoo" in the bio link to the page; the Projects page description mentions it |
+| Dec 21 | New data script | `npm run data:xibotix` fetches the xibotix repo's files at `089e9af` (checked by SHA-256), re-computes the retrieval with the cached embedding model, counts the knowledge base, computes the mouth-servo values and makes a 22 KB MP3 |
 | Dec 21 | Branch `ai-waiter` pushed to GitHub | `7ccbb9f` and the records-only commit after it are on `origin/ai-waiter`; not merged, so no deploy ran |
-| Dec 21 | AI Waiter microsite built and committed (branch `ai-waiter`, not merged) | Hero that replays an order conversation and ends in a kitchen ticket, clickable pipeline, eight chapters, a route tracer, worked dish-matching examples and six tables. New files in `src/components/ai-waiter/`, `src/data/ai-waiter/`, `src/scripts/aw/` and `src/components/kit/DataTable.astro` |
-| Dec 21 | AI Waiter project row (branch `ai-waiter`) | Now a microsite. The summary drops voice and "guaranteed JSON orders"; the context line reads "Solo build · Team Biscuit, Samsung PRISM hackathon"; "Demo video" became "Model & data"; Pydantic and Transformers added to its skills; the thumbnail's "asr" label became "chat". The four metrics and the résumé bullets are unchanged |
+| Dec 21 | AI Waiter microsite built and committed | Hero that replays an order conversation and ends in a kitchen ticket, clickable pipeline, eight chapters, a route tracer, worked dish-matching examples and six tables. New files in `src/components/ai-waiter/`, `src/data/ai-waiter/`, `src/scripts/aw/` and `src/components/kit/DataTable.astro` |
+| Dec 21 | AI Waiter project row | Now a microsite. The summary drops voice and "guaranteed JSON orders"; the context line reads "Solo build · Team Biscuit, Samsung PRISM hackathon"; "Demo video" became "Model & data"; Pydantic and Transformers added to its skills; the thumbnail's "asr" label became "chat". The four metrics and the résumé bullets are unchanged |
 | Dec 21 | Worktree for the AI Waiter work | `~/Desktop/ai-waiter`, branch `ai-waiter`, created from `80b537a` |
-| Dec 21 | Deepfake Detection page rebuilt, not live | Microsite on the `deepfake` branch with a drawn-face hero, clickable pipeline, six chapters, a 32-epoch curve with replay and a 2,200-dot chart with a slider. New files in `src/components/deepfake/`, `src/data/deepfake/` and `src/scripts/df/`, plus `src/pages/projects/deepfake-detection.astro` |
-| Dec 21 | Deepfake Detection numbers corrected, not live | The project row and the NUS page say 89.0% validation accuracy instead of 94.43% test accuracy; Flask is off the skills list |
-| Dec 21 | NUS summer school dates, not live | June 2024 instead of `Jun 2024 – Jul 2024`, on the NUS page, the project row and the project page |
-| Dec 21 | Line chart options, not live | `LineChart.astro` can start its scale above 0 and offer a replay; both are off unless a page asks for them |
+| Dec 21 | Deepfake Detection page rebuilt | Microsite on the `deepfake` branch with a drawn-face hero, clickable pipeline, six chapters, a 32-epoch curve with replay and a 2,200-dot chart with a slider. New files in `src/components/deepfake/`, `src/data/deepfake/` and `src/scripts/df/`, plus `src/pages/projects/deepfake-detection.astro` |
+| Dec 21 | Deepfake Detection numbers corrected | The project row and the NUS page say 89.0% validation accuracy instead of 94.43% test accuracy; Flask is off the skills list |
+| Dec 21 | NUS summer school dates | June 2024 instead of `Jun 2024 – Jul 2024`, on the NUS page, the project row and the project page |
+| Dec 21 | Line chart options | `LineChart.astro` can start its scale above 0 and offer a replay; both are off unless a page asks for them |
 | Dec 21 | Pushed and deployed | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild and `d102181` records, pushed to `main`; the deploy run passed and both pages are live |
 | Dec 21 | Plant Disease page rebuilt | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
 | Dec 21 | Plant Disease project row | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
@@ -378,13 +376,13 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 
 ## Open items
 
-32 items are open: 18 need your answer, 10 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
+32 items are open: 16 need your answer, 12 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
 
 ### Needs your answer
 
-- [ ] Deepfake Detection page: it is committed on branch `deepfake`. Merge the branch into `main` and push when you want it live.
+- [x] Deepfake Detection page: merge its branch into `main` and push? — *Done Dec 21: merged and pushed.*
 - [x] Push the Dec 13 and Dec 14 website updates to `main` for GitHub Pages deployment.
-- [ ] Manoo page: it is committed on the `xibotix` branch. Merge the branch into `main` and push when you want it live.
+- [x] Manoo page: merge its branch into `main` and push? — *Done Dec 21: merged and pushed.*
 - [ ] What does the 2.8 s voice clip on the Manoo page say? I'll add it as a transcript.
 - [ ] Write about the NUS and UTC summer schools. The photos are in, but each page has only a one-line opener so far (`src/content/summer-schools/nus.md` and `utc.md`).
 - [ ] NUS programme name: your certificate photo shows the **Global Academic Internship Programme**; the site says `"Summer school"`. (Dates settled Dec 21: June 2024.)
@@ -401,7 +399,7 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 - [ ] Project dates: the deck says EgoAnnotate `Jun 2026`; the site says `Sep 2026`. (CompanyBrain settled Dec 21: `Jul – Sep 2026`.)
 - [x] Plant Disease weighted F1: use `50.1%` from the résumé; the repo README says `47%`.
 - [x] AI Waiter credit: the project page already says `"Team Biscuit, VIT Vellore"`. Keep it, or name your teammates instead? — *Decided Dec 21: teammates stay unnamed ("Team Biscuit, a team of three"); you built the whole project, so the page says "Solo build".*
-- [ ] AI Waiter microsite: it is committed on branch `ai-waiter`. Merge the branch into `main` and push when you want it live.
+- [x] AI Waiter microsite: merge its branch into `main` and push? — *Done Dec 21: merged and pushed.*
 - [ ] How far did Team Biscuit get in the Samsung PRISM hackathon? The README mentions a Round 2 demo; the page doesn't mention a result.
 - [ ] The Drive link on `"AI Intern"` in your résumé: what it is, and whether it should be public.
 - [ ] `GX010057` on Hugging Face: about `0.8 GB` of its video and annotations are public but not part of the v1 release. Remove it, or add it to the release?
