@@ -1,0 +1,197 @@
+---
+/**
+ * Plays the repo's voice clip while the drawn face opens its mouth by the value Manoo's code sent to the mouth servo
+ * for each 10 ms (src/data/xibotix/mouth.json, computed like tts/audio_play_stream.py). The needle shows that value on
+ * the servo's 0–180 range. Without JavaScript the native audio controls show and the face stays still; with reduced
+ * motion the audio plays and only the number changes.
+ */
+import ManooFace from './ManooFace.astro';
+import mouth from '@/data/xibotix/mouth.json';
+import { VOICE_SRC } from '@/data/xibotix/manoo';
+
+const values = mouth.values;
+const W = values.length * 2;
+const H = 64;
+const scale = (H / 2 - 2) / 60; // bar half-height per servo unit, so the clip's peak nearly fills the strip
+/** A point on the dial: 0 is on the left, 180 on the right, the hub at (100, 100). */
+const pt = (deg: number, r: number) => {
+  const a = Math.PI - (deg / 180) * Math.PI;
+  return { x: +(100 + r * Math.cos(a)).toFixed(1), y: +(100 - r * Math.sin(a)).toFixed(1) };
+};
+const ticks = [0, 45, 90, 135, 180].map((t) => ({ t, a: pt(t, 70), b: pt(t, 86), n: pt(t, 98) }));
+const [start, end] = [pt(0, 80), pt(180, 80)];
+---
+
+<figure class="lip" data-xb-lipsync data-values={values.join(',')} data-frame-ms={mouth.frameMs}>
+  <div class="lip-grid">
+    <div class="lip-face">
+      <ManooFace />
+    </div>
+
+    <div class="lip-side">
+      <svg class="dial" viewBox="-18 -14 236 132" aria-hidden="true">
+        <path class="dial-track" d={`M ${start.x} ${start.y} A 80 80 0 0 1 ${end.x} ${end.y}`} />
+        {
+          ticks.map(({ t, a, b, n }) => (
+            <g>
+              <line class="dial-tick" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+              <text class="dial-num" x={n.x} y={n.y + 4} text-anchor="middle">
+                {t}
+              </text>
+            </g>
+          ))
+        }
+        <line class="needle" x1="100" y1="100" x2="100" y2="30" data-needle />
+        <circle class="hub" cx="100" cy="100" r="5" />
+      </svg>
+      <p class="readout">
+        <span class="label">sent to the servo</span>
+        <span class="readout-v tnum" data-readout aria-live="off">0</span>
+        <span class="label">of 180</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="strip-wrap">
+    <svg class="strip" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {
+        values.map((v, i) => (
+          <rect x={i * 2} y={H / 2 - (1 + v * scale)} width="1.4" height={2 * (1 + v * scale)} />
+        ))
+      }
+      <line class="playhead" x1="0" y1="0" x2="0" y2={H} data-playhead />
+    </svg>
+    <p class="label mt-2">
+      loudness of each 10 ms · {(mouth.durationS).toFixed(1)} s · loudest moment sends {mouth.peak}, the average is
+      {Math.round(mouth.mean)}
+    </p>
+  </div>
+
+  <div class="lip-controls">
+    <button type="button" class="btn btn-primary" data-play hidden>
+      <span data-play-label>Play Manoo’s voice</span>
+    </button>
+    <audio controls preload="metadata" src={VOICE_SRC} data-audio>
+      <a href={VOICE_SRC}>Download the clip</a>
+    </audio>
+  </div>
+  <figcaption class="label mt-4 leading-relaxed">
+    The voice clip from the repo (Piper’s en_US-ryan-high voice). The face is a drawing; the needle and the number are
+    the values Manoo’s code would send to the mouth servo for this clip.
+  </figcaption>
+</figure>
+
+<style>
+  .lip {
+    margin: 0;
+    padding: 1.3rem 1.4rem 1.2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+  .lip-grid {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.8fr) 1fr;
+    gap: 1.2rem;
+    align-items: center;
+  }
+  .lip-face {
+    max-width: 11rem;
+    width: 100%;
+    justify-self: center;
+  }
+  .dial {
+    display: block;
+    width: 100%;
+    max-width: 15rem;
+    margin-inline: auto;
+  }
+  .dial-track {
+    fill: none;
+    stroke: var(--raised);
+    stroke-width: 14;
+    stroke-linecap: round;
+  }
+  .dial-tick {
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+  }
+  .dial-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--ink-3);
+  }
+  .needle {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transform-origin: 100px 100px;
+    transform: rotate(calc(var(--deg, 0) * 1deg - 90deg));
+  }
+  .hub {
+    fill: var(--ink);
+  }
+  .readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+  }
+  .readout-v {
+    min-width: 2.5ch;
+    font-size: 1.8rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    text-align: right;
+    color: var(--ink);
+  }
+  .strip-wrap {
+    margin-top: 1.2rem;
+  }
+  .strip {
+    display: block;
+    width: 100%;
+    height: 4rem;
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .strip rect {
+    fill: color-mix(in oklab, var(--accent) 70%, var(--surface));
+  }
+  .playhead {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+  .lip.is-playing .playhead {
+    opacity: 1;
+  }
+  .lip-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 1.1rem;
+  }
+  .lip-controls audio {
+    max-width: 100%;
+  }
+  /* With the script running, its own button replaces the native controls. */
+  .lip.is-enhanced audio {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .lip-grid {
+      grid-template-columns: 1fr;
+    }
+    .lip-face {
+      max-width: 8rem;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/xb/lip-sync';
+</script>

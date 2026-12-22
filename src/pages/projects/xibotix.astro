@@ -1,0 +1,82 @@
+---
+/**
+ * Manoo (Xibotix) microsite, built like the EgoAnnotate, CompanyBrain and Plant Disease ones: a hero, a clickable
+ * pipeline and seven chapters. Facts live in src/data/xibotix/ (manoo.ts by hand from the repo at a pinned commit;
+ * retrieval.json, stats.json and mouth.json from `npm run data:xibotix`). The project rows read
+ * src/content/projects/xibotix.md; the internship's résumé entry stays in src/content/experience/xibotix.md.
+ */
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import Hero from '@/components/xibotix/Hero.astro';
+import PipelineOverview from '@/components/xibotix/PipelineOverview.astro';
+import Why from '@/components/xibotix/Why.astro';
+import Knowledge from '@/components/xibotix/Knowledge.astro';
+import Retrieval from '@/components/xibotix/Retrieval.astro';
+import Rules from '@/components/xibotix/Rules.astro';
+import Model from '@/components/xibotix/Model.astro';
+import Voice from '@/components/xibotix/Voice.astro';
+import Next from '@/components/xibotix/Next.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+import { REPO } from '@/data/xibotix/manoo';
+import { profile } from '@/data/profile';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'xibotix');
+if (!project) throw new Error('src/content/projects/xibotix.md is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+
+const chapters = [
+  { id: 'why', n: '01', label: 'why' },
+  { id: 'knowledge', n: '02', label: 'knowledge' },
+  { id: 'retrieval', n: '03', label: 'retrieval' },
+  { id: 'rules', n: '04', label: 'rules' },
+  { id: 'model', n: '05', label: 'model' },
+  { id: 'voice', n: '06', label: 'voice' },
+  { id: 'next', n: '07', label: 'next' },
+];
+
+const codeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'Manoo: offline RAG voice assistant for the Xibotix humanoid robot',
+  description: project.data.summary,
+  codeRepository: REPO,
+  programmingLanguage: ['Python'],
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+};
+---
+
+<MicrositeLayout project={project} chapters={chapters} jsonLd={[codeLd]}>
+  <Hero project={project} slot="hero" />
+  <PipelineOverview project={project} />
+  <Why />
+  <Knowledge />
+  <Retrieval />
+  <Rules />
+  <Model />
+  <Voice />
+  <Next />
+
+  <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {
+      [
+        { p: prev, dir: 'previous', icon: 'arrow-left' },
+        { p: next, dir: 'next', icon: 'arrow-right' },
+      ].map(({ p, dir, icon }) => (
+        <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+          <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+            <Icon name={icon} size={13} /> {dir}
+          </span>
+          <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+          <span class="label mt-1 block">{p.data.kicker}</span>
+        </a>
+      ))
+    }
+  </nav>
+</MicrositeLayout>
+
+<script>
+  import '@/scripts/ego/chapter-flow';
+</script>

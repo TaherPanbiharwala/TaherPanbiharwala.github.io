@@ -11,7 +11,7 @@
 
 The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease walkthroughs. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed by the deploy of `d102181` (Dec 21), which published `1bdb9c8` (CompanyBrain rebuild) and `a5a9099` (Plant Disease rebuild). Later commits that only touch this file also deploy but change nothing on the site.
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). This file mirrors the Claude Doc; both are updated together.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). A fourth microsite, Manoo (your Xibotix internship), was built on Dec 21 on the `xibotix` branch in the worktree `~/Desktop/xibotix`; it is committed on that branch but not merged into `main` or live. This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -51,12 +51,13 @@ These rules apply to every change, in every session, until you change them.
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
 - **Dev server cache after editing `src/data/skills.ts`:** Restart the Astro dev server after adding or editing skill IDs, or it keeps the old skill enum and silently drops projects using new skill IDs.
 - **Trip photos provenance:** Originals live in `.tooling/downloads/trip-photos/` (from `~/Downloads/WhatsApp Image 2026-12-13 at 12.0x`); the uncropped profile photo original is in `.tooling/downloads/photo/original.jpg`.
+- **Xibotix worktree:** `~/Desktop/xibotix` is a git worktree of this repo on branch `xibotix`. Its `.tooling` is a link to the main folder's, so caches and models are shared (the link is excluded from git locally). Its dev server is the main folder's `xibotix-dev` entry in `.claude/launch.json` (port 4323, or the next free one).
 
 ---
 
 ## Where things live
 
-The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page.
+The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page. The `xibotix` branch adds a 13th, the Manoo project site.
 
 | To change | Edit |
 | --- | --- |
@@ -64,7 +65,7 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | Your photo | `src/assets/profile/photo.jpg` (the uncropped original is in `.tooling/downloads/photo/`) |
 | About page | `src/pages/index.astro` and `src/components/home/Intro.astro` |
 | Education and experience on About | `src/components/home/Background.astro`; official logo assets and sources in `public/logos/` |
-| The six main projects: title, summary, results, links, dates | `src/content/projects/`: `egoannotate.md`, `companybrain.md`, `plant-disease.md`, `ai-waiter.md`, `deepfake-detection.md`, `crazyworld-vr.md` |
+| The main projects: title, summary, results, links, dates | `src/content/projects/`: `egoannotate.md`, `companybrain.md`, `plant-disease.md`, `xibotix.md` (Manoo, on the `xibotix` branch), `ai-waiter.md`, `deepfake-detection.md`, `crazyworld-vr.md` |
 | Projects page | `src/pages/projects/index.astro` |
 | "More projects" list (9 shown, `Etch-A-Sketch` hidden) | `src/content/archive.json` (`npm run sync:github` adds new public repos there as hidden) |
 | Xibotix internship | `src/content/experience/xibotix.md` |
@@ -74,6 +75,7 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
 | CompanyBrain project site | `src/pages/projects/companybrain.astro` (composes the chapters), chapters in `src/components/companybrain/`, numbers and recorded answers in `src/data/companybrain/` (transcribed from the CompanyBrain repo at `4806c07`), scripts in `src/scripts/cb/`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/companybrain.md` |
 | Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); the training chart is `src/components/kit/LineChart.astro`; project metadata in `src/content/projects/plant-disease.md` |
+| Manoo (Xibotix) project site, on the `xibotix` branch | `src/pages/projects/xibotix.astro` (composes the chapters), chapters in `src/components/xibotix/`, hand-written facts in `src/data/xibotix/manoo.ts` (from the xibotix repo at `089e9af`), and `retrieval.json`, `stats.json` and `mouth.json` beside it from `npm run data:xibotix` (`tools/prepare_xibotix.py`); the voice clip is `public/xibotix/manoo-voice.mp3`; the lip-sync script is `src/scripts/xb/lip-sync.ts`; project metadata in `src/content/projects/xibotix.md` |
 | The other three project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
 | Skills list (résumé and project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
@@ -90,6 +92,15 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 - Simplified technical explanations and evaluation card captions; removed the dataset explorer, detailed merging demonstration, evaluation-tool screenshots, file listing, and other sections the owner no longer wanted.
 - Added automatic muted playback for the hero and camera-rig examples, a caption-layer slider, linked Zainab Barwaniwala’s name to her LinkedIn, and updated the Hugging Face and GitHub release links and logos.
 - The latest committed EgoAnnotate revision is `fca601c` (`Refine EgoAnnotate project story`). Verify the GitHub Actions workflow separately for the current deployment status.
+
+### Manoo / Xibotix (built Dec 21 on the `xibotix` branch, committed on the branch, not live)
+
+- A new guided-story microsite at `/projects/xibotix`: a hero with a drawn robot face and a real question with its closest written answer, a clickable pipeline, and seven chapters (why, knowledge, retrieval, rules, model, voice, next).
+- Sources: the xibotix repo at `089e9af` (code, prompts, the 405-pair knowledge base, the 83 chat examples and the voice clip), your résumé PDF, your Oct 25 interview-prep notes and your talk script.
+- The retrieval explorer shows the real top 5 matches for 8 preset questions, re-computed with the robot's embedding model (all-MiniLM-L6-v2), with the closest written answer labelled as not generated, and the prompt rule that covers each question. One preset is flagged: two of its matches give 10–30 minute session lengths, against the prompt's rule.
+- Numbers follow the repo: about 480 Q&A pairs (405 indexed + 83 chat examples, 477 different questions), Gemma 2B → Qwen 2.5 3B → Qwen 2.5 1.5B. The 3–5 s → 1.5–3 s chart is marked as your own timing, with the README's 1.5–4 s noted.
+- A lip-sync demo plays the repo's 2.8 s voice clip while a drawn face, a 0–180 servo dial and a loudness strip follow the code's own loudness mapping (peak 55 of 180).
+- Astro check and the production build pass; desktop and mobile (375) layouts, all pipeline links, the explorer (click and arrow keys) and the voice demo (including reduced motion) were checked in the browser.
 
 ### Plant Disease (rebuilt Dec 21, live)
 
@@ -114,10 +125,24 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 77 decisions: 61 are in force and 16 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 91 decisions: 74 are in force and 17 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit") | In force |
+| Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice | In force |
+| Dec 21 | Work on the `xibotix` branch in the worktree `~/Desktop/xibotix`; nothing is committed until you say | Your instruction. Replaced the same day when you said to commit | Replaced |
+| Dec 21 | The Manoo page shows real retrieval only: the top 5 matches for 8 preset questions, re-computed with the robot's embedding model, and the closest written answer, labelled as not generated | Your choice; the repo has no recorded answers or timing logs | In force |
+| Dec 21 | The Manoo page uses the repo's counts and models (about 480 Q&A pairs; Gemma 2B, Qwen 2.5 3B, Qwen 2.5 1.5B); "3–5 s → 1.5–3 s" stays, marked as your own timing; the web résumé keeps the PDF's bullets | Your choice; the PDF says "500+ conversations" and "LLaMA variants", which the repo doesn't show | In force |
+| Dec 21 | The page credits you with the whole system, including the voice loop and the face streaming | Your answer | In force |
+| Dec 21 | You'll provide photos or video of Manoo, and anyone visible may appear; until then the hero uses a drawn robot face | Your choice | In force |
+| Dec 21 | The repo's 2.8 s `sample.wav` (Manoo's Piper voice) drives a lip-sync demo using the code's own loudness-to-0–180 mapping; credited under CC BY-NC-SA 4.0, the RyanSpeech dataset's licence | Your answer; the voice's model card gives that licence | In force |
+| Dec 21 | "Zaaybawtix" and the Devanagari names are explained as pronunciation fixes, without naming the founders | Your answer | In force |
+| Dec 21 | No founder names or grant amounts on the Manoo page; the data script fails if a preset's matches contain them | Default; tell me to change it | In force |
+| Dec 21 | Title "Manoo", kicker "Offline voice assistant for a humanoid robot", context "AI internship at Xibotix", dates `Nov 2025 – Jan 2026`, amber accent | Default; tell me to change it | In force |
+| Dec 21 | The session-length preset shows a note that two of its matches give 10–30 minute sessions, which the prompt's rule forbids | The knowledge base contradicts the rule there; the page says so instead of hiding it | In force |
+| Dec 21 | Project order: Manoo 4th; AI Waiter, Deepfake Detection and CrazyWorld VR move to 5, 6 and 7 | Date order | In force |
+| Dec 21 | `fastembed` in `tools/` is used again, by `npm run data:xibotix` | It already held the robot's embedding model offline in `.tooling/models` | In force |
 | Dec 21 | Push the three Dec 21 commits to `main`, which deploys the site | Your instruction ("push it") | In force |
 | Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally"). Replaced the same day when you said to push | Replaced |
 | Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
@@ -200,10 +225,14 @@ There are 77 decisions: 61 are in force and 16 were later replaced. The standing
 
 ## Change log
 
-The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live. Newest first.
+The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live except the Manoo rows, which are committed on the `xibotix` branch but not merged. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Manoo work committed, not live | Committed on the `xibotix` branch with these records; not merged into `main` or pushed |
+| Dec 21 | Manoo (Xibotix) page built, not live | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
+| Dec 21 | Links to the Manoo page, not live | Manoo is 4th on Projects with a new voice thumbnail; the About row's Xibotix description and "Manoo" in the bio link to the page; the Projects page description mentions it |
+| Dec 21 | New data script, not live | `npm run data:xibotix` fetches the xibotix repo's files at `089e9af` (checked by SHA-256), re-computes the retrieval with the cached embedding model, counts the knowledge base, computes the mouth-servo values and makes a 22 KB MP3 |
 | Dec 21 | Pushed and deployed | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild and `d102181` records, pushed to `main`; the deploy run passed and both pages are live |
 | Dec 21 | Plant Disease page rebuilt | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
 | Dec 21 | Plant Disease project row | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
@@ -286,11 +315,13 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 
 ## Open items
 
-27 items are open: 16 need your answer, 7 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
+32 items are open: 18 need your answer, 10 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
 
 ### Needs your answer
 
 - [x] Push the Dec 13 and Dec 14 website updates to `main` for GitHub Pages deployment.
+- [ ] Manoo page: it is committed on the `xibotix` branch. Merge the branch into `main` and push when you want it live.
+- [ ] What does the 2.8 s voice clip on the Manoo page say? I'll add it as a transcript.
 - [ ] Write about the NUS and UTC summer schools. The photos are in, but each page has only a one-line opener so far (`src/content/summer-schools/nus.md` and `utc.md`).
 - [ ] NUS programme name and dates: your certificate photo shows the **Global Academic Internship Programme**, **8–29 June 2024**. The site says `"Summer school"` and `Jun 2024 – Jul 2024`.
 - [ ] Check the photo captions. Château de Chantilly was identified from the photo, and the Universal Studios Singapore photo was moved from the France batch to the NUS page.
@@ -323,10 +354,13 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 - [ ] CompanyBrain: remove the Nango / Google Drive sync claim from the GitHub README and the résumé PDF (the connector was designed, never built), and consider changing the PDF's dates to `Jul – Sep 2026`.
 - [ ] Plant Disease résumé PDF: the `50.1%` weighted F1 is the validation score; on the test set it is `47%`. Say "validation" or use the test figure.
 - [ ] Plant Disease README: its Weights & Biases link goes to a private project (visitors see "page not found"), and "Pre-trained on: 10,878 images" is the size of your PlantVillage check set, not the model's training data.
+- [ ] Manoo photos or video: put them in `~/Desktop/Portofolio /.tooling/downloads/xibotix/` and I'll add them to the page.
+- [ ] Xibotix résumé bullet: the PDF says "500+ conversation dataset" and "Gemma, LLaMA variants"; the repo shows about 480 single-turn Q&A pairs and Gemma 2B, Qwen 2.5 3B and Qwen 2.5 1.5B.
+- [ ] xibotix README: it lists "text-only interaction" as a limitation although the repo has the voice loop, gives 1.5–4 s where the résumé says 1.5–3 s, and its clone line is a broken link.
 
 ### Clean-ups I can do when you say
 
-- [ ] Remove two unused Python packages, `fastembed` and `scikit-learn`, from `tools/pyproject.toml`. They are left over from the skill map.
+- [ ] Remove the unused Python package `scikit-learn` from `tools/pyproject.toml`, left over from the skill map. (`fastembed` is used again by `npm run data:xibotix`.)
 - [ ] Rename the project folder to drop its trailing space, which breaks some tools.
 - [ ] Upgrade Node and Astro to clear a moderate Astro security advisory. It is low risk for a static site.
 - [ ] Delete four EgoAnnotate components no page uses any more: `Explore.astro`, `Explorer.astro`, `MergeDemo.astro`, `FileTree.astro` (and `src/scripts/ego/explorer.ts`).

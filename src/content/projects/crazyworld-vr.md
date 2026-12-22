@@ -5,7 +5,7 @@ summary: A Unity VR scene with a character inspired by Picasso's distorted figur
 date: Jul 2024
 sortDate: 2024-07-20
 context: VR summer school at UTC, Compiègne · Unity and C#
-order: 6
+order: 7
 cluster: xr
 glyph: ik
 skills: [csharp, unity, xr-toolkit, blender]

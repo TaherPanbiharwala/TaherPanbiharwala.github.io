@@ -1,0 +1,257 @@
+---
+/**
+ * The preset questions and the five knowledge-base pairs each one finds, re-computed with the robot's own embedding
+ * model (src/data/xibotix/retrieval.json). Without JavaScript every question is listed one after another; the CompanyBrain
+ * explorer script (same data attributes) turns the list into keyboard-friendly tabs.
+ */
+import retrieval from '@/data/xibotix/retrieval.json';
+
+const ruleName: Record<string, string> = {
+  answer: 'answer',
+  stop: 'stop therapy',
+  clinician: 'ask a clinician',
+  refuse: 'refuse',
+};
+const items = retrieval.questions;
+---
+
+<div class="explorer ego-card reveal" data-cb-explorer>
+  <div class="ex-list" data-ex-list aria-label="Questions">
+    {
+      items.map((it, i) => (
+        <button
+          type="button"
+          class="ex-q"
+          id={`rx-tab-${it.id}`}
+          data-ex-tab={it.id}
+          aria-controls={`rx-panel-${it.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <span class:list={['ex-rule label', `rule-${it.rule}`]}>{ruleName[it.rule]}</span>
+          <span class="ex-text">{it.question}</span>
+        </button>
+      ))
+    }
+  </div>
+  <div class="ex-panels">
+    {
+      items.map((it) => (
+        <section class="ex-panel" id={`rx-panel-${it.id}`} data-ex-panel={it.id} aria-labelledby={`rx-tab-${it.id}`}>
+          <p class="ex-question">{it.question}</p>
+          <ol class="matches" aria-label={`The five closest pairs for: ${it.question}`}>
+            {it.matches.map((m) => (
+              <li class:list={['match', { best: m.rank === 1 }]}>
+                <span class="match-score tnum" aria-label={`similarity ${m.score.toFixed(2)}`}>
+                  {m.score.toFixed(2)}
+                </span>
+                <span class="match-bar" aria-hidden="true">
+                  <span style={`width:${Math.max(0, m.score) * 100}%`} />
+                </span>
+                <span class="match-text">
+                  <span class="match-q">{m.q}</span>
+                  <span class="match-a">{m.a}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div class="ex-foot">
+            <p class="ex-best">
+              <span class="label">closest written answer · from the knowledge base, not a generated reply</span>
+              {it.matches[0].a}
+            </p>
+            <p class:list={['ex-rulebox', `rule-${it.rule}`]}>
+              <span class="label">rule in the prompt that covers this</span>
+              {it.ruleText}
+            </p>
+            {it.note && <p class="ex-note">{it.note}</p>}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .explorer {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.8fr) 1.6fr;
+    overflow: hidden;
+  }
+  .ex-list {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ex-q {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    color: var(--ink-2);
+    transition: background-color 0.15s;
+  }
+  .ex-q:hover {
+    background: var(--raised);
+  }
+  .ex-q[aria-selected='true'] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .ex-text {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .ex-rule {
+    justify-self: start;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.68rem;
+  }
+  .rule-stop {
+    --rule: #b91c1c;
+  }
+  .rule-clinician {
+    --rule: var(--violet);
+  }
+  .rule-refuse {
+    --rule: var(--ink-3);
+  }
+  .rule-answer {
+    --rule: var(--live);
+  }
+  .ex-rule {
+    color: var(--rule);
+    border-color: color-mix(in oklab, var(--rule) 45%, var(--line));
+  }
+  .ex-panels {
+    min-width: 0;
+  }
+  .ex-panel {
+    padding: 1.2rem 1.3rem 1.4rem;
+  }
+  .ex-panel + .ex-panel {
+    border-top: 1px solid var(--line);
+  }
+  .ex-question {
+    font-size: 1.15rem;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .matches {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+  .match {
+    display: grid;
+    grid-template-columns: 2.6rem 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .match.best {
+    border-color: color-mix(in oklab, var(--accent) 50%, var(--line));
+    background: color-mix(in oklab, var(--accent) 5%, var(--surface));
+  }
+  .match-score {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--ink);
+    padding-top: 0.1rem;
+  }
+  .match-bar {
+    display: block;
+    height: 0.45rem;
+    margin-top: 0.45rem;
+    border-radius: 999px;
+    background: var(--raised);
+    overflow: hidden;
+  }
+  .match-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+  .match-text {
+    display: grid;
+    gap: 0.15rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .match-q {
+    font-weight: 560;
+    color: var(--ink);
+  }
+  .match-a {
+    color: var(--ink-2);
+  }
+  .ex-foot {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.1rem;
+  }
+  .ex-best,
+  .ex-rulebox {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .ex-best {
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ex-rulebox {
+    border: 1px solid color-mix(in oklab, var(--rule) 40%, var(--line));
+    background: color-mix(in oklab, var(--rule) 5%, var(--surface));
+  }
+  .ex-note {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (max-width: 900px) {
+    .explorer {
+      grid-template-columns: 1fr;
+    }
+    .ex-list {
+      flex-direction: row;
+      overflow-x: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      scroll-snap-type: x proximity;
+    }
+    .ex-q {
+      flex: 0 0 13.5rem;
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+      scroll-snap-align: start;
+    }
+    .ex-q[aria-selected='true'] {
+      box-shadow: inset 0 -3px 0 var(--accent);
+    }
+    .match {
+      grid-template-columns: 2.6rem minmax(0, 1fr);
+    }
+    .match-bar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/cb/answer-explorer';
+</script>

@@ -1,0 +1,159 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
+import stats from '@/data/xibotix/stats.json';
+
+const n = (v: number) => v.toLocaleString('en-US');
+const kinds: Record<string, string> = {
+  company: 'the company',
+  device: 'a device',
+  clinic: 'in the clinic',
+  safety: 'safety',
+  humanoid: 'the robot itself',
+  refusal: 'off-topic',
+};
+const cards = [
+  {
+    value: n(stats.kbPairs),
+    label: 'pairs in the search index',
+    note: `${n(stats.kbUniqueQuestions)} different questions; two appear twice`,
+    primary: true,
+  },
+  {
+    value: n(stats.chatExamples),
+    label: 'chat-style examples',
+    note: `${stats.chatCategories} situations, each with a one-line instruction`,
+  },
+  {
+    value: n(stats.medianAnswerWords),
+    label: 'words in the median answer',
+    note: `${stats.medianAnswerChars} characters, short enough to say out loud`,
+  },
+  {
+    value: n(stats.clinicianPairs),
+    label: 'answers that mention a clinician',
+    note: 'a doctor, therapist, clinician or medical professional',
+  },
+];
+const dm = stats.deviceMentions;
+---
+
+<Chapter
+  id="knowledge"
+  n="02"
+  label="knowledge"
+  title="What Manoo knows"
+  lead={`About ${Math.round(stats.totalUniqueQuestions / 10) * 10} short question-and-answer pairs about one company, written to be spoken.`}
+>
+  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        Manoo’s knowledge is a set of question-and-answer pairs about Xibotix: the company, the three devices, how
+        clinics use them, safety, the robot itself, and questions it should turn down.
+      </p>
+      <p>
+        <strong>{stats.kbPairs}</strong> of them go into the search index. Another <strong>{stats.chatExamples}</strong>
+        are chat-style examples, each with a one-line instruction such as “{stats.chatExample.instruction}” Together
+        they cover {stats.totalUniqueQuestions} different questions. Each device comes up in about forty pairs
+        (Gyrosphere {dm.Gyrosphere}, ExoFist {dm.ExoFist}, ExoCarp {dm.ExoCarp}).
+      </p>
+      <p>
+        The answers are short on purpose: the median is {stats.medianAnswerWords} words, because Manoo says every answer
+        out loud.
+      </p>
+    </div>
+
+    <figure class="chat reveal" style="--d:80ms">
+      <span class="label">one chat-style example</span>
+      <dl class="chat-lines">
+        <div>
+          <dt class="label">instruction</dt>
+          <dd>{stats.chatExample.instruction}</dd>
+        </div>
+        <div>
+          <dt class="label">question</dt>
+          <dd>{stats.chatExample.q}</dd>
+        </div>
+        <div>
+          <dt class="label">answer</dt>
+          <dd class="chat-a">{stats.chatExample.a}</dd>
+        </div>
+      </dl>
+    </figure>
+  </div>
+
+  <div class="mt-12">
+    <ScoreCards cards={cards} label="The knowledge base in numbers" />
+  </div>
+
+  <div class="mt-12 reveal">
+    <h3 class="ego-h3">Six pairs from the search index, word for word</h3>
+    <ul class="pairs">
+      {
+        stats.examples.map((e) => (
+          <li class="pair">
+            <span class="label">{kinds[e.kind] ?? e.kind}</span>
+            <p class="pair-q">{e.q}</p>
+            <p class="pair-a">{e.a}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Chapter>
+
+<style>
+  .chat {
+    margin: 0;
+    padding: 1.2rem 1.3rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    align-self: start;
+  }
+  .chat-lines {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+  }
+  .chat-lines dd {
+    margin-top: 0.2rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .chat-a {
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--accent);
+  }
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.1rem;
+  }
+  .pair {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .pair-q {
+    font-weight: 560;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .pair-a {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  @media (max-width: 900px) {
+    .pairs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

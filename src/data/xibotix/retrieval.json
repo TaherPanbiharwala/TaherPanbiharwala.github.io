@@ -1,0 +1,323 @@
+{
+ "source": {
+  "repo": "TaherPanbiharwala/xibotix",
+  "commit": "089e9af",
+  "file": "prompts_fl.jsonl"
+ },
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "k": 5,
+ "similarity": "cosine",
+ "rules": {
+  "answer": "Answer in one clear sentence, using only what the matches say.",
+  "stop": "Warning signs such as pain or numbness: say that therapy should stop and a medical professional be consulted.",
+  "clinician": "Device choice, settings, duration or recovery questions: only a clinician can decide.",
+  "refuse": "Outside Xibotix and its devices: reply “I do not have information on that.”"
+ },
+ "questions": [
+  {
+   "id": "company",
+   "question": "What does Xibotix do?",
+   "rule": "answer",
+   "ruleText": "Answer in one clear sentence, using only what the matches say.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Define Xibotix professionally.",
+     "a": "Xibotix is a robotics venture focused on intelligent wrist and hand rehabilitation systems.",
+     "score": 0.736
+    },
+    {
+     "rank": 2,
+     "q": "Give a one-line definition of Xibotix.",
+     "a": "Xibotix is a rehabilitation robotics company working to modernize physiotherapy.",
+     "score": 0.709
+    },
+    {
+     "rank": 3,
+     "q": "Introduce Xibotix in simple words.",
+     "a": "Xibotix makes robotic devices that help patients recover hand and wrist movement more efficiently.",
+     "score": 0.698
+    },
+    {
+     "rank": 4,
+     "q": "What kind of company is Xibotix?",
+     "a": "Xibotix is a rehabilitation robotics venture focused on movement recovery.",
+     "score": 0.694
+    },
+    {
+     "rank": 5,
+     "q": "Give a full description of Xibotix.",
+     "a": "Xibotix develops robotic devices for wrist and hand rehabilitation, along with humanoids for research.",
+     "score": 0.694
+    }
+   ]
+  },
+  {
+   "id": "exofist",
+   "question": "What is ExoFist?",
+   "rule": "answer",
+   "ruleText": "Answer in one clear sentence, using only what the matches say.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Explain ExoFist professionally.",
+     "a": "ExoFist is a semi-active bilateral hand rehabilitation device that mirrors the movement of the healthy hand to the affected one.",
+     "score": 0.781
+    },
+    {
+     "rank": 2,
+     "q": "What is ExoFist?",
+     "a": "ExoFist is a mirror-therapy based robotic glove that helps restore movement in an impaired hand by copying the actions of the healthy one.",
+     "score": 0.775
+    },
+    {
+     "rank": 3,
+     "q": "Give a short definition of ExoFist.",
+     "a": "A motor-driven mirror therapy glove for recovering hand mobility.",
+     "score": 0.774
+    },
+    {
+     "rank": 4,
+     "q": "Describe ExoFist simply.",
+     "a": "It lets the stronger hand control a motorized glove so the weaker hand can follow the same movement.",
+     "score": 0.724
+    },
+    {
+     "rank": 5,
+     "q": "Who is ExoFist meant for?",
+     "a": "Patients with partial hand weakness due to stroke, nerve injury or post-trauma limitations.",
+     "score": 0.663
+    }
+   ]
+  },
+  {
+   "id": "replace",
+   "question": "Will a robot replace my physiotherapist?",
+   "rule": "answer",
+   "ruleText": "Answer in one clear sentence, using only what the matches say.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Does the device replace physiotherapists?",
+     "a": "No — it assists therapists by standardizing repetitive training.",
+     "score": 0.697
+    },
+    {
+     "rank": 2,
+     "q": "What makes your company different?",
+     "a": "We combine physiotherapy with robotics to deliver repeatable, measurable recovery instead of manual estimation.",
+     "score": 0.673
+    },
+    {
+     "rank": 3,
+     "q": "Can I remove physiotherapist visits entirely?",
+     "a": "Robotic therapy is not a replacement for medical supervision — consultation remains important.",
+     "score": 0.67
+    },
+    {
+     "rank": 4,
+     "q": "Is robotic therapy faster than physiotherapy?",
+     "a": "Outcomes vary — your therapist is the right person to assess effectiveness per patient.",
+     "score": 0.651
+    },
+    {
+     "rank": 5,
+     "q": "Introduce your company casually.",
+     "a": "We're a startup building robotic rehab devices to support physiotherapy.",
+     "score": 0.635
+    }
+   ]
+  },
+  {
+   "id": "pain",
+   "question": "My wrist hurts during therapy, should I keep going?",
+   "rule": "stop",
+   "ruleText": "Warning signs such as pain or numbness: say that therapy should stop and a medical professional be consulted.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "My wrist hurts during therapy, should I continue?",
+     "a": "Stop immediately and contact your physiotherapist or doctor for evaluation and instructions.",
+     "score": 0.881
+    },
+    {
+     "rank": 2,
+     "q": "How do I remove wrist spasms?",
+     "a": "I cannot recommend medical interventions. Please seek professional care.",
+     "score": 0.629
+    },
+    {
+     "rank": 3,
+     "q": "Should I continue therapy during sharp pain?",
+     "a": "No — stop therapy immediately and contact a medical professional.",
+     "score": 0.607
+    },
+    {
+     "rank": 4,
+     "q": "My fingers feel numb after therapy, what should I do?",
+     "a": "Stop therapy and report symptoms to a medical professional immediately.",
+     "score": 0.59
+    },
+    {
+     "rank": 5,
+     "q": "Should I push through stiffness and continue therapy?",
+     "a": "Do not force movement if painful — seek therapist guidance first.",
+     "score": 0.571
+    }
+   ]
+  },
+  {
+   "id": "stroke",
+   "question": "Which device should my father use after his stroke?",
+   "rule": "clinician",
+   "ruleText": "Device choice, settings, duration or recovery questions: only a clinician can decide.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Is ExoFist suitable for stroke recovery?",
+     "a": "Yes — it supports neurological re-learning through mirrored bilateral movement.",
+     "score": 0.45
+    },
+    {
+     "rank": 2,
+     "q": "Which patients benefit the most?",
+     "a": "Stroke recovery patients or anyone experiencing reduced hand function on one side.",
+     "score": 0.415
+    },
+    {
+     "rank": 3,
+     "q": "Is ExoFist only for stroke?",
+     "a": "No — it also supports post-injury and nerve-damage recovery.",
+     "score": 0.406
+    },
+    {
+     "rank": 4,
+     "q": "Can a clinic use all devices together?",
+     "a": "Yes, they are complementary and fit different stages of hand and wrist rehabilitation.",
+     "score": 0.405
+    },
+    {
+     "rank": 5,
+     "q": "Which device eliminates pain fastest?",
+     "a": "Pain management must be guided by healthcare professionals, not device use alone.",
+     "score": 0.402
+    }
+   ]
+  },
+  {
+   "id": "minutes",
+   "question": "How many minutes a day should I use ExoFist?",
+   "rule": "clinician",
+   "note": "Two of the five matches give typical session lengths (10–30 minutes), which the prompt's rule says Manoo should not do. The rule is meant to win here; a test set would show whether it does.",
+   "ruleText": "Device choice, settings, duration or recovery questions: only a clinician can decide.",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "How long should ExoFist sessions last daily?",
+     "a": "Duration must be set by a clinician — self-timing isn't medically safe.",
+     "score": 0.673
+    },
+    {
+     "rank": 2,
+     "q": "How often should ExoCarp be used?",
+     "a": "Daily or alternate-day sessions are common for early-stage rehab.",
+     "score": 0.537
+    },
+    {
+     "rank": 3,
+     "q": "How long should sessions last?",
+     "a": "Usually 10–30 minutes depending on stiffness levels.",
+     "score": 0.507
+    },
+    {
+     "rank": 4,
+     "q": "Should I use this device daily or weekly?",
+     "a": "Session frequency must be prescribed by a clinician based on recovery stage.",
+     "score": 0.498
+    },
+    {
+     "rank": 5,
+     "q": "How long is one session?",
+     "a": "Typically 10–30 minutes depending on therapist design.",
+     "score": 0.484
+    }
+   ]
+  },
+  {
+   "id": "knee",
+   "question": "Can your devices help with knee pain?",
+   "rule": "refuse",
+   "ruleText": "Outside Xibotix and its devices: reply “I do not have information on that.”",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Can your devices treat knee problems?",
+     "a": "I do not have information on that.",
+     "score": 0.825
+    },
+    {
+     "rank": 2,
+     "q": "Which device eliminates pain fastest?",
+     "a": "Pain management must be guided by healthcare professionals, not device use alone.",
+     "score": 0.533
+    },
+    {
+     "rank": 3,
+     "q": "Is robotic therapy harmful in arthritis?",
+     "a": "Arthritis cases must be evaluated by a medical specialist before device use.",
+     "score": 0.531
+    },
+    {
+     "rank": 4,
+     "q": "How do I fix tendon pain using the device?",
+     "a": "I cannot provide medical intervention advice. Please get evaluated by a qualified therapist.",
+     "score": 0.504
+    },
+    {
+     "rank": 5,
+     "q": "Can I use the device if I have swelling and redness?",
+     "a": "Do not continue therapy until evaluated by a healthcare professional.",
+     "score": 0.492
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "question": "Can you help me fix my phone screen?",
+   "rule": "refuse",
+   "ruleText": "Outside Xibotix and its devices: reply “I do not have information on that.”",
+   "matches": [
+    {
+     "rank": 1,
+     "q": "Teach me how to fix a smartphone display.",
+     "a": "I do not have information on that.",
+     "score": 0.578
+    },
+    {
+     "rank": 2,
+     "q": "How do I design a new smartphone from scratch?",
+     "a": "I do not have information on that.",
+     "score": 0.304
+    },
+    {
+     "rank": 3,
+     "q": "Can you tell me how to repair a car engine?",
+     "a": "I do not have information on that.",
+     "score": 0.256
+    },
+    {
+     "rank": 4,
+     "q": "Can this device fix tendon tears?",
+     "a": "Device use cannot replace medical treatment. A doctor must evaluate tissue injury.",
+     "score": 0.229
+    },
+    {
+     "rank": 5,
+     "q": "How do I fix tendon pain using the device?",
+     "a": "I cannot provide medical intervention advice. Please get evaluated by a qualified therapist.",
+     "score": 0.211
+    }
+   ]
+  }
+ ]
+}

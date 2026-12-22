@@ -1,0 +1,112 @@
+---
+/**
+ * Two response-time ranges on one axis, in plain HTML so the text stays readable at any width. Values come from the
+ * `latency` field of src/content/experience/xibotix.md, so the bio, the résumé entry and this chart share one source.
+ */
+interface Props {
+  before: [number, number];
+  after: [number, number];
+  max: number;
+}
+const { before, after, max } = Astro.props;
+const fmt = (r: [number, number]) => `${r[0]}–${r[1]} s`;
+const pct = (s: number) => `${(s / max) * 100}%`;
+const rows = [
+  { label: 'before', range: before, cls: 'r-before' },
+  { label: 'after', range: after, cls: 'r-after' },
+];
+const ticks = Array.from({ length: max + 1 }, (_, i) => i);
+---
+
+<figure class="range reveal">
+  <div class="rows" role="img" aria-label={`Response time per answer. Before: ${fmt(before)}. After: ${fmt(after)}.`}>
+    {
+      rows.map((r) => (
+        <div class:list={['row', r.cls]}>
+          <span class="row-label label">{r.label}</span>
+          <span class="track">
+            {ticks.map((t) => (
+              <span class="grid-line" style={`left:${pct(t)}`} />
+            ))}
+            <span class="bar" style={`left:${pct(r.range[0])};width:${pct(r.range[1] - r.range[0])}`}>
+              {fmt(r.range)}
+            </span>
+          </span>
+        </div>
+      ))
+    }
+    <div class="row axis" aria-hidden="true">
+      <span />
+      <span class="track">
+        {ticks.map((t) => (
+          <span class="tick label" style={`left:${pct(t)}`}>
+            {t === max ? `${t} s` : t}
+          </span>
+        ))}
+      </span>
+    </div>
+  </div>
+  <slot />
+</figure>
+
+<style>
+  .range {
+    margin: 0;
+    padding: 1.3rem 1.4rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    align-self: start;
+  }
+  .rows {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .track {
+    position: relative;
+    height: 2.1rem;
+    margin-right: 0.9rem;
+  }
+  .axis .track {
+    height: 1rem;
+  }
+  .grid-line {
+    position: absolute;
+    top: -0.45rem;
+    bottom: -0.45rem;
+    width: 1px;
+    background: var(--line);
+  }
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .r-before .bar {
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .r-after .bar {
+    background: var(--accent);
+    color: #fff;
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+</style>

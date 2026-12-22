@@ -5,7 +5,7 @@ summary: A conversational waiter that answers menu questions and takes orders by
 date: Sep 2025
 sortDate: 2025-09-15
 context: Samsung PRISM hackathon · Team Biscuit, VIT Vellore
-order: 4
+order: 5
 cluster: agents
 glyph: graph
 skills: [python, llms, fine-tuning, multi-agent, langgraph, langchain, rag, chromadb, fastapi, streamlit, docker, prompt-engineering]

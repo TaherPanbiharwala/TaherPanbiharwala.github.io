@@ -14,6 +14,7 @@
     "format": "prettier --write .",
     "py:sync": "UV_CACHE_DIR=.tooling/uv-cache UV_PYTHON_DOWNLOADS=never uv sync --project tools",
     "data:ego": "UV_CACHE_DIR=.tooling/uv-cache UV_PYTHON_DOWNLOADS=never uv run --project tools python tools/prepare_egoannotate.py",
+    "data:xibotix": "UV_CACHE_DIR=.tooling/uv-cache UV_PYTHON_DOWNLOADS=never uv run --project tools python tools/prepare_xibotix.py",
     "sync:github": "node scripts/sync-github.ts"
   },
   "dependencies": {

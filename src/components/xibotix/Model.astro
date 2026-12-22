@@ -1,0 +1,53 @@
+---
+import { getEntry } from 'astro:content';
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import RangeCompare from './RangeCompare.astro';
+import { final, versions } from '@/data/xibotix/manoo';
+
+const role = await getEntry('experience', 'xibotix');
+const latency = role?.data.latency;
+if (!latency) throw new Error('src/content/experience/xibotix.md needs its latency field');
+---
+
+<Chapter
+  id="model"
+  n="05"
+  label="model"
+  title="Running it on a Mac"
+  lead="It took three versions to get answers fast enough for a conversation."
+>
+  <div class="reveal">
+    <Steps
+      steps={versions}
+      label="Three versions, oldest first"
+      caption="Along the way I also tried serving Gemma 2B with vLLM on the Mac."
+    />
+  </div>
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        The final model is <strong>{final.model}</strong>, stored as a {final.quant}. <strong>llama.cpp</strong> serves
+        it on the Mac with every layer on the M1’s GPU, behind the same kind of chat API that OpenAI’s clients use, so
+        the Python side only sends a request and reads the reply.
+      </p>
+      <p>
+        Each request holds the rules, the {final.topK} closest pairs and the question, inside a context window of
+        {final.context.toLocaleString('en-US')} tokens. For every answer the code prints three times: retrieval,
+        generation and the whole round trip.
+      </p>
+      <p>
+        The speed-up came from three changes: retrieval, so the model only reads a few short pairs; prompt work that
+        keeps answers to one sentence; and a 4-bit model running on the GPU.
+      </p>
+    </div>
+
+    <RangeCompare before={latency.before} after={latency.after} max={latency.max}>
+      <figcaption class="label mt-3 leading-relaxed">
+        Response time per answer, in my own timing during the internship. I didn’t keep the logs, so treat these as my
+        measurements, not a benchmark. The repo’s README gives about 1.5–4 s on an M1.
+      </figcaption>
+    </RangeCompare>
+  </div>
+</Chapter>

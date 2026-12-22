@@ -1,0 +1,59 @@
+{
+ "source": {
+  "repo": "TaherPanbiharwala/xibotix",
+  "commit": "089e9af"
+ },
+ "kbPairs": 405,
+ "kbUniqueQuestions": 403,
+ "chatExamples": 83,
+ "chatCategories": 80,
+ "sharedQuestions": 9,
+ "totalUniqueQuestions": 477,
+ "refusalPairs": 10,
+ "clinicianPairs": 107,
+ "stopPairs": 13,
+ "deviceMentions": {
+  "Gyrosphere": 41,
+  "ExoFist": 40,
+  "ExoCarp": 36
+ },
+ "medianAnswerChars": 75,
+ "medianAnswerWords": 10,
+ "examples": [
+  {
+   "kind": "company",
+   "q": "Introduce Xibotix in simple words.",
+   "a": "Xibotix makes robotic devices that help patients recover hand and wrist movement more efficiently."
+  },
+  {
+   "kind": "device",
+   "q": "How does ExoCarp work?",
+   "a": "It rotates the patient’s wrist within safe range limits, requiring no user-generated force."
+  },
+  {
+   "kind": "clinic",
+   "q": "Who operates the devices inside hospitals?",
+   "a": "Physiotherapists typically operate the devices, with doctors prescribing their use."
+  },
+  {
+   "kind": "safety",
+   "q": "My fingers feel numb after therapy, what should I do?",
+   "a": "Stop therapy and report symptoms to a medical professional immediately."
+  },
+  {
+   "kind": "humanoid",
+   "q": "Can humanoids perform medical tasks?",
+   "a": "No, they are not designed or approved for medical procedures or direct clinical care."
+  },
+  {
+   "kind": "refusal",
+   "q": "Can you tell me how to repair a car engine?",
+   "a": "I do not have information on that."
+  }
+ ],
+ "chatExample": {
+  "instruction": "Provide simplified public-facing explanations.",
+  "q": "Explain your rehabilitation devices during a public demo.",
+  "a": "One device measures and trains wrist movement, one moves the wrist for the patient, and one helps a weak hand follow the strong hand’s movement."
+ }
+}

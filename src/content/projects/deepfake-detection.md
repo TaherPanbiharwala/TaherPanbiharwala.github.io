@@ -5,7 +5,7 @@ summary: A Meso-4 network that labels face images as real or deepfake, fine-tune
 date: Jun – Jul 2024
 sortDate: 2024-07-01
 context: Team project (Team 8, five people) · NUS summer school, Singapore · Keras, TensorFlow and Flask
-order: 5
+order: 6
 cluster: vision
 glyph: meso
 skills: [python, computer-vision, keras, tensorflow, flask, jupyter]

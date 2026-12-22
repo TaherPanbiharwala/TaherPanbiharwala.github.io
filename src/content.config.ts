@@ -58,7 +58,7 @@ const projects = defineCollection({
     /** microsite = custom page with its own identity; standard = templated project page */
     tier: z.enum(['microsite', 'standard']).default('standard'),
     cluster,
-    glyph: z.enum(['hand', 'rrf', 'unfreeze', 'graph', 'meso', 'ik']),
+    glyph: z.enum(['hand', 'rrf', 'unfreeze', 'graph', 'meso', 'ik', 'voice']),
     skills: z.array(skill).min(1),
     /** Headline numbers; the first two make the result line under the project's summary. */
     metrics: z.array(metric).default([]),

@@ -1,0 +1,154 @@
+---
+import Icon from '@/components/site/Icon.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import ManooFace from './ManooFace.astro';
+import type { Project } from '@/lib/content';
+import retrieval from '@/data/xibotix/retrieval.json';
+import stats from '@/data/xibotix/stats.json';
+import { final } from '@/data/xibotix/manoo';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const code = d.links.find((l) => l.href.includes('github'));
+
+// A real question from the search explorer below and its closest written answer, word for word.
+const sample = retrieval.questions.find((q) => q.id === 'replace')!;
+const best = sample.matches[0];
+const pairs = Math.round(stats.totalUniqueQuestions / 10) * 10;
+
+const metrics = [
+  { value: `~${pairs}`, label: 'question-and-answer pairs in its knowledge' },
+  { value: String(final.topK), label: 'closest pairs handed to the model for each question' },
+  { value: '1.5–3 s', label: 'per answer in my own timing, down from 3–5 s' },
+  { value: '1.5B', label: 'parameters, 4-bit, running offline on an M1 Mac' },
+];
+---
+
+<header class="container-x pt-10 md:pt-14">
+  <a href="/projects" class="label link-u inline-flex items-center gap-1.5">
+    <Icon name="arrow-left" size={13} /> all projects
+  </a>
+
+  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div>
+      <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
+        {d.title}
+      </h1>
+      <p class="pitch mt-5">
+        A voice assistant for a humanoid robot,{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">running offline.</span>
+      </p>
+      <p class="lead mt-5">
+        Xibotix is a VIT TBI startup that builds hand and wrist rehabilitation devices. As an AI intern there, I built
+        the software that lets Manoo, its humanoid robot, answer questions about the company. Manoo listens, finds the
+        five closest of about {pairs} question-and-answer pairs, answers in a sentence or two with a small language
+        model running on a Mac, and speaks while its mouth moves. It answered visitors at IIT Bombay Techfest.
+      </p>
+      <p class="label mt-5 text-sm font-bold text-ink">{d.context} · {d.date}</p>
+      <div class="mt-7 flex flex-wrap gap-2">
+        {
+          code && (
+            <a href={code.href} class="btn btn-primary">
+              <Icon name="si:github" size={16} /> Code
+            </a>
+          )
+        }
+        <a href="#pipeline" class="btn btn-ghost">
+          <Icon name="arrow-down" size={16} /> How it works
+        </a>
+      </div>
+    </div>
+
+    <figure class="hero-fig">
+      <div class="hero-card">
+        <div class="hero-face">
+          <ManooFace open={0.2} />
+        </div>
+        <div class="bubbles">
+          <p class="bubble bubble-q">
+            <span class="label">visitor</span>
+            {sample.question}
+          </p>
+          <p class="bubble bubble-a">
+            <span class="label">closest pair in the knowledge base · {best.score.toFixed(2)}</span>
+            {best.a}
+          </p>
+        </div>
+      </div>
+      <figcaption class="label mt-3 leading-relaxed">
+        A question from the search explorer below and the closest written answer in Manoo’s knowledge base. The face
+        is a drawing, not a photo of the robot.
+      </figcaption>
+    </figure>
+  </div>
+
+  <section class="mt-14 md:mt-16" aria-label="Project in numbers">
+    <MetricGrid metrics={metrics} />
+  </section>
+</header>
+
+<style>
+  .pitch {
+    font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    max-width: 22ch;
+  }
+  .hero-fig {
+    margin: 0;
+  }
+  .hero-card {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.8fr) 1.2fr;
+    gap: 1.4rem;
+    align-items: center;
+    padding: 1.6rem 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 18px;
+    background: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+    box-shadow: 0 18px 40px -28px rgb(17 19 23 / 0.35);
+  }
+  .hero-face {
+    max-width: 12rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .bubbles {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .bubble {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    font-size: 0.98rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .bubble-q {
+    border-style: dashed;
+  }
+  .bubble-a {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+    background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+  }
+  @media (max-width: 520px) {
+    .hero-card {
+      grid-template-columns: 1fr;
+    }
+    .hero-face {
+      max-width: 8.5rem;
+    }
+  }
+</style>

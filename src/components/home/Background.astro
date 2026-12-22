@@ -13,6 +13,7 @@ const entries = [
     role: xibotix.data.role,
     org: xibotix.data.org,
     description: 'Offline RAG assistant for the humanoid robot Manoo',
+    href: '/projects/xibotix' as string | undefined,
     dates: `${xibotix.data.start} – ${xibotix.data.end}`,
   }] : []),
   ...['nus', 'utc'].flatMap((id) => {
@@ -24,6 +25,7 @@ const entries = [
       role: school.data.title,
       org: id === 'nus' ? 'NUS, Singapore' : 'UTC, France',
       description: id === 'nus' ? 'Deep learning and deepfake detection' : 'Picasso-inspired VR scene',
+      href: undefined as string | undefined,
       dates: 'Summer 2024',
     }] : [];
   }),
@@ -43,7 +45,7 @@ const entries = [
         <div class:list={['logo', entry.id]}><img src={entry.logo} alt={entry.alt} loading="lazy" /></div>
         <p class="role">{entry.role}</p>
         <h2>{entry.org}</h2>
-        <p>{entry.description}</p>
+        <p>{entry.href ? <a href={entry.href} class="text-link">{entry.description}</a> : entry.description}</p>
         <p class="dates">{entry.dates}</p>
       </article>
     ))}
