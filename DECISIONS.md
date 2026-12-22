@@ -11,7 +11,7 @@
 
 The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. The CompanyBrain revisions were merged into `main` as `ea620e1` and deployed successfully by [GitHub Actions run 50959279252](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io/actions/runs/50959279252). The live page is [CompanyBrain](https://taherpanbiharwala.github.io/projects/companybrain).
 
-GitHub Actions deploys the site when changes are pushed to `main`. This document records the latest deployed website state.
+GitHub Actions deploys the site when changes are pushed to `main`. This document records the latest deployed website state. Manoo, AI Waiter and Deepfake Detection were merged into `main` on Dec 21 and are live; the worktrees used to build them were removed the same day. This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -150,10 +150,11 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 121 decisions: 97 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 122 decisions: 98 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Keep `DECISIONS.md` and the Claude Doc in sync after all; the CompanyBrain revision records are copied into the doc and the closing note goes back to the sync wording | Your choice ("Keep both in sync"), after a Codex session had called the doc a historical copy | In force |
 | Dec 21 | Delete the `xibotix`, `ai-waiter`, `deepfake` and Codex worktrees now that everything is in `main`; stop the dev servers and the Playwright process running from them; keep the branches | Your instruction ("delete the worktrees now after pushing everything to main"; "Stop them and delete"; Codex: "Delete it too") | In force |
 | Dec 21 | Push the `xibotix` branch to GitHub, merge `xibotix`, `ai-waiter` and `deepfake` into `main`, and push `main`, which deploys all three pages | Your instructions ("push everything on github and merge to main"; "All three") | In force |
 | Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit"). Replaced the same day when you said to merge all three into `main` | Replaced |
@@ -285,7 +286,7 @@ The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter
 | Date | Change | Detail |
 | --- | --- | --- |
 | Dec 21 | Worktrees removed | `~/Desktop/xibotix`, `~/Desktop/ai-waiter`, `~/Desktop/deepfake` and `~/.codex/worktrees/company-brain/portfolio` deleted after checking every branch was fully merged into `main`; their dev servers (ports 4330, 4331, 4341) and a Playwright process were stopped first. The main folder's `.tooling` was untouched. No page changed |
-| Latest | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
+| Dec 21 | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
 | Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed and the three pages are live. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
 | Dec 21 | Manoo work committed | Committed on the `xibotix` branch with these records |
 | Dec 21 | Manoo (Xibotix) page built | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
@@ -456,4 +457,4 @@ This file and the Claude Doc (`4746cbfe-7723-4418-a7d5-e8040c1649b0`) hold the s
 - **Current state** and the **Change log** live-status line updated after every deploy.
 - The date at the top, which shows when both were last updated.
 
-The Claude Doc is a separate historical copy; do not assume it has been updated when this local file changes.
+You can edit either one directly or leave a comment on the Claude Doc; edits and comments are read at the start of the next session and copied to the other.
