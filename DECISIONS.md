@@ -106,6 +106,13 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - The evaluation chapter keeps the reported scores with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word.
 - Voice is described as planned, not built. Teammates are unnamed; the page credits the whole build to you.
 - Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, all six tracer tabs, the hero replay (and its reduced-motion fallback), `/projects` and `/resume` were checked in the browser.
+- Edited and pushed Dec 22; where this differs from the points above, this is what the page shows now:
+  - Six chapters: why, data, model, agents, guards, evaluate. The orders and What's next chapters are gone.
+  - The hero is text only, with a new tagline; the order replay, the "Solo build · Team Biscuit" line and the footnote on the scores are gone.
+  - The route tracer, dish-matching examples, proposal-vs-built table and sample conversation are gone. The tables left are the scenarios, the ten intents and the reported scores.
+  - The evaluation chapter keeps the reported scores and the table that says what each one compared.
+  - The four-step data diagram opens the data chapter, now called "Synthetic data generation".
+
 ### Deepfake Detection (built Dec 21, live)
 
 - Rebuilt as a guided-story microsite: a hero with a drawn face and tabs that show how much of it each of the network's four blocks sees, a clickable pipeline, and six chapters (why, data, model, training, results, next).
@@ -165,10 +172,17 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 137 decisions: 110 are in force and 27 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 144 decisions: 113 are in force and 31 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | Commit your AI Waiter edits with these records and push them to `main` | Your instruction ("commit everything, update decisions and push to github") | In force |
+| Dec 22 | Cut the AI Waiter page to six chapters (why, data, model, agents, guards, evaluate): the orders and What's next chapters come off | Your edits | In force |
+| Dec 22 | The AI Waiter hero is text only: "A restaurant assistant that takes orders through conversation", with no order replay; its label reads "Samsung PRISM hackathon", without "Solo build" or "Team Biscuit". Teammates stay unnamed, and the project row still says "Solo build" | Your edits | In force |
+| Dec 22 | The AI Waiter hero shows BLEU-4 84.45 and slot F1 1.00 marked "as reported", without the asterisks or footnote; the evaluation chapter keeps the score table, whose last column says what each score compared, without the longer explanation | Your edits | In force |
+| Dec 22 | Take the route tracer, the dish-matching examples, the proposal-vs-built table and the sample conversation off the AI Waiter page | Your edits | In force |
+| Dec 22 | Plainer AI Waiter headings: "Synthetic data generation", "Fine-tuning the model" and "Rules for ordering" | Your edits | In force |
+| Dec 22 | On the AI Waiter page, the four-step data diagram (scenario spec to structured record) opens the data chapter, right under its heading, instead of closing it | Your request | In force |
 | Dec 22 | Commit your latest Manoo edits with these records, then push them to `main` | Your instructions ("go through it update the decisions … and then commit everything"; "Push it") | In force |
 | Dec 22 | Take the retrieval explorer, with its 8 preset questions, and the worked example off the Manoo page; the retrieval chapter explains the search in text and four steps | Your edits | In force |
 | Dec 22 | The Manoo hero is text only: "An offline voice assistant for Manoo, a humanoid robot", with no drawn face, sample question or metrics; the drawn face stays in the voice demo | Your edits; makes clear that Manoo is the robot and the project is its voice assistant | In force |
@@ -205,14 +219,14 @@ There are 137 decisions: 110 are in force and 27 were later replaced. The standi
 | Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build an AI Waiter microsite like the other three, on branch `ai-waiter` in the worktree `~/Desktop/ai-waiter`: order-replay hero, clickable pipeline, eight chapters | Your request; it was on the deferred list | In force |
 | Dec 21 | Tables are allowed on the AI Waiter page; code and JSON still aren't | Your instruction ("here we can have tables") | In force |
-| Dec 21 | The fine-tuning scores (BLEU-4 84.45, slot F1 1.00, chrF, ROUGE, BERTScore, exact match) stay on the AI Waiter page with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word | Your choice ("keep them, with a note"). The sheet shows it in every row, including 42 rows where a repeated prompt has different references | In force |
+| Dec 21 | The fine-tuning scores (BLEU-4 84.45, slot F1 1.00, chrF, ROUGE, BERTScore, exact match) stay on the AI Waiter page with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word | Your choice ("keep them, with a note"). The sheet shows it in every row, including 42 rows where a repeated prompt has different references. Replaced on Dec 22 when you shortened the note; the score table still explains each one | Replaced |
 | Dec 21 | The web résumé and the AI Waiter project row keep the PDF's numbers (17,000 dialogues · 84.45 BLEU-4); the note lives on the project page | Follows your choice to keep the scores | In force |
 | Dec 21 | Voice is described as planned, not built; the thumbnail drawing's "asr" label becomes "chat" | Your choice; the repo has no Vosk or Piper code, only a one-line text-to-speech test | In force |
-| Dec 21 | Teammates stay unnamed ("Team Biscuit, a team of three"), and the page credits the whole build to you ("Solo build") | Your answer: you built the whole project and your teammates contributed nothing to it | In force |
+| Dec 21 | Teammates stay unnamed ("Team Biscuit, a team of three"), and the page credits the whole build to you ("Solo build") | Your answer: you built the whole project and your teammates contributed nothing to it. Replaced on Dec 22 when you took the credit line off the page's hero; teammates stay unnamed | Replaced |
 | Dec 21 | The AI Waiter "Demo video" link becomes "Model & data" (same Drive folder) | The folder's video folder is empty; it holds the dataset, the fine-tuned model and the evaluation sheet | In force |
 | Dec 21 | The AI Waiter page names the model Gemma-2-2B-IT; the web résumé keeps the PDF's "Gemma-2B-IT" | The Drive folder and the code both say Gemma 2 2B IT | In force |
-| Dec 21 | The AI Waiter hero replays a conversation re-created from the app's reply templates, ending in the last order the app logged (₹940, Nov 5, 2025), and says so | No recorded transcripts exist; `orders.json` holds the real orders | In force |
-| Dec 21 | The route tracer and the dish-matching examples are worked through from the code (the matching examples by running the repo's own functions on the real menu) and labelled that way | Shows real behaviour, including a tie and a wrong swap, without a running app | In force |
+| Dec 21 | The AI Waiter hero replays a conversation re-created from the app's reply templates, ending in the last order the app logged (₹940, Nov 5, 2025), and says so | No recorded transcripts exist; `orders.json` holds the real orders. Replaced on Dec 22 by the text-only hero | Replaced |
+| Dec 21 | The route tracer and the dish-matching examples are worked through from the code (the matching examples by running the repo's own functions on the real menu) and labelled that way | Shows real behaviour, including a tie and a wrong swap, without a running app. Replaced on Dec 22 when you removed both | Replaced |
 | Dec 21 | AI Waiter facts are pinned to the repo at `d299be0` and the Drive evaluation sheet (199 rows) | Same approach as the CompanyBrain and Plant Disease pages | In force |
 | Dec 21 | Push branch `deepfake` to GitHub; it isn't merged into `main` | Your instruction ("push the deepfake branch to GitHub"). Only pushes to `main` deploy. Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes"). Replaced the same day when you said to merge all three into `main` | Replaced |
@@ -311,10 +325,12 @@ There are 137 decisions: 110 are in force and 27 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push of the latest Manoo edits (`3d3cbb0`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 22 by the push of the AI Waiter edits (`20804ea`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | AI Waiter page shortened | Commit `20804ea`, pushed to `main` with these records. Six chapters instead of eight; removed the order replay, route tracer, dish-matching examples, proposal table, sample conversation, orders chapter, What's next chapter and the longer notes on the scores; new hero text and plainer headings. The Astro check and production build pass |
+| Dec 22 | AI Waiter data diagram moved | The four-step diagram now sits under the data chapter's heading, above the text and the scenarios table, in `src/components/ai-waiter/Data.astro` |
 | Dec 22 | Manoo page shortened again | Commit `3d3cbb0`, pushed to `main` with these records. The retrieval explorer and worked example are gone; model is now 04 and rules 05, titled "Guidelines for safe responses"; removed the "not tested guarantees" note, the greeting and pronunciation text and part of the timing note; "Python" is off the hero line; wider text and tighter chapter spacing, on this page only. The Astro check and production build pass |
 | Dec 22 | Plant Disease and Manoo pages simplified | Your commit `867ebce`, pushed and live ([GitHub Actions run 51133408881](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io/actions/runs/51133408881) passed). Manoo: text-only hero, no brief, knowledge cards or chat example, plainer device descriptions. Plant Disease: no comparison table in Why, larger "Test set" heading |
 | Dec 22 | Page edits pushed | The Plant Disease and Manoo edits below (`1245c22`), pushed to `main` with these records; the Astro check and production build passed first |
