@@ -9,9 +9,9 @@
 
 ## Current state
 
-The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed on Dec 21, when the `xibotix`, `ai-waiter` and `deepfake` branches were merged into `main` (`f5e1ae7`, then merge commits `e500da8` and `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed. Later commits that only touch this file also deploy but change nothing on the site.
+The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. The CompanyBrain revisions were merged into `main` as `ea620e1` and deployed successfully by [GitHub Actions run 50959279252](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io/actions/runs/50959279252). The live page is [CompanyBrain](https://taherpanbiharwala.github.io/projects/companybrain).
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). Three more microsites were built on Dec 21 in separate worktrees and merged into `main` the same day: Manoo (your Xibotix internship, branch `xibotix`), AI Waiter (branch `ai-waiter`) and Deepfake Detection (branch `deepfake`). All three are live. This file mirrors the Claude Doc; both are updated together.
+GitHub Actions deploys the site when changes are pushed to `main`. This document records the latest deployed website state; this documentation update is local until committed and pushed.
 
 | Item | Status |
 | --- | --- |
@@ -135,15 +135,18 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Photos: PlantVillage (CC BY-SA 3.0) and PlantDoc (CC BY 4.0), credited on the page; candidates with stock marks, watermarks, text overlays or wrong labels were rejected.
 - Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, both toggles and the photo loading were checked in the browser.
 
-### CompanyBrain walkthrough (rebuilt Dec 21, live)
+### CompanyBrain walkthrough (updated and deployed)
 
-- Rebuilt as a guided story like EgoAnnotate: a hero that replays a recorded answer, a clickable pipeline, and eight chapters (why, ingestion, search, permissions, answers, derived knowledge, evaluation, what's next).
-- Sources: the public CompanyBrain repo at `4806c07`, your earlier CompanyBrain session notes, and Ashwin Gopinath's five company-brain posts on the Sentra blog.
-- Visuals use real recorded answers from the repo's evaluation run on its fictional Northstar Robotics company, shown in a re-creation of the app's answer screen. The permissions toggle and the fact card are labelled illustrative.
-- The answers chapter has an explorer with all ten recorded answers; the two the automated check found imprecise (q4, q7) are marked with what they got wrong.
-- The evaluation chapter shows LongMemEval-S, MultiHop-RAG (all evidence in the top 8: 38.76%, plus the pre-registered tuning test that failed, so the baseline stayed) and the 10-question hand check, each with its caveats.
-- The Google Drive connector through Nango is described as designed, not built: the public repo has no Nango code. gbrain is credited only in the closing section, with a list of what you added.
-- Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, the toggle and all ten explorer entries were checked in the browser.
+- Built as a guided project story with a hero, clickable pipeline and seven chapters: why, ingestion, search, permissions, cited answers, derived knowledge and evaluation. The “What’s next” chapter and navigation entry were removed.
+- Hero: simplified the headline, removed the solo-project/date line and database security checks metric, and added median search time (3.6 s). The other headline figures cover retrieval and benchmark questions.
+- Why: reframed the motivation around exploring a company brain after reading Y Combinator’s Requests for Startups. Removed the memory-model illustration, Sentra links and disclaimer, and the first-versus-second-version section.
+- Ingestion: simplified the pipeline captions and copy while retaining 300-word passages, 50-word overlap, the embedding model and 1,536 dimensions, and the 30-day grace period. Removed the connector callout. The Google Drive connector was described as designed rather than built; do not infer the removed callout means it is implemented.
+- Search: connected the four weighted methods to the existing pipeline with simplified explanations. Added a weighted reciprocal rank fusion formula and worked example; `k = 60` and the similar-looking top-eight ranking are explicitly illustrative, not recorded project results. The actual project value of `k` has not been verified for this example. Simplified the combined scoring explanation and removed the multi-hop cap claim.
+- Permissions and answers: removed the joining explanation and the incorrect claim that the database snapshot was reviewed by hand; simplified the source-material and answer-warning explanations. Removed the ten-recorded-answers explorer from the page.
+- Derived knowledge: simplified its introduction and removed the graph-search benchmark and disabled-schedule paragraphs.
+- Evaluation: removed the MultiHop-RAG and tuning sections and renumbered the remaining sections. The LongMemEval-S results measure retrieval, not generated-answer accuracy. The ten-question section describes an automated answer check; the user removed the labels and note about the absence of human grading, so these results should not be described as human-graded or as a reliable accuracy estimate.
+- Worktree: `~/.codex/worktrees/company-brain/portfolio` on `codex/company-brain`. Its work was committed as `a21bdef`, merged into `main` as `ea620e1`, and deployed successfully by the run linked above. Astro checks and production builds passed for the branch and the merged site.
+- Source code and evaluation figures are under `src/components/companybrain/` and `src/data/companybrain/`; the repo data was transcribed from CompanyBrain commit `4806c07`.
 
 ---
 
@@ -282,6 +285,7 @@ The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Latest | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
 | Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed and the three pages are live. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
 | Dec 21 | Manoo work committed | Committed on the `xibotix` branch with these records |
 | Dec 21 | Manoo (Xibotix) page built | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
@@ -452,4 +456,4 @@ This file and the Claude Doc (`4746cbfe-7723-4418-a7d5-e8040c1649b0`) hold the s
 - **Current state** and the **Change log** live-status line updated after every deploy.
 - The date at the top, which shows when both were last updated.
 
-You can edit either one directly or leave a comment on the Claude Doc; edits and comments are read at the start of the next session and copied to the other.
+The Claude Doc is a separate historical copy; do not assume it has been updated when this local file changes.
