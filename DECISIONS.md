@@ -9,9 +9,9 @@
 
 ## Current state
 
-The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed on Dec 21, when the `xibotix`, `ai-waiter` and `deepfake` branches were merged into `main` (`f5e1ae7`, then merge commits `e500da8` and `1255833`) and pushed. Later commits that only touch this file also deploy but change nothing on the site.
+The portfolio includes dedicated walkthroughs for EgoAnnotate, CompanyBrain, Plant Disease, Manoo (Xibotix), AI Waiter and Deepfake Detection. GitHub Actions deploys the site when changes are pushed to `main`; the site was last changed on Dec 21, when the `xibotix`, `ai-waiter` and `deepfake` branches were merged into `main` (`f5e1ae7`, then merge commits `e500da8` and `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed. Later commits that only touch this file also deploy but change nothing on the site.
 
-Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). Three more microsites were built on Dec 21 in separate worktrees and merged into `main` the same day: Manoo (your Xibotix internship, branch `xibotix`), AI Waiter (branch `ai-waiter`) and Deepfake Detection (branch `deepfake`). This file mirrors the Claude Doc; both are updated together.
+Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). Three more microsites were built on Dec 21 in separate worktrees and merged into `main` the same day: Manoo (your Xibotix internship, branch `xibotix`), AI Waiter (branch `ai-waiter`) and Deepfake Detection (branch `deepfake`). All three are live. This file mirrors the Claude Doc; both are updated together.
 
 | Item | Status |
 | --- | --- |
@@ -149,7 +149,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 119 decisions: 96 are in force and 23 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 120 decisions: 96 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
@@ -181,6 +181,7 @@ There are 119 decisions: 96 are in force and 23 were later replaced. The standin
 | Dec 21 | The AI Waiter hero replays a conversation re-created from the app's reply templates, ending in the last order the app logged (₹940, Nov 5, 2025), and says so | No recorded transcripts exist; `orders.json` holds the real orders | In force |
 | Dec 21 | The route tracer and the dish-matching examples are worked through from the code (the matching examples by running the repo's own functions on the real menu) and labelled that way | Shows real behaviour, including a tie and a wrong swap, without a running app | In force |
 | Dec 21 | AI Waiter facts are pinned to the repo at `d299be0` and the Drive evaluation sheet (199 rows) | Same approach as the CompanyBrain and Plant Disease pages | In force |
+| Dec 21 | Push branch `deepfake` to GitHub; it isn't merged into `main` | Your instruction ("push the deepfake branch to GitHub"). Only pushes to `main` deploy. Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Deepfake Detection microsite like the others, on branch `deepfake` in the worktree `~/Desktop/deepfake`: drawn-face hero, clickable pipeline, six chapters | Your request | In force |
 | Dec 21 | The Deepfake page leads with 89.0% validation accuracy (1,958 of 2,200 faces). 94.43% appears once, as the training accuracy of the last epoch, with a line saying it was first reported as test accuracy. The Projects row and the NUS page follow | Your choice. The notebook's log shows what 94.43% is, and no test was run. Replaces the Dec 14 choice to show 94.43% test accuracy | In force |
@@ -281,7 +282,7 @@ The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter
 
 | Date | Change | Detail |
 | --- | --- | --- |
-| Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed; the three pages go live with that deploy. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
+| Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed and the three pages are live. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
 | Dec 21 | Manoo work committed | Committed on the `xibotix` branch with these records |
 | Dec 21 | Manoo (Xibotix) page built | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
 | Dec 21 | Links to the Manoo page | Manoo is 4th on Projects with a new voice thumbnail; the About row's Xibotix description and "Manoo" in the bio link to the page; the Projects page description mentions it |
