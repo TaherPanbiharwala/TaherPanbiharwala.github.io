@@ -31,7 +31,7 @@ const jobs = [
   id="model"
   n="03"
   label="model"
-  title="A small model, fine-tuned and packed to run locally"
+  title="Fine-tuning the model"
   lead={`${training.base} fine-tuned on the synthetic conversations, then shrunk to run on an ordinary machine.`}
 >
   <div class="ego-prose reveal">
@@ -69,11 +69,15 @@ const jobs = [
   </div>
   <p class="ego-callout reveal mt-8">
     <strong>Why JSON?</strong> Code can only act on an answer it can read. Ollama’s JSON mode makes the model return
-    valid JSON every time. Whether that JSON is right is a separate question, and the rules in chapter 05 handle it.
+    valid JSON every time. Whether that JSON is right is a separate question.
   </p>
 </Chapter>
 
 <style>
+  :global(#model.ego-chapter > .ego-prose),
+  :global(#model.ego-chapter > .reveal:first-child .lead) {
+    max-width: none;
+  }
   .jobs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,7 +1,6 @@
 ---
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
-import DataTable from '@/components/kit/DataTable.astro';
 import { menu } from '@/data/ai-waiter/facts';
 
 const steps = [
@@ -12,34 +11,14 @@ const steps = [
   { title: 'Guest says yes', sub: 'only then does it reach the kitchen', kind: 'output' as const },
 ];
 
-/**
- * Worked through by running the repo's own matching functions (nodes/ordering.py at d299be0) on menu.json, with no
- * menu list on screen, so the whole menu is the pool. Ties go to whichever dish the menu search returns first.
- */
-const examples = [
-  ['“garlic naans”', 'Garlic Naan · ₹85', 'Works. The plural is trimmed, then both words match.'],
-  ['“hot basil chicken”', 'Hot Basil Chicken Krapow · ₹450', 'Works. Every word matches; the extra word in the dish name costs a little.'],
-  ['“chicken tikka”', 'Chicken Tikka · ₹425', 'Works. An exact name beats Peri-Peri and Lasooni Chicken Tikka, which score lower.'],
-  [
-    '“butter chicken”',
-    'Lakkans Butter Chicken or Butter Chicken Kulcha',
-    'A tie: both score the same, so the dish the menu search lists first wins. The menu has no plain Butter Chicken.',
-  ],
-  [
-    '“garlic bread”',
-    'Garlic Naan · ₹85',
-    'Wrong. The menu has no garlic bread; half the words match and the garlic check passes, so a different dish goes in.',
-  ],
-  ['“rogan josh”', 'nothing', 'Dropped. The menu spells it “Roganjosh”, so no word matches.'],
-  ['“pizza”', 'nothing', 'Dropped. No dish shares a word, and the waiter asks again.'],
-];
+
 ---
 
 <Chapter
   id="guards"
   n="05"
   label="guards"
-  title="Rules around the model"
+  title="Rules for ordering"
   lead="The model reads what the guest asked for. Code decides what actually goes on the order."
 >
   <Steps steps={steps} label="What happens to a cart update" />
@@ -67,22 +46,11 @@ const examples = [
         step, so a bad turn can be followed step by step.
       </p>
       <p>
-        The matching is simple word overlap, and the table shows both sides of that. It handles plurals, partial names
+        The matching uses word overlap. It handles plurals, partial names
         and dishes the menu doesn’t have. It can’t tell two equally good matches apart, and it can swap in a different
         dish that shares a word.
       </p>
     </div>
   </div>
 
-  <div class="mt-12">
-    <DataTable
-      caption="What the matching does with a dish name"
-      columns={['The model returns', 'The cart gets', 'Why']}
-      rows={examples}
-      strong={[0, 1]}
-      ink={[2]}
-      minWidth="40rem"
-      note="Worked through by running the repo’s own matching code on the real menu, with no menu list on screen, so every dish is a candidate."
-    />
-  </div>
 </Chapter>

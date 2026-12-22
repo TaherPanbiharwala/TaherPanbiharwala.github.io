@@ -2,7 +2,7 @@
 import Chapter from '@/components/egoannotate/Chapter.astro';
 import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
 import DataTable from '@/components/kit/DataTable.astro';
-import { DRIVE, reported, sheet } from '@/data/ai-waiter/facts';
+import { reported } from '@/data/ai-waiter/facts';
 
 const byName = (s: string) => reported.find((r) => r.score === s)!;
 const cards = [
@@ -15,7 +15,7 @@ const cards = [
 
 <Chapter
   id="evaluate"
-  n="07"
+  n="06"
   label="evaluate"
   title="The scores, and what they compared"
   lead="The project reports high scores for the fine-tuned model. Looking at the evaluation behind them shows what they actually measure."
@@ -23,48 +23,8 @@ const cards = [
   <h4 class="eval-title reveal">As reported</h4>
   <p class="label mb-3 reveal">test set · the model’s output compared with the reference conversation and record</p>
   <ScoreCards cards={cards} label="Reported scores" />
-  <p class="ego-prose reveal mt-5">
-    The README also reports a slot F1 of 1.000 for the structured records and an exact match of 0.0, explained there
-    as the natural variety of language.
-  </p>
 
-  <div class="mt-12 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-    <div class="ego-prose reveal">
-      <h3 class="ego-h3">What the evaluation sheet shows</h3>
-      <p>
-        The evaluation sheet in the project’s <a href={DRIVE} target="_blank" rel="noopener">Drive folder</a> has
-        {sheet.rows} test conversations. Each row holds the reference conversation, the output that was scored, and
-        the scores.
-      </p>
-      <p>
-        In <strong>all {sheet.rows} rows</strong>, the scored output is the prompt followed by the reference
-        conversation, word for word. That includes {sheet.repeatedPromptRows} rows where the same prompt appears more
-        than once ({sheet.repeatedPrompts} prompts in all) with a different reference each time. A model that only
-        sees the prompt can’t write each of those different conversations exactly, so the scored text can’t be the
-        model’s own writing. The structured records are identical to the reference records in all {sheet.rows} rows
-        too.
-      </p>
-      <p>
-        The numbers line up with that. On average the reference is {sheet.referenceShare} of the scored output
-        ({sheet.avgReferenceChars} of {sheet.avgOutputChars} characters), and the extra 15% is the prompt. A score that
-        rewards overlap but penalises extra text lands near 85 (BLEU-4: 84.45); one that mostly rewards covering the
-        reference lands near 96 (chrF: 96.34). Exact match is 0 because the prompt sits in front of every output.
-      </p>
-    </div>
-    <div class="ego-callout reveal self-start" style="--d:80ms">
-      <p>
-        <strong>What this means:</strong> the scores measure how much of the scored text is the reference
-        conversation, not how well the fine-tuned model writes one. The likeliest cause is that the evaluation scored
-        the training text, prompt and answer together, instead of what the model generated from the prompt alone.
-      </p>
-      <p class="mt-3">
-        I’ve kept the numbers on this page because they are what the project reported, with this note beside them. The
-        app’s behaviour in chapters 04 to 06 doesn’t depend on them.
-      </p>
-    </div>
-  </div>
-
-  <div class="mt-12">
+  <div class="mt-8">
     <DataTable
       caption="Every reported score, and what it compared here"
       columns={['Score', 'Reported', 'What it measures', 'What it compared here']}
@@ -75,17 +35,14 @@ const cards = [
     />
   </div>
 
-  <div class="mt-12 ego-prose reveal">
-    <h3 class="ego-h3">What a real test looks like</h3>
-    <p>
-      Give the model only the prompt for each held-out scenario, keep just the text it generates, and compare that with
-      the reference. Score the structured record field by field, separately from the conversation. Then test the app
-      itself: a set of scripted guest conversations, each checked for the order that should come out at the end.
-    </p>
-  </div>
 </Chapter>
 
 <style>
+  :global(#evaluate.ego-chapter > .reveal:first-child .lead) {
+    max-width: none;
+  }
+  :global(#evaluate.ego-chapter) { min-height: 0; }
+  :global(#evaluate.ego-chapter > .reveal:first-child) { margin-bottom: 2rem; }
   .eval-title {
     font-size: 1.25rem;
     font-weight: 600;

@@ -1,7 +1,6 @@
 ---
 import Icon from '@/components/site/Icon.astro';
 import MetricGrid from '@/components/kit/MetricGrid.astro';
-import OrderReplay from './OrderReplay.astro';
 import type { Project } from '@/lib/content';
 import { training } from '@/data/ai-waiter/facts';
 
@@ -14,8 +13,8 @@ const code = d.links.find((l) => l.href.includes('github'));
 const metrics = [
   { value: training.conversations, label: 'synthetic training conversations' },
   { value: String(training.scenarios), label: 'restaurant scenarios' },
-  { value: '84.45*', label: 'BLEU-4, as reported' },
-  { value: '1.00*', label: 'slot F1, as reported' },
+  { value: '84.45', label: 'BLEU-4, as reported' },
+  { value: '1.00', label: 'slot F1, as reported' },
 ];
 ---
 
@@ -24,23 +23,22 @@ const metrics = [
     <Icon name="arrow-left" size={13} /> all projects
   </a>
 
-  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+  <div class="mt-8 max-w-6xl">
     <div>
       <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
         {d.title}
       </h1>
       <p class="pitch mt-5">
-        From a guest’s message to{' '}
-        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">an order the kitchen can read.</span>
+        A restaurant assistant that takes orders{' '}
+        <span class="serif-accent text-[1.08em]" style="color: var(--accent)">through conversation.</span>
       </p>
-      <p class="lead mt-5">
-        AI Waiter is a chat assistant for restaurants. It answers from the real menu, takes and changes orders, asks the
-        guest to confirm, sends the order to the kitchen, then splits the bill and takes payment. A LangGraph router
-        passes each message to the right step, and a Gemma-2-2B model I fine-tuned on {training.conversations} synthetic
-        restaurant conversations reads what the guest wants.
+      <p class="lead hero-lead mt-5">
+        AI Waiter helps restaurant guests explore the menu, place or change an order, and manage their bill through
+        chat. I built a system that directs each message to the appropriate step and fine-tuned a Gemma-2-2B model on
+        {training.conversations} synthetic restaurant conversations to understand what guests want.
       </p>
       <p class="label mt-5 text-sm font-bold text-ink">
-        Solo build · Team Biscuit’s entry, Samsung PRISM hackathon · {d.date}
+        Samsung PRISM hackathon · {d.date}
       </p>
       <div class="mt-7 flex flex-wrap gap-2">
         {
@@ -50,37 +48,27 @@ const metrics = [
             </a>
           )
         }
-        <a href="#agents" class="btn btn-ghost">
-          <Icon name="arrow-down" size={16} /> How it routes
-        </a>
         <a href="#evaluate" class="btn btn-ghost">
           <Icon name="chart-bar" size={16} /> Results
         </a>
       </div>
     </div>
-    <OrderReplay />
   </div>
 
   <section class="mt-14 md:mt-16" aria-label="Project results">
     <MetricGrid metrics={metrics} />
-    <p class="footnote label mt-4">
-      * Reported by the project’s evaluation. In that evaluation every saved output contained its reference conversation
-      word for word, so these two scores measure overlap with the reference text, not the model’s own writing.
-      <a href="#evaluate" class="text-link">What the scores compared</a>
-    </p>
   </section>
 </header>
 
 <style>
+  .hero-lead {
+    max-width: 74ch;
+  }
   .pitch {
     font-size: clamp(1.45rem, 2.6vw, 2.1rem);
     line-height: 1.2;
     letter-spacing: -0.025em;
     color: var(--ink);
-    max-width: 22ch;
-  }
-  .footnote {
-    max-width: 78ch;
-    line-height: 1.6;
+    max-width: 28ch;
   }
 </style>

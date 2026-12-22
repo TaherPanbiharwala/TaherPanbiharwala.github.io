@@ -3,7 +3,6 @@ import Chapter from '@/components/egoannotate/Chapter.astro';
 import Steps from '@/components/egoannotate/Steps.astro';
 import DataTable from '@/components/kit/DataTable.astro';
 import { scenarioFamilies, sheet, training } from '@/data/ai-waiter/facts';
-import { example } from '@/data/ai-waiter/dialogue';
 
 const steps = [
   { title: 'Scenario spec', sub: 'situation · party size · tone · details to pin down', kind: 'input' as const },
@@ -17,10 +16,12 @@ const steps = [
   id="data"
   n="02"
   label="data"
-  title="17,000 conversations, written by a bigger model"
-  lead="To teach a small model how restaurant conversations go, I had a large one write thousands of them."
+  title="Synthetic data generation"
+  lead="A larger language model generated 17,000 conversations covering different restaurant scenarios."
 >
-  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+  <Steps steps={steps} label="How one training example is made" />
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
     <div class="ego-prose reveal">
       <p>
         I generated <strong>{training.conversations} conversations</strong> between a waiter and a guest with
@@ -33,151 +34,20 @@ const steps = [
         <strong>structured record</strong> of the details it settled. The whole dataset is a
         {training.datasetSize} file, split into training, validation and test sets.
       </p>
-      <p>
-        Synthetic data was the only way to get thousands of varied conversations in hackathon time. The cost is that
-        every conversation sounds like {training.writer}, not like real guests.
-      </p>
     </div>
     <div class="reveal self-start" style="--d:80ms">
       <DataTable
         caption={`The scenarios, by stage of the meal`}
         columns={['Stage', 'Scenarios']}
-        rows={scenarioFamilies.map((f) => [f.family, f.scenarios.join(', ')])}
+        rows={scenarioFamilies.map((f) => [f.family, f.scenarios.filter((scenario) => scenario !== 'to-go box').join(', ')])}
         minWidth="24rem"
-        note={`${sheet.scenarioTypes} of the ${training.scenarios} scenarios appear in the ${sheet.rows}-conversation test sample; these are those ${sheet.scenarioTypes}.`}
       />
     </div>
   </div>
-
-  <div class="mt-12">
-    <Steps steps={steps} label="How one training example is made" />
-  </div>
-
-  <figure class="example ego-card reveal mt-12" aria-label="One conversation from the test set">
-    <div class="ex-head">
-      <p class="label">one conversation from the test set · {example.scenario}</p>
-    </div>
-    <div class="ex-grid">
-      <div class="ex-spec">
-        <p class="ex-title">The spec it started from</p>
-        <dl>
-          {
-            example.spec.map((s) => (
-              <div>
-                <dt>{s.k}</dt>
-                <dd>{s.v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-      <ol class="ex-turns">
-        {
-          example.turns.map((t) => (
-            <li class:list={['turn', `turn-${t.who}`]}>
-              <span class="turn-who">{t.who}</span>
-              <span class="turn-text">{t.text}</span>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="ex-spec ex-record">
-        <p class="ex-title">The record it ended with</p>
-        <dl>
-          {
-            example.record.map((s) => (
-              <div>
-                <dt>{s.k}</dt>
-                <dd>{s.v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </div>
-    <figcaption class="label ex-caption">
-      Written by {training.writer}, like the whole dataset, so the $50 is the model’s own invention. Taken from the
-      project’s evaluation sheet.
-    </figcaption>
-  </figure>
 </Chapter>
 
 <style>
-  .example {
-    padding: 1.2rem 1.3rem 1.3rem;
-  }
-  .ex-grid {
-    display: grid;
-    grid-template-columns: 13rem minmax(0, 1fr) 13rem;
-    gap: 1.6rem;
-    margin-top: 0.9rem;
-  }
-  .ex-title {
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    color: var(--ink);
-    font-size: 0.92rem;
-  }
-  .ex-spec div {
-    padding: 0.45rem 0;
-    border-top: 1px solid var(--line);
-  }
-  .ex-spec dt {
-    font: 500 0.68rem var(--font-mono);
-    color: var(--ink-3);
-    letter-spacing: 0.02em;
-  }
-  .ex-spec dd {
-    margin-top: 0.1rem;
-    font-size: 0.9rem;
-    color: var(--ink);
-  }
-  .ex-record dd {
-    color: var(--accent);
-    font-weight: 560;
-  }
-  .ex-turns {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-  .turn {
-    display: grid;
-    grid-template-columns: 3.6rem minmax(0, 1fr);
-    gap: 0.6rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-  .turn-who {
-    padding-top: 0.15rem;
-    font: 500 0.66rem var(--font-mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-  .turn-waiter .turn-who {
-    color: var(--accent);
-  }
-  .turn-text {
-    color: var(--ink-2);
-  }
-  .ex-caption {
-    display: block;
-    margin-top: 1rem;
-    line-height: 1.6;
-  }
-  @media (max-width: 1000px) {
-    .ex-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .ex-turns {
-      grid-column: 1 / -1;
-      order: 3;
-    }
-  }
-  @media (max-width: 560px) {
-    .ex-grid {
-      grid-template-columns: 1fr;
-    }
+  :global(#data.ego-chapter) {
+    min-height: 0;
   }
 </style>

@@ -1,7 +1,7 @@
 ---
 /**
- * AI Waiter microsite, built like the Plant Disease and CompanyBrain ones: a hero that replays an order conversation,
- * a clickable pipeline and eight chapters. Facts live in src/data/ai-waiter/ (transcribed from the Waiter-chatbot
+ * AI Waiter microsite, built like the Plant Disease and CompanyBrain ones: a hero, a clickable pipeline and six
+ * chapters. Facts live in src/data/ai-waiter/ (transcribed from the Waiter-chatbot
  * repo at d299be0 and the project's Drive folder). The project rows and the résumé still read
  * src/content/projects/ai-waiter.md.
  */
@@ -13,9 +13,7 @@ import Data from '@/components/ai-waiter/Data.astro';
 import Model from '@/components/ai-waiter/Model.astro';
 import Agents from '@/components/ai-waiter/Agents.astro';
 import Guards from '@/components/ai-waiter/Guards.astro';
-import Orders from '@/components/ai-waiter/Orders.astro';
 import Evaluate from '@/components/ai-waiter/Evaluate.astro';
-import Next from '@/components/ai-waiter/Next.astro';
 import Icon from '@/components/site/Icon.astro';
 import { getProjects, projectHref } from '@/lib/content';
 import { REPO } from '@/data/ai-waiter/facts';
@@ -34,9 +32,7 @@ const chapters = [
   { id: 'model', n: '03', label: 'model' },
   { id: 'agents', n: '04', label: 'agents' },
   { id: 'guards', n: '05', label: 'guards' },
-  { id: 'orders', n: '06', label: 'orders' },
-  { id: 'evaluate', n: '07', label: 'evaluate' },
-  { id: 'next', n: '08', label: 'next' },
+  { id: 'evaluate', n: '06', label: 'evaluate' },
 ];
 
 const codeLd = {
@@ -58,9 +54,7 @@ const codeLd = {
   <Model />
   <Agents />
   <Guards />
-  <Orders />
   <Evaluate />
-  <Next />
 
   <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
     {
