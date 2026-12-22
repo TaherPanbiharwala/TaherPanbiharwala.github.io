@@ -95,6 +95,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Plant Disease: simplified the hero, pipeline, dataset, baseline and training presentation; combined model and training into one chapter; removed selected comparison diagrams, result captions and excess spacing. The test and validation figures remain separately labelled.
 - Manoo: clarified that Manoo is the humanoid and the project is its offline voice assistant; removed the hero illustration and metrics, the brief, selected knowledge-base examples and cards, and the future-work cards. Reworded the device descriptions and retained code and credits.
 - These changes were checked with Astro and a production build before committing. Verify the latest GitHub Actions run for deployment status.
+- Later on Dec 22 (not pushed yet), Manoo: removed the retrieval explorer and its worked example; moved the model chapter ahead of the rules, now "Guidelines for safe responses"; removed the note that the rules are not tested guarantees, the greeting and pronunciation details and part of the timing note; widened the text and tightened the chapter spacing.
 
 ### AI Waiter (built Dec 21, live)
 
@@ -129,6 +130,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Numbers follow the repo: about 480 Q&A pairs (405 indexed + 83 chat examples, 477 different questions), Gemma 2B → Qwen 2.5 3B → Qwen 2.5 1.5B. The 3–5 s → 1.5–3 s chart is marked as your own timing, with the README's 1.5–4 s noted.
 - A lip-sync demo plays the repo's 2.8 s voice clip while a drawn face, a 0–180 servo dial and a loudness strip follow the code's own loudness mapping (peak 55 of 180).
 - Astro check and the production build pass; desktop and mobile (375) layouts, all pipeline links, the explorer (click and arrow keys) and the voice demo (including reduced motion) were checked in the browser.
+- Changed since: the hero's drawn face and sample question, and the retrieval explorer, came off on Dec 22 (see Recent Plant Disease and Manoo edits), and the chapters now run why, knowledge, retrieval, model, rules, voice, code.
 - Edited Dec 21, pushed Dec 22: What's next is now "Code and credits" (tab "07 code"), with the GitHub card and the credits only; the idea cards and the intro line are gone.
 
 ### Plant Disease (rebuilt Dec 21, live)
@@ -163,10 +165,16 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 131 decisions: 106 are in force and 25 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 137 decisions: 110 are in force and 27 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | Commit your latest Manoo edits with these records; pushing them waits for your word | Your instruction ("go through it update the decisions … and then commit everything") | In force |
+| Dec 22 | Take the retrieval explorer, with its 8 preset questions, and the worked example off the Manoo page; the retrieval chapter explains the search in text and four steps | Your edits | In force |
+| Dec 22 | The Manoo hero is text only: "An offline voice assistant for Manoo, a humanoid robot", with no drawn face, sample question or metrics; the drawn face stays in the voice demo | Your edits; makes clear that Manoo is the robot and the project is its voice assistant | In force |
+| Dec 22 | On the Manoo page, the model chapter (04) comes before the rules (05), which are now titled "Guidelines for safe responses"; the note that the rules are instructions, not tested guarantees, comes off | Your edits | In force |
+| Dec 22 | Shorten the other Manoo chapters: no brief, knowledge cards or chat example, no greeting, pronunciation or emotion-label details, and a shorter note under the timing chart, which still says it is your own timing; wider text and tighter spacing | Your edits | In force |
+| Dec 22 | Take the lab-vs-field comparison table off the Plant Disease Why chapter and enlarge the "Test set" heading in Results | Your edits | In force |
 | Dec 22 | Commit all local changes, update these records and push to `main`, which deploys the site | Your instruction ("commit everything i have changes update decisions and push to github") | In force |
 | Dec 21 | Cut the Plant Disease page to six chapters: training moves inside the model chapter, now "Fine-tuning MobileNetV2" (tab "04 fine-tuning"), and results and code become 05 and 06; the phase toggle, the 30-epoch chart and the parameter counts come off | Your edits | In force |
 | Dec 21 | +148% stays as a Plant Disease headline metric, without the note on keyword matching or the five matching examples | Your edits | In force |
@@ -182,10 +190,10 @@ There are 131 decisions: 106 are in force and 25 were later replaced. The standi
 | Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice | In force |
 | Dec 21 | Work on the `xibotix` branch in the worktree `~/Desktop/xibotix`; nothing is committed until you say | Your instruction. Replaced the same day when you said to commit | Replaced |
-| Dec 21 | The Manoo page shows real retrieval only: the top 5 matches for 8 preset questions, re-computed with the robot's embedding model, and the closest written answer, labelled as not generated | Your choice; the repo has no recorded answers or timing logs | In force |
+| Dec 21 | The Manoo page shows real retrieval only: the top 5 matches for 8 preset questions, re-computed with the robot's embedding model, and the closest written answer, labelled as not generated | Your choice; the repo has no recorded answers or timing logs. Replaced on Dec 22 when you removed the explorer | Replaced |
 | Dec 21 | The Manoo page uses the repo's counts and models (about 480 Q&A pairs; Gemma 2B, Qwen 2.5 3B, Qwen 2.5 1.5B); "3–5 s → 1.5–3 s" stays, marked as your own timing; the web résumé keeps the PDF's bullets | Your choice; the PDF says "500+ conversations" and "LLaMA variants", which the repo doesn't show | In force |
 | Dec 21 | The page credits you with the whole system, including the voice loop and the face streaming | Your answer | In force |
-| Dec 21 | You'll provide photos or video of Manoo, and anyone visible may appear; until then the hero uses a drawn robot face | Your choice | In force |
+| Dec 21 | You'll provide photos or video of Manoo, and anyone visible may appear; until then the hero uses a drawn robot face | Your choice. Replaced on Dec 22 by the text-only hero; adding photos is still an open item | Replaced |
 | Dec 21 | The repo's 2.8 s `sample.wav` (Manoo's Piper voice) drives a lip-sync demo using the code's own loudness-to-0–180 mapping; credited under CC BY-NC-SA 4.0, the RyanSpeech dataset's licence | Your answer; the voice's model card gives that licence | In force |
 | Dec 21 | "Zaaybawtix" and the Devanagari names are explained as pronunciation fixes, without naming the founders | Your answer | In force |
 | Dec 21 | No founder names or grant amounts on the Manoo page; the data script fails if a preset's matches contain them | Default; tell me to change it | In force |
@@ -303,10 +311,12 @@ There are 131 decisions: 106 are in force and 25 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push with the Plant Disease and Manoo edits (`1245c22`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 22 by your push of `867ebce`; later commits that only touch this file don't change it. Everything below is live, except rows marked “not pushed yet”. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | Manoo page shortened again (not pushed yet) | The retrieval explorer and worked example are gone; model is now 04 and rules 05, titled "Guidelines for safe responses"; removed the "not tested guarantees" note, the greeting and pronunciation text and part of the timing note; "Python" is off the hero line; wider text and tighter chapter spacing, on this page only. The Astro check and production build pass |
+| Dec 22 | Plant Disease and Manoo pages simplified | Your commit `867ebce`, pushed and live ([GitHub Actions run 51133408881](https://github.com/TaherPanbiharwala/TaherPanbiharwala.github.io/actions/runs/51133408881) passed). Manoo: text-only hero, no brief, knowledge cards or chat example, plainer device descriptions. Plant Disease: no comparison table in Why, larger "Test set" heading |
 | Dec 22 | Page edits pushed | The Plant Disease and Manoo edits below (`1245c22`), pushed to `main` with these records; the Astro check and production build passed first |
 | Dec 21 | Plant Disease page shortened | Six chapters instead of seven, with training inside "Fine-tuning MobileNetV2"; removed the phase toggle, the 30-epoch chart, the parameter counts, the keyword-matching note and examples, the F1 lines under the photo pairs and the text under the result cards; new hero text and a four-step pipeline |
 | Dec 21 | Manoo What's next chapter cut down | Now "Code and credits" (tab "07 code"): the idea cards and intro line are gone, and the card is more compact |
