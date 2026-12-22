@@ -1,0 +1,67 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import MetricGrid from '@/components/kit/MetricGrid.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import DataTable from '@/components/kit/DataTable.astro';
+import { orders, orderDate, orderStats, rupees, topDishes } from '@/data/ai-waiter/orders';
+
+const metrics = [
+  { value: String(orderStats.count), label: 'orders logged' },
+  { value: String(orderStats.portions), label: 'portions ordered' },
+  { value: String(orderStats.dishes), label: 'different dishes' },
+  { value: rupees(orderStats.maxTotal), label: `largest order (smallest: ${rupees(orderStats.minTotal)})` },
+];
+const latest = [...orders]
+  .reverse()
+  .slice(0, 8)
+  .map((o) => [
+    orderDate(o),
+    o.channel === 'cli' ? 'command line' : 'web app',
+    o.items.map((l) => `${l.qty} × ${l.name}`).join(', '),
+    rupees(o.total),
+  ]);
+---
+
+<Chapter
+  id="orders"
+  n="06"
+  label="orders"
+  title="What it actually ordered"
+  lead={`The app writes every confirmed order to a file. That file holds ${orderStats.count} orders, placed between ${orderStats.first} and ${orderStats.last}.`}
+>
+  <MetricGrid metrics={metrics} />
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        These are test orders I placed while building, {orderStats.cli} from the command line and
+        {orderStats.streamlit} from the Streamlit web app. No real guests used it.
+      </p>
+      <p>
+        I checked every line against the menu: each dish exists, each price is the menu’s price, and every total adds
+        up. That is the main promise of chapter 05, met on everything the app logged.
+      </p>
+      <p>
+        Garlic Naan tops the list, and one test order alone asked for thirteen. Chicken Tikka comes second; two of them
+        (₹850) is the most common order in the file.
+      </p>
+    </div>
+    <BarChart
+      title="Most-ordered dishes"
+      subtitle="portions across all logged orders"
+      rows={topDishes.slice(0, 8).map((d) => ({ label: d.name, value: d.qty, display: String(d.qty) }))}
+    />
+  </div>
+
+  <div class="mt-12">
+    <DataTable
+      caption="The latest eight orders"
+      columns={['Date', 'From', 'Order', 'Total']}
+      rows={latest}
+      strong={[3]}
+      ink={[2]}
+      minWidth="38rem"
+      note="Dates are in UTC, the time zone of the app’s timestamps."
+    />
+  </div>
+</Chapter>

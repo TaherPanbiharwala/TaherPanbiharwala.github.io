@@ -1,0 +1,130 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import DataTable from '@/components/kit/DataTable.astro';
+import RouteTracer from './RouteTracer.astro';
+import { intents } from '@/data/ai-waiter/routes';
+
+const managers = [
+  {
+    name: 'Ordering manager',
+    workers: ['Menu lookup', 'Take order', 'Confirm order', 'Small talk'],
+  },
+  {
+    name: 'Payment manager',
+    workers: ['Bill', 'Split bill', 'Payment', 'Feedback'],
+  },
+];
+---
+
+<Chapter
+  id="agents"
+  n="04"
+  label="agents"
+  title="One router, two managers"
+  lead="Every message goes through the same graph: a router works out what the guest wants and hands the message to the manager for that part of the meal."
+>
+  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        The waiter is a <strong>LangGraph</strong> graph. The <strong>router</strong> labels each message with one of ten
+        intents and passes it to one of two managers, each a small graph of its own. The manager picks a worker, the
+        worker replies, and the turn ends. Between messages the conversation’s state, the cart, the stage it’s at and the
+        last order, is saved in Redis.
+      </p>
+      <p>
+        The router asks the model first, then applies <strong>fixed rules that override it</strong>. Menu words always
+        mean a menu lookup. “Bill”, “split”, “pay” and “feedback” always mean those steps. A bare number means the number
+        of people while splitting, or menu picks while ordering. “Yes” and “no” mean confirm or pay depending on what the
+        waiter just asked.
+      </p>
+      <p>
+        The rules pin down the words that matter most, so for those the model’s label doesn’t count. Everything else,
+        such as “add 2 chicken tikka”, follows the model.
+      </p>
+    </div>
+    <div class="managers reveal self-start" style="--d:80ms" aria-label="The two managers and their workers">
+      <p class="mgr-router">Router <span class="label">10 intents · model + rules</span></p>
+      <div class="mgr-grid">
+        {
+          managers.map((m) => (
+            <div class="mgr ego-card">
+              <p class="mgr-name">{m.name}</p>
+              <ul>
+                {m.workers.map((w) => (
+                  <li>{w}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+      <p class="label mt-3 leading-relaxed">Each worker replies and ends the turn.</p>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <DataTable
+      caption="The ten intents"
+      columns={['What the guest wants', 'For example', 'Where it goes']}
+      rows={intents.map((i) => [i.intent, i.example, i.step])}
+      minWidth="36rem"
+      note="The small-talk worker sits under ordering, but the router never sends small talk there: the turn ends and the app falls back to a stock greeting or its last reply. Exit words (“bye”, “quit”) end the turn before the model is asked."
+    />
+  </div>
+
+  <h3 class="ego-h3 mt-14 reveal">Follow a message through the graph</h3>
+  <p class="ego-prose reveal mt-3 mb-6">
+    Six messages from one table, in order. Pick one to see who decided where it goes and what the waiter says back.
+  </p>
+  <RouteTracer />
+</Chapter>
+
+<style>
+  .managers {
+    padding: 1.2rem 1.3rem 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  .mgr-router {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .mgr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+    position: relative;
+  }
+  .mgr {
+    padding: 0.8rem 0.9rem;
+  }
+  .mgr-name {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .mgr ul {
+    margin-top: 0.45rem;
+  }
+  .mgr li {
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 420px) {
+    .mgr-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

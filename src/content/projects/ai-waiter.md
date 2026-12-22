@@ -1,14 +1,15 @@
 ---
 title: AI Waiter
+tier: microsite
 kicker: Multi-agent restaurant assistant
-summary: A conversational waiter that answers menu questions and takes orders by voice or chat — a fine-tuned Gemma-2B behind a hierarchical LangGraph workflow, with RAG over the menu and guaranteed JSON orders.
+summary: A restaurant chat assistant that answers from the real menu, takes and confirms orders and splits the bill — a LangGraph router with two managers, menu search with ChromaDB, and a Gemma-2-2B model fine-tuned on 17,000 synthetic conversations. Every order holds only real menu dishes at menu prices.
 date: Sep 2025
 sortDate: 2025-09-15
-context: Samsung PRISM hackathon · Team Biscuit, VIT Vellore
+context: Solo build · Team Biscuit, Samsung PRISM hackathon
 order: 5
 cluster: agents
 glyph: graph
-skills: [python, llms, fine-tuning, multi-agent, langgraph, langchain, rag, chromadb, fastapi, streamlit, docker, prompt-engineering]
+skills: [python, llms, fine-tuning, transformers, multi-agent, langgraph, langchain, rag, chromadb, pydantic, fastapi, streamlit, docker, prompt-engineering]
 metrics:
   - { value: '17,000', label: synthetic dialogues }
   - { value: '84.45', label: BLEU-4 }
@@ -17,26 +18,35 @@ metrics:
 links:
   - { label: Code, href: 'https://github.com/TaherPanbiharwala/Waiter-chatbot', icon: 'si:github' }
   - {
-      label: Demo video,
+      label: Model & data,
       href: 'https://drive.google.com/drive/folders/1WTXjrST7-KWTxu8nUN0A-owtKpENCHNH?usp=sharing',
-      icon: 'video',
+      icon: 'database',
     }
+# The clickable pipeline at the top of the microsite (src/components/ai-waiter/PipelineOverview.astro).
 diagram:
-  caption: LangGraph keeps conversation state and enforces JSON-compliant orders; menu answers are grounded with retrieval.
+  caption: A router reads each message and hands it to the ordering or payment manager; every dish is matched to the menu before it reaches the kitchen.
   columns: 4
   nodes:
-    - { id: guest, label: Guest, sub: voice or chat · Streamlit, col: 0, row: 0, kind: input }
-    - { id: voice, label: Vosk ASR · Piper TTS, sub: speech in, speech out, col: 1, row: 0 }
-    - { id: graph, label: LangGraph orchestrator, sub: state · routing · JSON checks, col: 2, row: 0 }
-    - { id: order, label: Structured order, sub: JSON for the POS, col: 3, row: 0, kind: output }
-    - { id: menu, label: Menu RAG, sub: ChromaDB + sentence embeddings, col: 1, row: 1, kind: store }
-    - { id: llm, label: Gemma-2-2B (fine-tuned), sub: 17k dialogues · served by Ollama, col: 2, row: 1 }
+    - { id: data, label: Synthetic conversations, sub: '17,000 · LLaMA 3.3', col: 0, row: 0, kind: store }
+    - { id: model, label: Fine-tuned Gemma 2 2B, sub: LoRA · runs in Ollama, col: 1, row: 0 }
+    - { id: menu, label: Menu search, sub: 145 dishes · ChromaDB, col: 2, row: 0, kind: store }
+    - { id: guards, label: Menu-match guards, sub: real dishes · menu prices, col: 3, row: 0, kind: guard }
+    - { id: guest, label: Guest message, sub: chat · Streamlit, col: 0, row: 1, kind: input }
+    - { id: router, label: Router, sub: 10 intents · model + rules, col: 1, row: 1 }
+    - { id: ordering, label: Ordering manager, sub: menu · take · confirm, col: 2, row: 1 }
+    - { id: ticket, label: Kitchen ticket, sub: confirmed by the guest, col: 3, row: 1, kind: output }
+    - { id: payment, label: Payment manager, sub: bill · split · pay, col: 2, row: 2 }
+    - { id: bill, label: Bill & payment, sub: stand-in gateway, col: 3, row: 2, kind: output }
   edges:
-    - { from: guest, to: voice }
-    - { from: voice, to: graph }
-    - { from: graph, to: order }
-    - { from: menu, to: graph }
-    - { from: graph, to: llm }
+    - { from: data, to: model }
+    - { from: model, to: router }
+    - { from: menu, to: ordering }
+    - { from: guards, to: ticket }
+    - { from: guest, to: router }
+    - { from: router, to: ordering }
+    - { from: ordering, to: ticket }
+    - { from: router, to: payment }
+    - { from: payment, to: bill }
 resume:
   title: AI Waiter Chatbot — Restaurant Automation System
   subtitle: Samsung PRISM Hackathon Project
@@ -49,25 +59,6 @@ resume:
     - 'Built a hierarchical agentic workflow with LangChain and LangGraph, including RAG-based menu retrieval for grounded responses.'
 ---
 
-## The problem
-
-At peak hours restaurants face order delays, dietary mix-ups and inconsistent service. For the Samsung PRISM hackathon our team built a conversational waiter that talks to guests by voice or chat, recommends dishes, takes the order and hands structured output to the point-of-sale system.
-
-## What we built
-
-- **Synthetic training data.** 17,000 restaurant dialogues across 31 scenarios — greetings, ordering, dietary restrictions, complaints — generated with LLaMA 3.3 through the Groq API.
-- **A fine-tuned small model.** Gemma-2-2B-IT fine-tuned on those dialogues and served locally with Ollama.
-- **Hierarchical agents.** A LangGraph workflow manages conversation state and routing and guarantees JSON-compliant orders, with retrieval over the menu (LangChain + ChromaDB) so answers stay grounded.
-- **Voice in, voice out.** Vosk for speech recognition and Piper for speech synthesis, behind a FastAPI service and a Streamlit front end.
-
-## Results on the test set
-
-| Metric | Score |
-| --- | ---: |
-| BLEU-4 | 84.45 |
-| chrF | 96.34 |
-| ROUGE-1 / 2 / L F1 | ~0.93 |
-| BERTScore F1 | 0.9277 |
-| Structured slot F1 | **1.000** |
-
-Exact match is 0.0, which is expected: natural replies vary in wording while the extracted order slots stay perfect.
+A restaurant chat assistant built on a LangGraph router with ordering and payment managers.
+The full write-up lives on the project's microsite (src/pages/projects/ai-waiter.astro); this frontmatter feeds the
+project rows and the résumé, whose bullets match the PDF.

@@ -13,6 +13,8 @@ The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease wal
 
 Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). A fourth microsite, Manoo (your Xibotix internship), was built on Dec 21 on the `xibotix` branch in the worktree `~/Desktop/xibotix`; it is committed on that branch but not merged into `main` or live. This file mirrors the Claude Doc; both are updated together.
 
+**In progress, not live:** an AI Waiter microsite, built on Dec 21 on branch `ai-waiter` in a separate worktree, `~/Desktop/ai-waiter`. It is committed on that branch and the branch is pushed to GitHub (`origin/ai-waiter`), but it isn't merged into `main`, so nothing is deployed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
+
 | Item | Status |
 | --- | --- |
 | Live site | [taherpanbiharwala.github.io](https://taherpanbiharwala.github.io), published by GitHub Actions from `main` |
@@ -34,7 +36,7 @@ These rules apply to every change, in every session, until you change them.
 | Keep every install, cache and download inside the project folder (`.tooling/`, `tools/.venv/`). Nothing is installed globally (`UV_CACHE_DIR`, `UV_PYTHON_DOWNLOADS=never`, `.npmrc` → `.tooling/npm-cache`, `HF_HOME`, `fastembed cache_dir`; reuse system Node 22, uv, ffmpeg, git, gh) | Dec 12 | Your first instruction, before any coding ("make a python venv or use some other env so that you don't download files on my computer directly") |
 | Commit, push or deploy only after you say so | Dec 12 | You decide what changes and when it goes live |
 | Light theme only: no dark mode and no theme toggle (video players keep a dark "monitor" frame deliberately) | Dec 12 | You said the light mode looks much better |
-| No code, JSON or raw data tables on any page. Use short plain readouts, and link to GitHub or Hugging Face for raw files (a BibTeX copy button is fine without showing the code) | Dec 12 | "No one will read the code here" — visitors skim |
+| No code, JSON or raw data tables on any page. Use short plain readouts, and link to GitHub or Hugging Face for raw files (a BibTeX copy button is fine without showing the code). Exception: the AI Waiter page may use tables (still no code or JSON), set Dec 21 | Dec 12 | "No one will read the code here" — visitors skim. On Dec 21 you said "here we can have tables" for the AI Waiter page |
 | Plain, concrete wording: facts in the first person, with no slogans, taglines or typing animations | Dec 13 | Lines like "holds up outside the notebook" say nothing |
 | Never show the dataset's total minutes (16.8) anywhere on the site (keep `stats.totals.minutes` in data, never render it) | Dec 12 | You describe it elsewhere as about 30 minutes, and the small figure undersells it |
 | No updates section or updates page (`/updates`, home section, nav link, data collection all removed) | Dec 13 | You asked for it to be removed everywhere |
@@ -45,11 +47,13 @@ These rules apply to every change, in every session, until you change them.
 - "Ask Taher" AI assistant (you said no)
 - Command palette (`⌘K`) / terminal
 - Blog
-- An AI Waiter microsite (Plant Disease got one on Dec 21 at your request)
+
+(Plant Disease and AI Waiter, once on this list, got microsites on Dec 21 at your request.)
 
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
 - **Dev server cache after editing `src/data/skills.ts`:** Restart the Astro dev server after adding or editing skill IDs, or it keeps the old skill enum and silently drops projects using new skill IDs.
+- **AI Waiter worktree:** `~/Desktop/ai-waiter` (no trailing space) is a git worktree of this repo on branch `ai-waiter`. It has its own `node_modules` and `.tooling/npm-cache`; its gitignored `.claude/launch.json` runs the dev server on port 4331 so it doesn't clash with the main folder's 4321. The main folder can't check out `ai-waiter` while the worktree holds it.
 - **Trip photos provenance:** Originals live in `.tooling/downloads/trip-photos/` (from `~/Downloads/WhatsApp Image 2026-12-13 at 12.0x`); the uncropped profile photo original is in `.tooling/downloads/photo/original.jpg`.
 - **Xibotix worktree:** `~/Desktop/xibotix` is a git worktree of this repo on branch `xibotix`. Its `.tooling` is a link to the main folder's, so caches and models are shared (the link is excluded from git locally). Its dev server is the main folder's `xibotix-dev` entry in `.claude/launch.json` (port 4323, or the next free one).
 
@@ -57,7 +61,7 @@ These rules apply to every change, in every session, until you change them.
 
 ## Where things live
 
-The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page. The `xibotix` branch adds a 13th, the Manoo project site.
+The site has 13 content pages plus a redirect from `/experience`: home, Projects, Résumé, six project sites (EgoAnnotate, CompanyBrain, Plant Disease, Manoo, AI Waiter, Deepfake Detection), one standard project page (CrazyWorld VR), two summer-school pages, and a 404 page.
 
 | To change | Edit |
 | --- | --- |
@@ -77,6 +81,8 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); the training chart is `src/components/kit/LineChart.astro`; project metadata in `src/content/projects/plant-disease.md` |
 | Manoo (Xibotix) project site, on the `xibotix` branch | `src/pages/projects/xibotix.astro` (composes the chapters), chapters in `src/components/xibotix/`, hand-written facts in `src/data/xibotix/manoo.ts` (from the xibotix repo at `089e9af`), and `retrieval.json`, `stats.json` and `mouth.json` beside it from `npm run data:xibotix` (`tools/prepare_xibotix.py`); the voice clip is `public/xibotix/manoo-voice.mp3`; the lip-sync script is `src/scripts/xb/lip-sync.ts`; project metadata in `src/content/projects/xibotix.md` |
 | The other three project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
+| AI Waiter project site (branch `ai-waiter`) | `src/pages/projects/ai-waiter.astro` (composes the chapters), chapters in `src/components/ai-waiter/`, facts in `src/data/ai-waiter/` (`facts.ts`, `orders.ts`, `routes.ts`, `dialogue.ts`; transcribed from the Waiter-chatbot repo at `d299be0` and the project's Drive evaluation sheet), the hero replay script in `src/scripts/aw/`, tables via `src/components/kit/DataTable.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/ai-waiter.md` |
+| The other three project pages (two on branch `ai-waiter`) | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
 | Skills list (résumé and project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
@@ -85,6 +91,16 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 ---
 
 ## Recent project-page changes
+
+### AI Waiter (built Dec 21, committed on branch `ai-waiter`, not live)
+
+- Rebuilt as a guided-story microsite: a hero that replays an order conversation and ends in a kitchen ticket, a clickable pipeline, and eight chapters (why, data, model, agents, guards, orders, evaluate, next).
+- Sources: the Waiter-chatbot repo at `d299be0` (code, `menu.json`, `orders.json`, README), the project's public Google Drive folder (dataset, fine-tuned model folders, the evaluation sheet `predictions_fast_with_all_metrics`), your résumé, and the Team Biscuit deck as context for the goal. The deck isn't linked because it lists your teammates' names and student IDs.
+- Tables, which you allowed for this page: the proposal vs what was built, the scenario families, the ten intents, worked dish-matching examples, the latest eight orders, and every reported score next to what it compared.
+- Real data: all 30 logged orders (each line checked against the menu's prices), a real test conversation with its structured record, a route tracer worked through by hand from the router code, and matching examples produced by running the repo's own matching functions on the real menu (including a tie and a wrong swap).
+- The evaluation chapter keeps the reported scores with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word.
+- Voice is described as planned, not built. Teammates are unnamed; the page credits the whole build to you.
+- Astro check and the production build pass; desktop (1280) and mobile (375) layouts, every pipeline link, all six tracer tabs, the hero replay (and its reduced-motion fallback), `/projects` and `/resume` were checked in the browser.
 
 ### EgoAnnotate
 
@@ -143,6 +159,19 @@ There are 91 decisions: 74 are in force and 17 were later replaced. The standing
 | Dec 21 | The session-length preset shows a note that two of its matches give 10–30 minute sessions, which the prompt's rule forbids | The knowledge base contradicts the rule there; the page says so instead of hiding it | In force |
 | Dec 21 | Project order: Manoo 4th; AI Waiter, Deepfake Detection and CrazyWorld VR move to 5, 6 and 7 | Date order | In force |
 | Dec 21 | `fastembed` in `tools/` is used again, by `npm run data:xibotix` | It already held the robot's embedding model offline in `.tooling/models` | In force |
+| Dec 21 | Push branch `ai-waiter` to GitHub; still don't merge it into `main` | Your instructions (“Dont merge it”, then “push the ai-waiter branch to GitHub”). Only pushes to `main` deploy | In force |
+| Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”) | In force |
+| Dec 21 | Build an AI Waiter microsite like the other three, on branch `ai-waiter` in the worktree `~/Desktop/ai-waiter`: order-replay hero, clickable pipeline, eight chapters | Your request; it was on the deferred list | In force |
+| Dec 21 | Tables are allowed on the AI Waiter page; code and JSON still aren't | Your instruction ("here we can have tables") | In force |
+| Dec 21 | The fine-tuning scores (BLEU-4 84.45, slot F1 1.00, chrF, ROUGE, BERTScore, exact match) stay on the AI Waiter page with a note: in all 199 rows of the evaluation sheet, the scored output is the prompt followed by the reference conversation word for word | Your choice ("keep them, with a note"). The sheet shows it in every row, including 42 rows where a repeated prompt has different references | In force |
+| Dec 21 | The web résumé and the AI Waiter project row keep the PDF's numbers (17,000 dialogues · 84.45 BLEU-4); the note lives on the project page | Follows your choice to keep the scores | In force |
+| Dec 21 | Voice is described as planned, not built; the thumbnail drawing's "asr" label becomes "chat" | Your choice; the repo has no Vosk or Piper code, only a one-line text-to-speech test | In force |
+| Dec 21 | Teammates stay unnamed ("Team Biscuit, a team of three"), and the page credits the whole build to you ("Solo build") | Your answer: you built the whole project and your teammates contributed nothing to it | In force |
+| Dec 21 | The AI Waiter "Demo video" link becomes "Model & data" (same Drive folder) | The folder's video folder is empty; it holds the dataset, the fine-tuned model and the evaluation sheet | In force |
+| Dec 21 | The AI Waiter page names the model Gemma-2-2B-IT; the web résumé keeps the PDF's "Gemma-2B-IT" | The Drive folder and the code both say Gemma 2 2B IT | In force |
+| Dec 21 | The AI Waiter hero replays a conversation re-created from the app's reply templates, ending in the last order the app logged (₹940, Nov 5, 2025), and says so | No recorded transcripts exist; `orders.json` holds the real orders | In force |
+| Dec 21 | The route tracer and the dish-matching examples are worked through from the code (the matching examples by running the repo's own functions on the real menu) and labelled that way | Shows real behaviour, including a tie and a wrong swap, without a running app | In force |
+| Dec 21 | AI Waiter facts are pinned to the repo at `d299be0` and the Drive evaluation sheet (199 rows) | Same approach as the CompanyBrain and Plant Disease pages | In force |
 | Dec 21 | Push the three Dec 21 commits to `main`, which deploys the site | Your instruction ("push it") | In force |
 | Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally"). Replaced the same day when you said to push | Replaced |
 | Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
@@ -233,6 +262,10 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 | Dec 21 | Manoo (Xibotix) page built, not live | New microsite on the `xibotix` branch: hero, clickable pipeline, seven chapters, a retrieval explorer with 8 preset questions and a lip-sync demo. New files in `src/components/xibotix/`, `src/data/xibotix/`, `src/scripts/xb/`, `public/xibotix/`, plus `src/pages/projects/xibotix.astro` and `src/content/projects/xibotix.md` |
 | Dec 21 | Links to the Manoo page, not live | Manoo is 4th on Projects with a new voice thumbnail; the About row's Xibotix description and "Manoo" in the bio link to the page; the Projects page description mentions it |
 | Dec 21 | New data script, not live | `npm run data:xibotix` fetches the xibotix repo's files at `089e9af` (checked by SHA-256), re-computes the retrieval with the cached embedding model, counts the knowledge base, computes the mouth-servo values and makes a 22 KB MP3 |
+| Dec 21 | Branch `ai-waiter` pushed to GitHub | `7ccbb9f` and the records-only commit after it are on `origin/ai-waiter`; not merged, so no deploy ran |
+| Dec 21 | AI Waiter microsite built and committed (branch `ai-waiter`, not merged) | Hero that replays an order conversation and ends in a kitchen ticket, clickable pipeline, eight chapters, a route tracer, worked dish-matching examples and six tables. New files in `src/components/ai-waiter/`, `src/data/ai-waiter/`, `src/scripts/aw/` and `src/components/kit/DataTable.astro` |
+| Dec 21 | AI Waiter project row (branch `ai-waiter`) | Now a microsite. The summary drops voice and "guaranteed JSON orders"; the context line reads "Solo build · Team Biscuit, Samsung PRISM hackathon"; "Demo video" became "Model & data"; Pydantic and Transformers added to its skills; the thumbnail's "asr" label became "chat". The four metrics and the résumé bullets are unchanged |
+| Dec 21 | Worktree for the AI Waiter work | `~/Desktop/ai-waiter`, branch `ai-waiter`, created from `80b537a` |
 | Dec 21 | Pushed and deployed | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild and `d102181` records, pushed to `main`; the deploy run passed and both pages are live |
 | Dec 21 | Plant Disease page rebuilt | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
 | Dec 21 | Plant Disease project row | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
@@ -336,7 +369,9 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 - [ ] Xibotix dates: the deck says `Nov–Dec 2025`; the site says `Nov 2025 – Jan 2026`.
 - [ ] Project dates: the deck says EgoAnnotate `Jun 2026`; the site says `Sep 2026`. (CompanyBrain settled Dec 21: `Jul – Sep 2026`.)
 - [x] Plant Disease weighted F1: use `50.1%` from the résumé; the repo README says `47%`.
-- [ ] AI Waiter credit: the project page already says `"Team Biscuit, VIT Vellore"`. Keep it, or name your teammates instead?
+- [x] AI Waiter credit: the project page already says `"Team Biscuit, VIT Vellore"`. Keep it, or name your teammates instead? — *Decided Dec 21: teammates stay unnamed ("Team Biscuit, a team of three"); you built the whole project, so the page says "Solo build".*
+- [ ] AI Waiter microsite: it is committed on branch `ai-waiter`. Merge the branch into `main` and push when you want it live.
+- [ ] How far did Team Biscuit get in the Samsung PRISM hackathon? The README mentions a Round 2 demo; the page doesn't mention a result.
 - [ ] The Drive link on `"AI Intern"` in your résumé: what it is, and whether it should be public.
 - [ ] `GX010057` on Hugging Face: about `0.8 GB` of its video and annotations are public but not part of the v1 release. Remove it, or add it to the release?
 - [ ] More projects: any repos to hide besides `Etch-A-Sketch`?
@@ -357,6 +392,7 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 - [ ] Manoo photos or video: put them in `~/Desktop/Portofolio /.tooling/downloads/xibotix/` and I'll add them to the page.
 - [ ] Xibotix résumé bullet: the PDF says "500+ conversation dataset" and "Gemma, LLaMA variants"; the repo shows about 480 single-turn Q&A pairs and Gemma 2B, Qwen 2.5 3B and Qwen 2.5 1.5B.
 - [ ] xibotix README: it lists "text-only interaction" as a limitation although the repo has the voice loop, gives 1.5–4 s where the résumé says 1.5–3 s, and its clone line is a broken link.
+- [ ] AI Waiter README and résumé PDF: the BLEU-4 84.45 and slot F1 1.00 come from an evaluation where every scored output contained its reference word for word; say what they compared, or re-run the evaluation on what the model generates. The README also still says "voice in, voice out", links a Streamlit demo that no longer runs, and its clone instructions name the old repo `Samsung-Prism`.
 
 ### Clean-ups I can do when you say
 

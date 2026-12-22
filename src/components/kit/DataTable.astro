@@ -1,0 +1,109 @@
+---
+/**
+ * A plain data table for microsite chapters: a caption, a header row and text cells. On narrow screens it scrolls
+ * sideways inside its own box instead of widening the page. Cells take plain strings; pass `strong` column indexes to
+ * set those columns in the ink colour.
+ *
+ *   <DataTable caption="…" columns={['A', 'B']} rows={[['1', '2']]} />
+ */
+interface Props {
+  caption?: string;
+  note?: string;
+  columns: string[];
+  rows: string[][];
+  /** column indexes set bold in the ink colour (the first column by default) */
+  strong?: number[];
+  /** column indexes set in the ink colour at normal weight */
+  ink?: number[];
+  /** minimum table width before it scrolls, e.g. '40rem' */
+  minWidth?: string;
+  class?: string;
+}
+const { caption, note, columns, rows, strong = [0], ink = [], minWidth = '36rem', class: className } = Astro.props;
+---
+
+<figure class:list={['data-table reveal', className]}>
+  {caption && <figcaption class="dt-caption">{caption}</figcaption>}
+  <div class="dt-scroll" tabindex="0" role="region" aria-label={caption ?? columns.join(', ')}>
+    <table style={`min-width: ${minWidth}`}>
+      <thead>
+        <tr>{columns.map((c) => <th scope="col">{c}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              {r.map((cell, i) =>
+                i === 0 ? (
+                  <th scope="row" class:list={{ strong: strong.includes(0) }}>
+                    {cell}
+                  </th>
+                ) : (
+                  <td class:list={{ strong: strong.includes(i), ink: ink.includes(i) }}>{cell}</td>
+                ),
+              )}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {note && <p class="label mt-3 leading-relaxed">{note}</p>}
+</figure>
+
+<style>
+  .data-table {
+    margin: 0;
+  }
+  .dt-caption {
+    margin-bottom: 0.7rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .dt-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+  }
+  .dt-scroll:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  th,
+  td {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-top: 1px solid var(--line);
+  }
+  thead th {
+    border-top: 0;
+    background: var(--raised);
+    color: var(--ink-3);
+    font: 500 0.72rem var(--font-mono);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  tbody th {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  td {
+    color: var(--ink-2);
+  }
+  .strong {
+    color: var(--ink);
+    font-weight: 560;
+  }
+  .ink {
+    color: var(--ink);
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+/**
+ * AI Waiter microsite, built like the Plant Disease and CompanyBrain ones: a hero that replays an order conversation,
+ * a clickable pipeline and eight chapters. Facts live in src/data/ai-waiter/ (transcribed from the Waiter-chatbot
+ * repo at d299be0 and the project's Drive folder). The project rows and the résumé still read
+ * src/content/projects/ai-waiter.md.
+ */
+import MicrositeLayout from '@/layouts/MicrositeLayout.astro';
+import Hero from '@/components/ai-waiter/Hero.astro';
+import PipelineOverview from '@/components/ai-waiter/PipelineOverview.astro';
+import Why from '@/components/ai-waiter/Why.astro';
+import Data from '@/components/ai-waiter/Data.astro';
+import Model from '@/components/ai-waiter/Model.astro';
+import Agents from '@/components/ai-waiter/Agents.astro';
+import Guards from '@/components/ai-waiter/Guards.astro';
+import Orders from '@/components/ai-waiter/Orders.astro';
+import Evaluate from '@/components/ai-waiter/Evaluate.astro';
+import Next from '@/components/ai-waiter/Next.astro';
+import Icon from '@/components/site/Icon.astro';
+import { getProjects, projectHref } from '@/lib/content';
+import { REPO } from '@/data/ai-waiter/facts';
+import { profile } from '@/data/profile';
+
+const all = await getProjects();
+const project = all.find((p) => p.id === 'ai-waiter');
+if (!project) throw new Error('src/content/projects/ai-waiter.md is missing');
+const i = all.indexOf(project);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+
+const chapters = [
+  { id: 'why', n: '01', label: 'why' },
+  { id: 'data', n: '02', label: 'data' },
+  { id: 'model', n: '03', label: 'model' },
+  { id: 'agents', n: '04', label: 'agents' },
+  { id: 'guards', n: '05', label: 'guards' },
+  { id: 'orders', n: '06', label: 'orders' },
+  { id: 'evaluate', n: '07', label: 'evaluate' },
+  { id: 'next', n: '08', label: 'next' },
+];
+
+const codeLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'AI Waiter (LangGraph restaurant assistant)',
+  description: project.data.summary,
+  codeRepository: REPO,
+  programmingLanguage: ['Python'],
+  author: { '@type': 'Person', name: profile.name, url: Astro.site?.href },
+};
+---
+
+<MicrositeLayout project={project} chapters={chapters} jsonLd={[codeLd]}>
+  <Hero project={project} slot="hero" />
+  <PipelineOverview project={project} />
+  <Why />
+  <Data />
+  <Model />
+  <Agents />
+  <Guards />
+  <Orders />
+  <Evaluate />
+  <Next />
+
+  <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
+    {
+      [
+        { p: prev, dir: 'previous', icon: 'arrow-left' },
+        { p: next, dir: 'next', icon: 'arrow-right' },
+      ].map(({ p, dir, icon }) => (
+        <a href={projectHref(p)} class:list={['card spot p-6', { 'sm:text-right': dir === 'next' }]}>
+          <span class:list={['label inline-flex items-center gap-1.5', { 'flex-row-reverse': dir === 'next' }]}>
+            <Icon name={icon} size={13} /> {dir}
+          </span>
+          <span class="mt-2 block text-lg font-medium tracking-tight text-ink">{p.data.title}</span>
+          <span class="label mt-1 block">{p.data.kicker}</span>
+        </a>
+      ))
+    }
+  </nav>
+</MicrositeLayout>
+
+<script>
+  import '@/scripts/ego/chapter-flow';
+</script>

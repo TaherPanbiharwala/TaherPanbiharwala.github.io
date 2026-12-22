@@ -1,0 +1,101 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import { training } from '@/data/ai-waiter/facts';
+
+const steps = [
+  { title: training.base, sub: 'Google’s 2-billion-parameter chat model', kind: 'input' as const },
+  { title: 'LoRA fine-tuning', sub: `small adapters (${training.adapterSize}) train, the base stays frozen`, kind: 'step' as const },
+  { title: 'Merged model', sub: `adapters folded in · ${training.mergedSize}`, kind: 'step' as const },
+  { title: 'Quantized for Ollama', sub: 'a smaller copy that runs locally', kind: 'step' as const },
+  { title: 'Docker image', sub: 'Ollama with the model inside', kind: 'output' as const },
+];
+
+const jobs = [
+  {
+    title: 'Read the intent',
+    text: 'Every message is labelled with one of ten intents, such as “add or remove dishes” or “split the bill”, returned as JSON.',
+  },
+  {
+    title: 'Pull out cart changes',
+    text: 'For an order, the model lists each dish, its quantity and whether to add or remove it, also as JSON.',
+  },
+  {
+    title: 'Short waiter lines',
+    text: 'When switched on, it adds a friendly sentence to the fixed replies, such as a summary of the dishes shown.',
+  },
+];
+---
+
+<Chapter
+  id="model"
+  n="03"
+  label="model"
+  title="A small model, fine-tuned and packed to run locally"
+  lead={`${training.base} fine-tuned on the synthetic conversations, then shrunk to run on an ordinary machine.`}
+>
+  <div class="ego-prose reveal">
+    <p>
+      I fine-tuned <strong>{training.base}</strong> on the conversations with <strong>LoRA</strong>: instead of
+      updating all two billion weights, small adapter layers learn the task while the original weights stay frozen.
+      The adapters were then merged back into the model, and a quantized copy, with its weights stored at lower
+      precision, was packed for <strong>Ollama</strong>, which runs models locally, inside a Docker image.
+    </p>
+    <p>
+      The training task matched the dataset: given a scenario spec, write the whole conversation and its structured
+      record.
+    </p>
+  </div>
+
+  <div class="mt-10">
+    <Steps steps={steps} label="From the base model to the one the app runs" />
+  </div>
+
+  <h3 class="ego-h3 mt-14 reveal">What the model does in the app</h3>
+  <p class="ego-prose reveal mt-3">
+    In the running app the model does narrower jobs than the one it was trained on. It never decides on its own what
+    goes on an order: code matches every dish it names against the menu, and the guest confirms.
+  </p>
+  <div class="jobs mt-6">
+    {
+      jobs.map((j, i) => (
+        <article class="job ego-card reveal" style={`--d:${i * 70}ms`}>
+          <span class="job-n label">{String(i + 1).padStart(2, '0')}</span>
+          <h4 class="job-title">{j.title}</h4>
+          <p class="job-text">{j.text}</p>
+        </article>
+      ))
+    }
+  </div>
+  <p class="ego-callout reveal mt-8">
+    <strong>Why JSON?</strong> Code can only act on an answer it can read. Ollama’s JSON mode makes the model return
+    valid JSON every time. Whether that JSON is right is a separate question, and the rules in chapter 05 handle it.
+  </p>
+</Chapter>
+
+<style>
+  .jobs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .job {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+  .job-title {
+    margin-top: 0.35rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .job-text {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .jobs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

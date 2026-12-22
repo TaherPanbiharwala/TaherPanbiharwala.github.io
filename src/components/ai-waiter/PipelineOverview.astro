@@ -1,0 +1,49 @@
+---
+/** The clickable pipeline near the top: each node jumps to the chapter that explains it. */
+import PipelineDiagram from '@/components/kit/PipelineDiagram.astro';
+import type { Project } from '@/lib/content';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const diagram = project.data.diagram;
+const links = {
+  data: '#data',
+  model: '#model',
+  menu: '#guards',
+  guards: '#guards',
+  guest: '#agents',
+  router: '#agents',
+  ordering: '#agents',
+  payment: '#agents',
+  ticket: '#orders',
+  bill: '#agents',
+};
+---
+
+{
+  diagram && (
+    <section class="container-x pipeline-overview" aria-labelledby="pipeline-title">
+      <h2 id="pipeline-title" class="h2">
+        The pipeline
+      </h2>
+      <p class="pipeline-intro">Select a step to see how it works.</p>
+      <PipelineDiagram
+        diagram={{ ...diagram, caption: undefined, nodes: diagram.nodes.map((node) => ({ ...node, sub: undefined })) }}
+        accent={`var(--c-${project.data.cluster})`}
+        nodeLinks={links}
+      />
+    </section>
+  )
+}
+
+<style>
+  .pipeline-overview {
+    margin-block: clamp(2.5rem, 5vw, 4rem) 2rem;
+  }
+  .pipeline-intro {
+    margin: 0.75rem 0 1.25rem;
+    color: var(--ink-2);
+  }
+</style>

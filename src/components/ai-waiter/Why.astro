@@ -1,0 +1,73 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import DataTable from '@/components/kit/DataTable.astro';
+import { menu } from '@/data/ai-waiter/facts';
+
+/** The proposal is the Team Biscuit hackathon deck; "what I built" is the repo at d299be0. */
+const rows = [
+  ['Talking to guests', 'Voice and chat, in several languages', 'Chat, in English. Voice was planned, not built.'],
+  [
+    'Menu questions',
+    'Instant answers from the real menu',
+    `Built: answers come from a search over the menu’s ${menu.dishes} dishes.`,
+  ],
+  [
+    'Recommendations',
+    'Based on history, preferences and what’s available',
+    'Partly: the guest can narrow by course and by veg or non-veg. No order history is used.',
+  ],
+  [
+    'Dietary safety',
+    'Allergen and safety checks',
+    'Only as an instruction to the model. The menu has no allergen data to check against.',
+  ],
+  [
+    'Orders to the kitchen',
+    'Straight into the restaurant’s point-of-sale system',
+    'Built, with a file standing in for the point-of-sale system: each confirmed order is written to it.',
+  ],
+  ['Bill and payment', 'Group orders and bill splitting', 'Built: the bill, an equal split and payment, through a stand-in gateway.'],
+  ['Stock', 'Live menu, stock and ingredient awareness', 'Not built.'],
+  ['Upselling', 'Consistent upselling and cross-selling', 'Only as an instruction to the model.'],
+];
+---
+
+<Chapter id="why" n="01" label="why" title="Why a restaurant chatbot?">
+  <div class="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        At busy times restaurants serve more slowly and get more orders wrong. Guests want quick, accurate answers about
+        dishes and diets, staff turnover makes training expensive, and owners have to balance labour costs against
+        keeping guests happy.
+      </p>
+      <p>
+        Our hackathon proposal was an <strong>AI restaurant persona</strong>: one that talks to guests, recommends dishes,
+        sends orders straight to the kitchen and knows the live menu and stock, so the staff can spend their time on
+        hospitality.
+      </p>
+      <p>
+        For the hackathon I built the core of that idea: a waiter that answers from the real menu, takes and changes
+        orders, confirms them, sends them to the kitchen and handles the bill. The table shows how much of the proposal
+        the code covers.
+      </p>
+    </div>
+    <div class="ego-callout reveal self-start" style="--d:80ms">
+      <p>
+        <strong>The one rule that matters most:</strong> the waiter must never invent a dish or a price. Everything on
+        an order has to exist on the menu, at the menu’s price. Much of the design that follows exists to hold that rule
+        even when the model gets something wrong.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <DataTable
+      caption="The proposal vs what I built"
+      columns={['Capability', 'In the proposal', 'What I built']}
+      rows={rows}
+      strong={[0]}
+      ink={[2]}
+      minWidth="44rem"
+    />
+  </div>
+</Chapter>
