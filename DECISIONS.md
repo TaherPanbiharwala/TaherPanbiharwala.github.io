@@ -51,7 +51,7 @@ These rules apply to every change, in every session, until you change them.
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
 - **Dev server cache after editing `src/data/skills.ts`:** Restart the Astro dev server after adding or editing skill IDs, or it keeps the old skill enum and silently drops projects using new skill IDs.
-- **No worktrees:** the `xibotix`, `ai-waiter`, `deepfake` and Codex `codex/company-brain` worktrees were removed on Dec 21 after their work was merged into `main`. Their branches are still on GitHub. Work happens in the main folder again.
+- **No worktrees:** the `xibotix`, `ai-waiter`, `deepfake` and Codex `codex/company-brain` worktrees were removed on Dec 21 after their work was merged into `main`. Their branches were deleted too, locally and on GitHub, so `main` is the only branch. Work happens in the main folder.
 - **Don't run `npm run format`:** with the current Prettier plugin it moves punctuation after a link onto its own line, which shows as a stray space on the page (for example "gbrain , an MIT-licensed" on CompanyBrain).
 - **Trip photos provenance:** Originals live in `.tooling/downloads/trip-photos/` (from `~/Downloads/WhatsApp Image 2026-12-13 at 12.0x`); the uncropped profile photo original is in `.tooling/downloads/photo/original.jpg`.
 
@@ -150,10 +150,11 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 122 decisions: 98 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 123 decisions: 99 are in force and 24 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Delete the merged branches `xibotix`, `ai-waiter`, `deepfake` and `codex/company-brain`, locally and on GitHub | Your instruction ("delete the merged branches too"); all four were fully merged into `main` | In force |
 | Dec 21 | Keep `DECISIONS.md` and the Claude Doc in sync after all; the CompanyBrain revision records are copied into the doc and the closing note goes back to the sync wording | Your choice ("Keep both in sync"), after a Codex session had called the doc a historical copy | In force |
 | Dec 21 | Delete the `xibotix`, `ai-waiter`, `deepfake` and Codex worktrees now that everything is in `main`; stop the dev servers and the Playwright process running from them; keep the branches | Your instruction ("delete the worktrees now after pushing everything to main"; "Stop them and delete"; Codex: "Delete it too") | In force |
 | Dec 21 | Push the `xibotix` branch to GitHub, merge `xibotix`, `ai-waiter` and `deepfake` into `main`, and push `main`, which deploys all three pages | Your instructions ("push everything on github and merge to main"; "All three") | In force |
@@ -285,6 +286,7 @@ The site was last changed on Dec 21 by the push that merged the Manoo, AI Waiter
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Merged branches deleted | `xibotix`, `ai-waiter`, `deepfake` and `codex/company-brain` deleted locally and on GitHub after checking each was fully merged into `main`; `main` is the only branch. No page changed |
 | Dec 21 | Worktrees removed | `~/Desktop/xibotix`, `~/Desktop/ai-waiter`, `~/Desktop/deepfake` and `~/.codex/worktrees/company-brain/portfolio` deleted after checking every branch was fully merged into `main`; their dev servers (ports 4330, 4331, 4341) and a Playwright process were stopped first. The main folder's `.tooling` was untouched. No page changed |
 | Dec 21 | CompanyBrain revisions deployed | Worktree commit `a21bdef` merged as `ea620e1`; GitHub Pages run `50959279252` passed. See Recent project-page changes for details. |
 | Dec 21 | Merged and pushed | `xibotix` (Manoo), `ai-waiter` and `deepfake` merged into `main` (`f5e1ae7`, `e500da8`, `1255833`) and pushed with the records commit `38a50ee`; the deploy run passed and the three pages are live. Overlaps fixed by hand: project order (Manoo 4, AI Waiter 5, Deepfake Detection 6, CrazyWorld VR 7) and this file |
