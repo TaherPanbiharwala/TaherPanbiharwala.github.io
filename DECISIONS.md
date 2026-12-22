@@ -13,6 +13,8 @@ The portfolio includes dedicated EgoAnnotate, CompanyBrain and Plant Disease wal
 
 Recent work includes the revised About and Projects pages, summer school navigation, the expanded EgoAnnotate story, and the CompanyBrain walkthrough, which was rebuilt on Dec 21 as a guided story like EgoAnnotate (live since Dec 21, `1bdb9c8`). The Plant Disease page was rebuilt the same way on Dec 21 (live since Dec 21, `a5a9099`). This file mirrors the Claude Doc; both are updated together.
 
+**In progress, not live:** a Deepfake Detection microsite, built on Dec 21 on branch `deepfake` in a separate worktree, `~/Desktop/deepfake`. It is committed on that branch but not merged or pushed. It goes live only when the branch is merged into `main` and pushed, which happens when you say.
+
 | Item | Status |
 | --- | --- |
 | Live site | [taherpanbiharwala.github.io](https://taherpanbiharwala.github.io), published by GitHub Actions from `main` |
@@ -50,13 +52,15 @@ These rules apply to every change, in every session, until you change them.
 **Tooling & workflow gotchas:**
 - **Trailing space in folder name:** The project folder ends with a space (`~/Desktop/Portofolio `). Lighthouse's `--chrome-flags` splits on spaces, so an absolute `--user-data-dir=$PWD/...` broke and wrote a stray profile to `~/Desktop/Portofolio` (moved into `.tooling/cache/stray-chrome-profile`). Always use a relative path (`--user-data-dir=.tooling/cache/lh-profile`) from inside the project folder, and never `cd` to the path without the trailing space.
 - **Dev server cache after editing `src/data/skills.ts`:** Restart the Astro dev server after adding or editing skill IDs, or it keeps the old skill enum and silently drops projects using new skill IDs.
+- **Deepfake worktree:** `~/Desktop/deepfake` is a git worktree of this repo on branch `deepfake`. It has its own `node_modules`; its `.tooling` is a link to the main folder's (excluded from git locally). Its gitignored `.claude/launch.json` runs the dev server on port 4341 and a preview of the built site on 4342.
+- **Don't run `npm run format`:** with the current Prettier plugin it moves punctuation after a link onto its own line, which shows as a stray space on the page (for example "gbrain , an MIT-licensed" on CompanyBrain).
 - **Trip photos provenance:** Originals live in `.tooling/downloads/trip-photos/` (from `~/Downloads/WhatsApp Image 2026-12-13 at 12.0x`); the uncropped profile photo original is in `.tooling/downloads/photo/original.jpg`.
 
 ---
 
 ## Where things live
 
-The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page.
+The site has 12 content pages plus a redirect from `/experience`: home, Projects, Résumé, the EgoAnnotate, CompanyBrain and Plant Disease project sites, three standard project pages, two summer-school pages, and a 404 page. On branch `deepfake` the Deepfake Detection page becomes a fourth project site, leaving two standard project pages (AI Waiter, CrazyWorld VR).
 
 | To change | Edit |
 | --- | --- |
@@ -74,7 +78,8 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
 | CompanyBrain project site | `src/pages/projects/companybrain.astro` (composes the chapters), chapters in `src/components/companybrain/`, numbers and recorded answers in `src/data/companybrain/` (transcribed from the CompanyBrain repo at `4806c07`), scripts in `src/scripts/cb/`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/companybrain.md` |
 | Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); the training chart is `src/components/kit/LineChart.astro`; project metadata in `src/content/projects/plant-disease.md` |
-| The other three project pages | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
+| Deepfake Detection project site (branch `deepfake`) | `src/pages/projects/deepfake-detection.astro` (composes the chapters), chapters in `src/components/deepfake/`, every number in `src/data/deepfake/facts.ts` (transcribed from the Deepfake-Detection repo's notebook at `a9942d8`), the slider and replay scripts in `src/scripts/df/`; the drawn face is `FaceSymbol.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/deepfake-detection.md` |
+| The other three project pages (two on branch `deepfake`) | One shared template, `src/pages/projects/[slug].astro`, filled from each project's `.md` file |
 | Skills list (résumé and project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
@@ -83,6 +88,15 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 ---
 
 ## Recent project-page changes
+
+### Deepfake Detection (built Dec 21 on branch `deepfake`, committed on the branch, not live)
+
+- Rebuilt as a guided-story microsite: a hero with a drawn face and tabs that show how much of it each of the network's four blocks sees, a clickable pipeline, and six chapters (why, data, model, training, results, next).
+- Sources: the Deepfake-Detection repo at `a9942d8` (the notebook with its full training log, the README and the image folders), your deck, your older résumé, the Kaggle dataset page, and the MesoNet and OpenForensics papers.
+- Corrected against the notebook: 94.43% is the training accuracy of the last epoch, not a test score; no separate test was run; validation accuracy is 89.0% (1,958 of 2,200 faces; the README cuts it to 88.9%). The claims about pre-trained weights, unfrozen layers, hyperparameter tuning and a Flask demo are gone.
+- Real data: the 32-epoch log as a curve that draws itself, one dot per validation face with a slider through the epochs, which images were used and which never were (13,602), and how often people spotted the fakes in OpenForensics' own study (59.7%).
+- No photos of real people: the face is a drawing, and the page says so. The deck isn't linked, because it has your teammates' names and photos.
+- Astro check and the production build pass. Every number was compared with the notebook by script. Desktop (1280) and mobile (375) layouts, every pipeline link, the hero tabs, the slider, both buttons, reduced motion and the page without JavaScript were checked in the browser.
 
 ### EgoAnnotate
 
@@ -114,10 +128,24 @@ The site has 12 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 77 decisions: 61 are in force and 16 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 91 decisions: 73 are in force and 18 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes") | In force |
+| Dec 21 | Build a Deepfake Detection microsite like the others, on branch `deepfake` in the worktree `~/Desktop/deepfake`: drawn-face hero, clickable pipeline, six chapters | Your request | In force |
+| Dec 21 | The Deepfake page leads with 89.0% validation accuracy (1,958 of 2,200 faces). 94.43% appears once, as the training accuracy of the last epoch, with a line saying it was first reported as test accuracy. The Projects row and the NUS page follow | Your choice. The notebook's log shows what 94.43% is, and no test was run. Replaces the Dec 14 choice to show 94.43% test accuracy | In force |
+| Dec 21 | The Deepfake page says only how the network was trained (32 epochs on 19,202 faces) and doesn't mention pre-trained weights, fine-tuning or unfrozen layers | Your choice; the repo doesn't support those claims | In force |
+| Dec 21 | The training isn't run again for a test score: the page uses the 2024 log only and says no separate test was run | Your choice | In force |
+| Dec 21 | The Deepfake page is credited to Team 8, five people, and says "I" for the data, the model and the training; one line says your teammates made the slides | Your answer: you did everything except the slides. Replaces the Dec 14 choice to write "we" | In force |
+| Dec 21 | The Deepfake page doesn't mention a web demo, and Flask leaves the project's skills | Your choice; the repo has no Flask code | In force |
+| Dec 21 | The Deepfake hero is a drawn face with the patch each block sees (4, 14, 34 and 90 pixels); the 2,200 dots and the curve that draws itself sit in the results and training chapters | Your choice | In force |
+| Dec 21 | The Deepfake row on Projects still opens the NUS summer-school page first | Your choice, keeping the Dec 14 navigation | In force |
+| Dec 21 | The Deepfake project and the NUS summer school are dated June 2024 everywhere | Your choice; your certificate says 8–29 June and the training run is dated 25 June. Replaces `Jun – Jul 2024` | In force |
+| Dec 21 | Kite's MesoNet tutorial is named in the Deepfake page's closing credits, next to the MesoNet paper, the Kaggle dataset and OpenForensics | Your choice; the network's Keras definition follows the tutorial | In force |
+| Dec 21 | Deepfake facts are pinned to the repo at `a9942d8`. Patch sizes and parameter counts are computed from the layers, and the build stops if the total isn't the paper's 27,977 | Same approach as the other project sites | In force |
+| Dec 21 | No photos of real faces on the Deepfake page, and the deck isn't linked | Default; the dataset shows real people, and the deck has your teammates' names and photos | In force |
+| Dec 21 | The shared line chart gets two optional settings, a scale that doesn't start at 0 and a replay, both off by default | The Plant Disease chart stays the same: every computed style matches the live site | In force |
 | Dec 21 | Push the three Dec 21 commits to `main`, which deploys the site | Your instruction ("push it") | In force |
 | Dec 21 | Commit the Dec 21 work locally in three commits (CompanyBrain rebuild, Plant Disease rebuild, records); don't push or deploy until you say | Your instruction ("commit everything locally"). Replaced the same day when you said to push | Replaced |
 | Dec 21 | Rebuild the Plant Disease page as a guided-story microsite: lab-vs-field photo hero, clickable pipeline, seven chapters | Your request | In force |
@@ -166,10 +194,10 @@ There are 77 decisions: 61 are in force and 16 were later replaced. The standing
 | Dec 14 | Bio updated: opens with `VIT Vellore` (plain text) and `"translate human movement to robots"`, lists `"My recent projects are"` (`EgoAnnotate` and `CompanyBrain`, dropping smaller projects), includes both 2024 summer schools, and removes the `Interests:` line | Your choices — keeps copy concise, plain, and up to date (projects sentence expanded later on Dec 14) | Replaced |
 | Dec 14 | Internship line: `"I'm looking for internships in robot learning and video understanding."` | Your choice (replaced later on Dec 14) | Replaced |
 | Dec 14 | Summer-school headings on the home page use short name + place (`VR summer school, UTC Compiègne, France` and `Summer school, NUS Singapore`), while `/experience/<id>` keeps the full university name | Your request — makes the short name and location scannable on the home page without duplicating the place line on the detail page | In force |
-| Dec 14 | Deepfake Detection's results and data follow your résumé and the GitHub repo; where the deck disagrees, the repo wins | Your request. The repo's notebook is the record of what was actually run (`19,202` train / `2,200` val at `256×256`, M1; `94.43%` test / `88.9%` val from résumé + README) | In force |
+| Dec 14 | Deepfake Detection's results and data follow your résumé and the GitHub repo; where the deck disagrees, the repo wins | Your request. The repo's notebook is the record of what was actually run (`19,202` train / `2,200` val at `256×256`, M1; `94.43%` test / `88.9%` val from résumé + README) | Replaced |
 | Dec 14 | Your Deepfake Detection teammates are not named on the site; the pages say "a team of five" | Your choice | In force |
 | Dec 14 | No images from the Deepfake Detection deck go on the site; the project keeps its thumbnail drawing | The face grids show real people, including children; the notebook screenshots are code; the architecture figure is from the MesoNet paper | In force |
-| Dec 14 | Deepfake Detection is credited as Team 8's project, a team of five, and its write-up says "we" | Your team's deck lists five members | In force |
+| Dec 14 | Deepfake Detection is credited as Team 8's project, a team of five, and its write-up says "we" | Your team's deck lists five members | Replaced |
 | Dec 14 | The web résumé lists only the projects on your PDF, so the two new projects (`Deepfake Detection`, `CrazyWorld VR`) are not on it | Your choice: the web résumé keeps matching your PDF | In force |
 | Dec 14 | Deepfake Detection and CrazyWorld VR are main projects, so the home page shows six | Your choice | In force |
 | Dec 14 | Each summer school has its own page (`/experience/nus`, `/experience/utc`): your write-up, the project built there and your photos | Your choice: one page per school | In force |
@@ -200,10 +228,14 @@ There are 77 decisions: 61 are in force and 16 were later replaced. The standing
 
 ## Change log
 
-The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live. Newest first.
+The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and Plant Disease rebuilds); later commits that only touch this file don't change it. Everything below is live except the Deepfake rows marked "not live", which are on the `deepfake` branch. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 21 | Deepfake Detection page rebuilt, not live | Microsite on the `deepfake` branch with a drawn-face hero, clickable pipeline, six chapters, a 32-epoch curve with replay and a 2,200-dot chart with a slider. New files in `src/components/deepfake/`, `src/data/deepfake/` and `src/scripts/df/`, plus `src/pages/projects/deepfake-detection.astro` |
+| Dec 21 | Deepfake Detection numbers corrected, not live | The project row and the NUS page say 89.0% validation accuracy instead of 94.43% test accuracy; Flask is off the skills list |
+| Dec 21 | NUS summer school dates, not live | June 2024 instead of `Jun 2024 – Jul 2024`, on the NUS page, the project row and the project page |
+| Dec 21 | Line chart options, not live | `LineChart.astro` can start its scale above 0 and offer a replay; both are off unless a page asks for them |
 | Dec 21 | Pushed and deployed | `1bdb9c8` CompanyBrain rebuild, `a5a9099` Plant Disease rebuild and `d102181` records, pushed to `main`; the deploy run passed and both pages are live |
 | Dec 21 | Plant Disease page rebuilt | Microsite with a lab-vs-field photo hero, clickable pipeline, seven chapters, a phase toggle, a 30-epoch training chart and per-class F1 with real class names. New files in `src/components/plant-disease/`, `src/data/plant-disease/`, `src/assets/plant-disease/` and `src/components/kit/LineChart.astro` |
 | Dec 21 | Plant Disease project row | Now a microsite; the fourth metric is 47% weighted F1 (test) instead of 50.1% |
@@ -286,18 +318,19 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 
 ## Open items
 
-27 items are open: 16 need your answer, 7 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
+28 items are open: 16 need your answer, 8 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
 
 ### Needs your answer
 
+- [ ] Deepfake Detection page: it is committed on branch `deepfake`. Merge the branch into `main` and push when you want it live.
 - [x] Push the Dec 13 and Dec 14 website updates to `main` for GitHub Pages deployment.
 - [ ] Write about the NUS and UTC summer schools. The photos are in, but each page has only a one-line opener so far (`src/content/summer-schools/nus.md` and `utc.md`).
-- [ ] NUS programme name and dates: your certificate photo shows the **Global Academic Internship Programme**, **8–29 June 2024**. The site says `"Summer school"` and `Jun 2024 – Jul 2024`.
+- [ ] NUS programme name: your certificate photo shows the **Global Academic Internship Programme**; the site says `"Summer school"`. (Dates settled Dec 21: June 2024.)
 - [ ] Check the photo captions. Château de Chantilly was identified from the photo, and the Universal Studios Singapore photo was moved from the France batch to the NUS page.
 - [x] Add Deepfake Detection and CrazyWorld VR to the web résumé and the PDF? — *Decided Dec 14: the web résumé stays as it is.*
 - [x] Deepfake Detection credit: presentation photo shows Team 8. — *Settled Dec 14: pages now credit a team of five.*
   - [x] Name your four teammates on the Deepfake Detection page? — *Decided Dec 14: keep them unnamed. The pages say "a team of five".*
-  - [ ] Your own part in Team 8's project, so the page can say what you did.
+  - [x] Your own part in Team 8's project, so the page can say what you did. — *Answered Dec 21: everything except the slides.*
 - [ ] Your older résumé also lists your IEEE RAS Club role (`Senior Core Member`, Dec 2024). Add it to Experience & education?
 - [x] Research interests line: add `"physical AI"` or tweak the list (`egocentric video, robot-learning data, video understanding, retrieval-augmented generation, LLMs on edge devices`)? — *Settled Dec 14: updated to `Embodied AI, Robot Learning, Video Understanding, Vision-Language Models, and Multimodal Learning`.*
 - [ ] RLHF line in the EgoAnnotate site's Why chapter: switch to the ImageNet comparison, use the reworded RLHF version, or keep it? (Your deck uses the same comparison.)
@@ -317,7 +350,9 @@ The site was last changed by the deploy of `d102181` (Dec 21, CompanyBrain and P
 ### For you, outside the site
 
 - [ ] Update the résumé PDF. It still says `52,474` hand records, `132` caption windows and `4.3 GB`; the web résumé uses the v1 numbers (and the PDF has no Deepfake entry).
-- [ ] Add the test run behind the `94.43%` to the Deepfake-Detection notebook on GitHub. The notebook shows the `88.9%` validation result, but only the README states the test figure.
+- [x] Add the test run behind the `94.43%` to the Deepfake-Detection notebook on GitHub. — *Settled Dec 21: there was no test run; 94.43% is the training accuracy of the last epoch.*
+- [ ] Deepfake-Detection README on GitHub: it calls `94.43%` test accuracy, gives validation as `88.9%` (it is 89.0%) and says pre-trained weights were used, which the repo doesn't support. I can fix it when you say.
+- [ ] Your older résumé makes the same claims about Deepfake Detection. The PDF on the site doesn't mention the project.
 - [ ] Check where you say `"about 30 minutes"` (résumé, deck, dataset page). The released clips add up to about 17 minutes.
 - [ ] Your personal email shows in the public repo's commit history. GitHub's "Keep my email address private" setting gives you a no-reply address for future commits.
 - [ ] CompanyBrain: remove the Nango / Google Drive sync claim from the GitHub README and the résumé PDF (the connector was designed, never built), and consider changing the PDF's dates to `Jul – Sep 2026`.

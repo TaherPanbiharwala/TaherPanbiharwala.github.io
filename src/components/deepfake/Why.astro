@@ -1,0 +1,86 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { humanScore, humanStudy, uses, OPENFORENSICS } from '@/data/deepfake/facts';
+---
+
+<Chapter id="why" n="01" label="why" title="Why look for deepfakes?">
+  <div class="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        A <strong>deepfake</strong> is a photo, video or voice recording made with deep learning to show
+        someone saying or doing something they never did. People use them for fraud, to steal identities and
+        to spread false stories.
+      </p>
+      <p>
+        They are hard to spot by eye. My images come from a research dataset called
+        <a href={OPENFORENSICS} target="_blank" rel="noopener">OpenForensics</a>. When its authors showed
+        {humanStudy.people} people a mix of real and fake heads, half of each, the answers were right{' '}
+        {humanScore}% of the time. Guessing gets 50%.
+      </p>
+      <p>
+        At the NUS summer school in Singapore, my team of five set out to build a detector that is accurate
+        and small. I trained a network called Meso-4, which was designed for this job.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <BarChart
+        title="How often people told real from fake"
+        subtitle="share of right answers, by dataset · guessing gets 50%"
+        rows={humanStudy.results.map((r) => ({ ...r, display: `${r.value.toFixed(1)}%` }))}
+        max={100}
+      />
+      <p class="label mt-3 leading-relaxed">
+        From the study in the OpenForensics paper: {humanStudy.people} people, 80 of them experts on
+        deepfakes.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-14">
+    <h3 class="ego-h3 reveal">Where a detector could help</h3>
+    <p class="ego-prose reveal mt-3">Six places, from our presentation.</p>
+    <ul class="uses mt-6">
+      {uses.map((u, i) => (
+        <li class="use ego-card reveal" style={`--d:${(i % 3) * 70}ms`}>
+          <span class="use-where">{u.where}</span>
+          <span class="use-what">{u.what}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Chapter>
+
+<style>
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .use {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    padding: 1rem 1.15rem 1.1rem;
+  }
+  .use-where {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .use-what {
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  @media (max-width: 860px) {
+    .uses {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .uses {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

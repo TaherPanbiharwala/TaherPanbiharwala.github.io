@@ -1,0 +1,67 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import Steps from '@/components/egoannotate/Steps.astro';
+import BarChart from '@/components/kit/BarChart.astro';
+import { blocks, count, features, hidden, output, totalParams, INPUT, MESONET } from '@/data/deepfake/facts';
+import { params as plant } from '@/data/plant-disease/results';
+
+const last = blocks[blocks.length - 1];
+/** Rounded to the nearest ten, for "about 80 times". */
+const smaller = Math.round(plant.backbone / totalParams / 10) * 10;
+const parts = [
+  ...blocks.map((b) => ({ label: `Block ${b.n}`, value: b.params })),
+  { label: `Layer of ${hidden.units} units`, value: hidden.params },
+  { label: 'Final score', value: output.params },
+];
+---
+
+<Chapter
+  id="model"
+  n="03"
+  label="model"
+  title="Meso-4"
+  lead="A very small network that looks at faces at a middle scale: bigger than a pixel, smaller than a face."
+>
+  <Steps
+    label="A photo through the network"
+    steps={[
+      { title: 'Photo', sub: `${INPUT} × ${INPUT} pixels, 3 colours`, kind: 'input' },
+      ...blocks.map((b) => ({ title: `Block ${b.n}`, sub: `${b.cells} × ${b.cells} cells, ${b.maps} maps` })),
+      { title: 'Score', sub: 'below 0.5 is fake, above is real', kind: 'output' },
+    ]}
+  />
+
+  <div class="mt-14 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+    <div class="ego-prose reveal">
+      <p>
+        <a href={MESONET} target="_blank" rel="noopener">MesoNet</a>, the 2018 paper behind Meso-4, starts from a problem of scale. Very close up, the pixel noise that
+        could give a fake away is mostly lost when a video is compressed. From far away the whole face looks
+        right, because that is what it was made to do. So the authors built networks that look in between, at
+        the <strong>mesoscopic</strong> scale: an eye, a mouth, the edge of a cheek.
+      </p>
+      <p>
+        Meso-4 does this with four blocks in a row. Each block slides a set of small filters over its input
+        and then shrinks the result, so the next block sees more of the face at once. The last grid of{' '}
+        {last.cells} × {last.cells}
+        cells, {count(features)} numbers in all, goes through one layer of {hidden.units} units and comes out
+        as a single score between 0 and 1.
+      </p>
+      <p>
+        While it trains, half of the numbers going into each of the last two layers are switched off at
+        random. This is called dropout. It stops the network from leaning on a few of them and memorising its
+        training faces.
+      </p>
+    </div>
+    <div class="reveal" style="--d:80ms">
+      <BarChart
+        title={`${count(totalParams)} parameters`}
+        subtitle="the numbers the network learns, by part"
+        rows={parts.map((p) => ({ ...p, display: count(p.value) }))}
+      />
+      <p class="label mt-3 leading-relaxed">
+        That is about {smaller} times fewer than the MobileNetV2 backbone in my
+        <a href="/projects/plant-disease#model" class="text-link">plant disease project</a>.
+      </p>
+    </div>
+  </div>
+</Chapter>

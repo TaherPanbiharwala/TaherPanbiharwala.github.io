@@ -1,0 +1,69 @@
+---
+import Chapter from '@/components/egoannotate/Chapter.astro';
+import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
+import EpochDots from './EpochDots.astro';
+import { count, final, lastEpoch, pct, saved } from '@/data/deepfake/facts';
+
+const cards = [
+  {
+    value: final.accuracy,
+    label: 'Validation accuracy',
+    note: `${count(final.right)} of ${count(final.faces)} faces, checked when training had stopped.`,
+    primary: true,
+  },
+  {
+    value: pct(saved.valAcc),
+    label: 'Saved version',
+    note: `Epoch ${saved.n}, where the validation loss was lowest. The notebook saved it, but ran the final check on epoch ${lastEpoch.n}.`,
+  },
+  {
+    // four digits on purpose: this is the figure that was first reported as test accuracy
+    value: `${(lastEpoch.trainAcc * 100).toFixed(2)}%`,
+    label: 'Training accuracy',
+    note: `Epoch ${lastEpoch.n}, on the faces it was learning from. I first reported this as test accuracy, which was wrong.`,
+  },
+  { value: '50%', label: 'Guessing', note: 'Half of the faces are real and half are fake.' },
+];
+---
+
+<Chapter
+  id="results"
+  n="05"
+  label="results"
+  title="What the numbers mean"
+  lead={`The number to go by is ${final.accuracy}: after training, the network labelled ${count(final.right)} of ${count(final.faces)} validation faces correctly.`}
+>
+  <ScoreCards cards={cards} label="Results" />
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+    <EpochDots />
+    <div class="ego-prose reveal" style="--d:80ms">
+      <h3 class="ego-h3">Why there is no test score</h3>
+      <p>
+        A fair test uses faces that played no part in training. The network never learned from the validation
+        faces, but they did decide when training stopped. I didn’t run a separate test, so {final.accuracy} is
+        a validation result and this page doesn’t claim more.
+      </p>
+      <h3 class="ego-h3">What the log leaves out</h3>
+      <p>
+        It counts right and wrong answers, not which kind. I can’t tell whether the{' '}
+        {count(final.faces - final.right)}
+        mistakes were mostly real faces called fake or fakes called real.
+      </p>
+      <h3 class="ego-h3">What the network has seen</h3>
+      <p>
+        One dataset, one way of making fakes, and single photos. It may do much worse on a fake made another
+        way.
+      </p>
+    </div>
+  </div>
+</Chapter>
+
+<style>
+  .ego-prose .ego-h3 + p {
+    margin-top: 0.5rem;
+  }
+  .ego-prose p + .ego-h3 {
+    margin-top: 1.7rem;
+  }
+</style>

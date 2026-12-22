@@ -1,0 +1,122 @@
+---
+/** Which of the repo's images the training run used: one bar per folder, drawn to the same scale. */
+import { count, dataset, unused, unusedTotal } from '@/data/deepfake/facts';
+
+const longest = Math.max(dataset.train.folder, dataset.validation.folder);
+const rows = [
+  { name: 'Training folder', ...dataset.train, left: unused.train, did: 'learned from' },
+  { name: 'Validation folder', ...dataset.validation, left: unused.validation, did: 'checked on' },
+];
+---
+
+<figure class="split ego-card reveal">
+  <figcaption>
+    <span class="split-title">Which images were used</span>
+    <span class="label mt-1 block">both folders hold half real and half fake faces</span>
+  </figcaption>
+  {rows.map((r) => (
+    <div class="split-row">
+      <p class="split-name">
+        {r.name} <span class="label">{count(r.folder)} images</span>
+      </p>
+      <div
+        class="split-bar"
+        style={`width:${((r.folder / longest) * 100).toFixed(2)}%`}
+        role="img"
+        aria-label={`${r.name}: ${count(r.used)} of ${count(r.folder)} images ${r.did}, ${count(r.left)} never used`}
+      >
+        <span class="split-used" style={`width:${((r.used / r.folder) * 100).toFixed(2)}%`} />
+        <span class="split-left" />
+      </div>
+      <p class="split-note">
+        <strong class="tnum">{count(r.used)}</strong> {r.did} · <span class="tnum">{count(r.left)}</span>{' '}
+        never used
+      </p>
+    </div>
+  ))}
+  <p class="split-key label" aria-hidden="true">
+    <span>
+      <i class="key used"></i> used
+    </span>
+    <span>
+      <i class="key left"></i> never used, {count(unusedTotal)} in all
+    </span>
+  </p>
+</figure>
+
+<style>
+  .split {
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.3rem;
+  }
+  .split-title {
+    display: block;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .split-row {
+    margin-top: 1.3rem;
+  }
+  .split-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.7rem;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .split-bar {
+    display: flex;
+    height: 1.35rem;
+    margin-top: 0.45rem;
+    overflow: hidden;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+  }
+  .split-used {
+    background: var(--accent);
+  }
+  .split-left {
+    flex: 1;
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--accent) 22%, var(--surface)) 0 2px,
+      var(--surface) 2px 7px
+    );
+  }
+  .split-note {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .split-note strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .split-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
+    margin-top: 1.2rem;
+  }
+  .key {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-right: 0.3rem;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    vertical-align: -0.1em;
+  }
+  .key.used {
+    background: var(--accent);
+  }
+  .key.left {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--accent) 30%, var(--surface)) 0 2px,
+      var(--surface) 2px 5px
+    );
+  }
+</style>

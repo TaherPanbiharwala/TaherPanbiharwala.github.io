@@ -1,0 +1,200 @@
+---
+/**
+ * One dot per validation face: the right answers first, the wrong ones after them. Drawn as two pattern-filled areas, so
+ * 2,200 dots cost two paths. src/scripts/df/epoch-dots.ts adds a slider and a play button for the 32 epochs; without it
+ * the chart shows the final check.
+ */
+import Icon from '@/components/site/Icon.astro';
+import { CELL, COLS, ROWS, region } from '@/scripts/df/dots';
+import { count, epochs, final, lastEpoch } from '@/data/deepfake/facts';
+
+if (COLS * ROWS !== final.faces)
+  throw new Error(`The dot grid has ${COLS * ROWS} places for ${final.faces} faces`);
+const rights = [...epochs.map((e) => e.right), final.right];
+const wrong = final.faces - final.right;
+---
+
+<figure
+  class="dots ego-card reveal"
+  data-df-dots
+  data-right={JSON.stringify(rights)}
+  data-faces={final.faces}
+  aria-labelledby="df-dots-title"
+>
+  <div class="dots-head">
+    <span class="dots-title" id="df-dots-title">
+      {count(final.faces)} validation faces, one dot each
+    </span>
+    <span class="label" data-dots-when>
+      Final check, after training
+    </span>
+  </div>
+  <svg viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`} aria-hidden="true">
+    <defs>
+      <pattern id="df-dot-right" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+        <circle cx={CELL / 2} cy={CELL / 2} r="3.3" class="dot-right"></circle>
+      </pattern>
+      <pattern id="df-dot-wrong" width={CELL} height={CELL} patternUnits="userSpaceOnUse">
+        <circle cx={CELL / 2} cy={CELL / 2} r="2.9" class="dot-wrong"></circle>
+      </pattern>
+    </defs>
+    <path data-dots-right d={region(0, final.right)} fill="url(#df-dot-right)"></path>
+    <path data-dots-wrong d={region(final.right, final.faces)} fill="url(#df-dot-wrong)"></path>
+  </svg>
+  <p class="dots-key">
+    <span>
+      <i class="key key-right"></i>
+      <strong class="tnum" data-dots-right-n>
+        {count(final.right)}
+      </strong>{' '}
+      right
+    </span>
+    <span>
+      <i class="key key-wrong"></i>
+      <strong class="tnum" data-dots-wrong-n>
+        {count(wrong)}
+      </strong>{' '}
+      wrong
+    </span>
+    <span class="dots-share tnum" data-dots-share>
+      {final.accuracy}
+    </span>
+  </p>
+  <div class="dots-controls" data-dots-controls hidden>
+    <button type="button" class="dots-play" data-dots-play aria-label="Play the 32 epochs">
+      <span class="on-stop">
+        <Icon name="player-play" size={15} />
+      </span>
+      <span class="on-play">
+        <Icon name="player-stop" size={15} />
+      </span>
+    </button>
+    <input
+      type="range"
+      min="1"
+      max={rights.length}
+      value={rights.length}
+      step="1"
+      data-dots-range
+      aria-label="Epoch"
+      aria-valuetext={`Final check, after training: ${count(final.right)} right, ${count(wrong)} wrong`}
+    />
+  </div>
+  <figcaption class="label mt-3 leading-relaxed">
+    Each step is one check from the notebook’s log. The log keeps only the count, so which dot is which face
+    isn’t known. Epoch {lastEpoch.n} and the final check are the same network; the count moves a little
+    because the faces are zoomed and flipped at random each time.
+  </figcaption>
+</figure>
+
+<style>
+  .dots {
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.3rem;
+  }
+  .dots-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 1rem;
+    margin-bottom: 0.9rem;
+  }
+  .dots-title {
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .dot-right {
+    fill: var(--accent);
+  }
+  .dot-wrong {
+    fill: var(--surface);
+    stroke: #b42318;
+    stroke-width: 1.5;
+  }
+  .dots-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 1.3rem;
+    margin-top: 0.9rem;
+    color: var(--ink-2);
+  }
+  .dots-key strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .key {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.45rem;
+    border-radius: 999px;
+    vertical-align: -0.02em;
+  }
+  .key-right {
+    background: var(--accent);
+  }
+  .key-wrong {
+    border: 2px solid #b42318;
+  }
+  .dots-share {
+    margin-left: auto;
+    font-size: 1.35rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .dots-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.9rem;
+  }
+  .dots-controls[hidden],
+  .dots-play[hidden] {
+    display: none;
+  }
+  .dots-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--ink);
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .dots-play:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .on-play,
+  .dots[data-playing] .on-stop {
+    display: none;
+  }
+  .on-stop,
+  .dots[data-playing] .on-play {
+    display: block;
+  }
+  input[type='range'] {
+    flex: 1;
+    min-width: 0;
+    height: 2rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  import '@/scripts/df/epoch-dots';
+</script>

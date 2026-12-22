@@ -1,0 +1,122 @@
+---
+/**
+ * The drawn face used all over the page, defined once as an SVG symbol and placed with <use href="#df-face">. Its viewBox
+ * is 256 × 256, the size of the photos the network takes, so one unit is one pixel. It is a drawing, not a real person.
+ * The parting and the mole make a left-right flip visible.
+ */
+---
+
+<svg class="df-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="df-face" viewBox="0 0 256 256">
+    <rect class="f-back" width="256" height="256" />
+    <!-- shoulders and neck -->
+    <path class="f-top" d="M 14 256 C 26 236 62 230 92 222 L 164 222 C 194 230 230 236 242 256 Z" />
+    <path class="f-skin f-line" d="M 98 196 L 97 226 C 112 243 144 243 159 226 L 158 196" />
+    <!-- ears -->
+    <path class="f-skin f-line" d="M 55 112 C 41 102 35 118 40 134 C 44 149 54 154 60 147" />
+    <path class="f-skin f-line" d="M 201 112 C 215 102 221 118 216 134 C 212 149 202 154 196 147" />
+    <!-- head -->
+    <path
+      class="f-skin f-line"
+      d="M 54 104 C 52 52 88 28 128 28 C 170 28 204 52 202 106 C 201 150 190 180 170 202 C 156 217 142 224 128 224 C 114 224 99 216 86 201 C 66 179 55 148 54 104 Z"
+    />
+    <!-- hair, parted on one side -->
+    <path
+      class="f-hair"
+      d="M 50 118 C 36 52 74 10 130 10 C 190 10 222 54 206 118 C 203 96 197 82 188 72 C 160 76 124 70 102 50 C 94 70 62 84 50 118 Z"
+    />
+    <path class="f-shine" d="M 118 26 C 150 24 178 36 192 58" />
+    <!-- brows -->
+    <path class="f-brow" d="M 75 101 Q 94 89 114 98" />
+    <path class="f-brow" d="M 142 98 Q 162 89 181 101" />
+    <!-- eyes -->
+    <path class="f-white" d="M 77 121 Q 96 105 115 121 Q 96 133 77 121 Z" />
+    <path class="f-white" d="M 141 121 Q 160 105 179 121 Q 160 133 141 121 Z" />
+    <circle class="f-iris" cx="96" cy="119.6" r="7.6" />
+    <circle class="f-iris" cx="160" cy="119.6" r="7.6" />
+    <circle class="f-pupil" cx="96" cy="119.6" r="3.5" />
+    <circle class="f-pupil" cx="160" cy="119.6" r="3.5" />
+    <circle class="f-glint" cx="98.8" cy="116.8" r="1.5" />
+    <circle class="f-glint" cx="162.8" cy="116.8" r="1.5" />
+    <path class="f-lid" d="M 75 122 Q 96 102 117 122" />
+    <path class="f-lid" d="M 139 122 Q 160 102 181 122" />
+    <path class="f-thin" d="M 84 131 Q 96 136 108 130 M 148 130 Q 160 136 172 131" />
+    <!-- nose -->
+    <path class="f-line f-open" d="M 134 124 C 133 140 141 150 143 159 C 142 167 132 168 126 166" />
+    <path class="f-thin" d="M 114 160 Q 118 167 126 166" />
+    <!-- mouth -->
+    <path
+      class="f-lips"
+      d="M 101 188 Q 115 180 128 184 Q 141 180 155 188 Q 141 202 128 202 Q 114 202 101 188 Z"
+    />
+    <path class="f-line f-open" d="M 100 188 Q 114 191 128 189.500 Q 142 191 156 188" />
+    <!-- a mole -->
+    <circle class="f-pupil" cx="170" cy="170" r="2.2" />
+  </symbol>
+</svg>
+
+<style>
+  .df-defs {
+    position: absolute;
+  }
+  .f-back {
+    fill: var(--raised);
+  }
+  .f-top {
+    fill: color-mix(in oklab, var(--accent) 34%, var(--surface));
+  }
+  .f-skin {
+    fill: color-mix(in oklab, var(--c-edge) 13%, var(--surface));
+  }
+  .f-line {
+    stroke: var(--ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .f-open {
+    fill: none;
+  }
+  .f-hair {
+    fill: color-mix(in oklab, var(--ink) 88%, var(--c-edge));
+  }
+  .f-shine {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .f-brow {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ink) 88%, var(--c-edge));
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .f-white {
+    fill: var(--surface);
+  }
+  .f-iris {
+    fill: var(--accent);
+  }
+  .f-pupil {
+    fill: var(--ink);
+  }
+  .f-glint {
+    fill: #fff;
+  }
+  .f-lid {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .f-thin {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ink) 45%, var(--c-edge));
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .f-lips {
+    fill: color-mix(in oklab, var(--c-agents) 32%, var(--surface));
+  }
+</style>

@@ -1,7 +1,9 @@
 ---
 /**
- * Line chart drawn at build time as an inline SVG (no client script). Values are percentages on a 0–yMax scale.
+ * Line chart drawn at build time as an inline SVG (no client script). Values are percentages on a yMin–yMax scale.
  * Optional shaded bands mark ranges of x (e.g. training phases). `summary` is the text a screen reader gets.
+ * With `replay`, the lines sit behind a clip rectangle and a hidden button is added, for a page script to draw them in
+ * (see src/scripts/df/curve-replay.ts); without that script the finished chart shows.
  *
  *   <LineChart title="…" series={[{ label, values, dashed? }]} bands={[{ from, to, label }]} summary="…" />
  */
@@ -18,10 +20,12 @@ interface Props {
   series: Series[];
   /** inclusive x ranges (1-based) to shade, with a small label at the top */
   bands?: { from: number; to: number; label: string }[];
+  yMin?: number;
   yMax?: number;
   yTicks?: number[];
   xLabel?: string;
   summary: string;
+  replay?: boolean;
   class?: string;
 }
 const {
@@ -29,10 +33,12 @@ const {
   subtitle,
   series,
   bands = [],
+  yMin = 0,
   yMax = 100,
   yTicks = [0, 25, 50, 75, 100],
   xLabel = 'epoch',
   summary,
+  replay = false,
   class: className,
 } = Astro.props;
 
@@ -44,7 +50,7 @@ const T = 26;
 const B = 40;
 const n = Math.max(...series.map((s) => s.values.length));
 const x = (i: number) => L + ((i - 1) / Math.max(1, n - 1)) * (W - L - R); // i is 1-based
-const y = (v: number) => T + (1 - v / yMax) * (H - T - B);
+const y = (v: number) => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B);
 const path = (vals: number[]) => vals.map((v, i) => `${i === 0 ? 'M' : 'L'} ${x(i + 1).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
 const xTicks = Array.from({ length: n }, (_, i) => i + 1).filter((i) => i === 1 || i % 5 === 0);
 const uid = `lc-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`;
@@ -57,7 +63,7 @@ const ends = series.map((s, k) => ({
 }));
 ---
 
-<figure class:list={['line-chart reveal', className]}>
+<figure class:list={['line-chart reveal', className]} data-lc-replay={replay ? '' : undefined}>
   <figcaption>
     <span class="lc-title" id={`${uid}-t`}>{title}</span>
     {subtitle && <span class="label mt-1 block">{subtitle}</span>}
@@ -72,10 +78,22 @@ const ends = series.map((s, k) => ({
           </span>
         ))
       }
-    </span>
+    </span>{
+      replay && (
+        <button type="button" class="lc-replay" data-lc-button hidden>
+          Replay
+        </button>
+      )
+    }
   </figcaption>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${uid}-t ${uid}-d`} class="lc-svg">
-    <desc id={`${uid}-d`}>{summary}</desc>
+    <desc id={`${uid}-d`}>{summary}</desc>{
+      replay && (
+        <clipPath id={`${uid}-clip`}>
+          <rect data-lc-clip x={L - 6} y="0" width={W - L - R + 12} height={H} />
+        </clipPath>
+      )
+    }
     {
       bands.map((b, k) => {
         // each band runs from halfway before its first step to halfway after its last, clamped to the plot
@@ -112,7 +130,7 @@ const ends = series.map((s, k) => ({
     {
       ends.map((s) => (
         <g>
-          <path d={path(s.values)} fill="none" stroke={s.color} stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={s.dashed ? '6 5' : undefined} class="lc-line" />
+          <path d={path(s.values)} fill="none" stroke={s.color} stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={s.dashed ? '6 5' : undefined} class="lc-line" clip-path={replay ? `url(#${uid}-clip)` : undefined} />
           <circle cx={s.lx} cy={y(s.last)} r="3.6" fill={s.color} />
           <text x={s.lx + 8} y={y(s.last) + 4} class="lc-end" fill={s.color}>
             {s.last.toFixed(1)}%
@@ -187,9 +205,53 @@ const ends = series.map((s, k) => ({
   :global(.js) .line-chart:not(.is-in) .lc-line {
     opacity: 0;
   }
+  .line-chart[data-lc-replay] figcaption {
+    position: relative;
+    padding-right: 5rem;
+  }
+  .lc-replay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.28rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 0.8rem;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .lc-replay:hover {
+    color: var(--ink);
+    border-color: var(--ink-3);
+  }
+  /* while the lines are being drawn, the end points and their labels wait */
+  .line-chart[data-lc-replay] circle,
+  .line-chart[data-lc-replay] .lc-end {
+    transition: opacity 0.35s ease;
+  }
+  .line-chart[data-lc-playing] circle,
+  .line-chart[data-lc-playing] .lc-end {
+    opacity: 0;
+  }
   @media (max-width: 640px) {
     .line-chart {
       padding: 1.1rem 1rem 0.9rem;
+    }
+    /* the drawing shrinks to under half size on a phone, so its text is set larger to stay readable */
+    .line-chart[data-lc-replay] .lc-tick,
+    .line-chart[data-lc-replay] .lc-axis,
+    .line-chart[data-lc-replay] .lc-band-label,
+    .line-chart[data-lc-replay] .lc-end {
+      font-size: 22px;
+    }
+    .line-chart[data-lc-replay] .lc-axis {
+      transform: translateY(11px);
+    }
+    .line-chart[data-lc-replay] .lc-svg {
+      margin-block: 0.7rem 0.4rem;
     }
   }
 </style>
