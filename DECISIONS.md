@@ -73,7 +73,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 | Xibotix internship | `src/content/experience/xibotix.md` |
 | Summer-school pages: your write-up, dates and photo captions | `src/content/summer-schools/nus.md` and `src/content/summer-schools/utc.md` (write-up goes below the closing `---` line) |
 | Summer-school photos | `src/assets/summer-schools/nus/` and `src/assets/summer-schools/utc/` (JPG, PNG, or WebP; rendered in file-name order) |
-| Résumé page and PDF | `src/pages/resume.astro` and `public/resume/Taher_Panbiharwala_Resume.pdf` |
+| Résumé page and PDF | `src/pages/resume.astro`, `public/resume/Taher_Panbiharwala_Resume.pdf` and its image `public/resume/resume-preview.jpg`. When you replace the PDF, replace the image too |
 | EgoAnnotate project site | `src/pages/projects/egoannotate.astro` and `src/components/egoannotate/`. Its clips and numbers come from `npm run data:ego` (`tools/prepare_egoannotate.py`); eval numbers live in `src/data/egoannotate/eval.ts` |
 | CompanyBrain project site | `src/pages/projects/companybrain.astro` (composes the chapters), chapters in `src/components/companybrain/`, numbers and recorded answers in `src/data/companybrain/` (transcribed from the CompanyBrain repo at `4806c07`), scripts in `src/scripts/cb/`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/companybrain.md` |
 | Plant Disease project site | `src/pages/projects/plant-disease.astro` (composes the chapters), chapters in `src/components/plant-disease/`, numbers in `src/data/plant-disease/results.ts` (transcribed from the repo at `48f0892`), photos and their licences in `src/assets/plant-disease/` (`SOURCES.md`); project metadata in `src/content/projects/plant-disease.md` |
@@ -81,7 +81,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 | AI Waiter project site | `src/pages/projects/ai-waiter.astro` (composes the chapters), chapters in `src/components/ai-waiter/`, facts in `src/data/ai-waiter/` (`facts.ts`, `orders.ts`, `routes.ts`, `dialogue.ts`; transcribed from the Waiter-chatbot repo at `d299be0` and the project's Drive evaluation sheet), the hero replay script in `src/scripts/aw/`, tables via `src/components/kit/DataTable.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/ai-waiter.md` |
 | Deepfake Detection project site | `src/pages/projects/deepfake-detection.astro` (composes the chapters), chapters in `src/components/deepfake/`, every number in `src/data/deepfake/facts.ts` (transcribed from the Deepfake-Detection repo's notebook at `a9942d8`), the slider and replay scripts in `src/scripts/df/`; the drawn face is `FaceSymbol.astro`; project metadata, pipeline diagram and `microsite` tier in `src/content/projects/deepfake-detection.md` |
 | The one remaining standard project page (CrazyWorld VR) | One shared template, `src/pages/projects/[slug].astro`, filled from the project's `.md` file |
-| Skills list (résumé and project pages) | `src/data/skills.ts` |
+| Skills list (project pages) | `src/data/skills.ts` |
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
 | Link-preview image | `tools/og/og.html`, rendered to `public/og.png` |
@@ -122,9 +122,10 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - No photos of real people: the face is a drawing, and the page says so. The deck isn't linked, because it has your teammates' names and photos.
 - Astro check and the production build pass. Every number was compared with the notebook by script. Desktop (1280) and mobile (375) layouts, every pipeline link, the hero tabs, the slider, both buttons, reduced motion and the page without JavaScript were checked in the browser.
 - Edited and pushed Dec 22; where this differs from the points above, this is what the page shows now:
-  - Five chapters: why, model, training, results, next. The data chapter is gone, and with it the count of images that were never used.
+  - Four chapters: why, model, results, code. The data chapter is gone, and with it the count of images that were never used.
+  - Training and results are one short chapter with three figures (19,202 training images, 2,200 validation images, 89.0% validation accuracy). The accuracy chart, the dots, the 94.43% card, the test-score note and the What's next cards are gone.
   - The hero is text only, with a new tagline; the drawn face, its patch tabs and the metrics are gone.
-  - The pipeline says "Data augmentation" and "Meso4 CNN"; its two data steps link to the training chapter.
+  - The pipeline says "Data augmentation" and "Meso4 CNN"; its data and training steps link to the results chapter.
 
 ### EgoAnnotate
 
@@ -162,7 +163,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 ### CompanyBrain walkthrough (updated and deployed)
 
 - Built as a guided project story with a hero, clickable pipeline and seven chapters: why, ingestion, search, permissions, cited answers, derived knowledge and evaluation. The “What’s next” chapter and navigation entry were removed.
-- Hero: simplified the headline, removed the solo-project/date line and database security checks metric, and added median search time (3.6 s). The other headline figures cover retrieval and benchmark questions.
+- Hero: simplified the headline, removed the solo-project/date line and database security checks metric, and added median search time (3.6 s). The other headline figures cover retrieval and benchmark questions. The replayed answer came off on Dec 22, so the hero is text and figures only.
 - Why: reframed the motivation around exploring a company brain after reading Y Combinator’s Requests for Startups. Removed the memory-model illustration, Sentra links and disclaimer, and the first-versus-second-version section.
 - Ingestion: simplified the pipeline captions and copy while retaining 300-word passages, 50-word overlap, the embedding model and 1,536 dimensions, and the 30-day grace period. Removed the connector callout. The Google Drive connector was described as designed rather than built; do not infer the removed callout means it is implemented.
 - Search: connected the four weighted methods to the existing pipeline with simplified explanations. Added a weighted reciprocal rank fusion formula and worked example; `k = 60` and the similar-looking top-eight ranking are explicitly illustrative, not recorded project results. The actual project value of `k` has not been verified for this example. Simplified the combined scoring explanation and removed the multi-hop cap claim.
@@ -176,13 +177,20 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 148 decisions: 116 are in force and 32 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 155 decisions: 118 are in force and 37 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | Commit your latest site edits with these records and push them to `main`, which updates the live site | Your instruction ("go through it update decisions.md and push everything … on main branch and update my live website") | In force |
+| Dec 22 | The résumé page shows the PDF itself: a preview image that opens it, with a Download button. The web version, its Print button and its separate contact links come off | Your edits; the page and the PDF now always say the same thing. Replaces the Dec 21 choice to leave the Nango claim off the web résumé | In force |
+| Dec 22 | Cut the Deepfake Detection page to four chapters (why, model, results, code): training and results become one short chapter with three figures, and What's next becomes "Code and credits". The accuracy chart, the 2,200 dots, the 94.43% card, the test-score note and the idea cards come off | Your edits. 89.0% is still labelled validation accuracy. Replaces the five chapters set earlier on Dec 22 | In force |
+| Dec 22 | New Deepfake Detection wording: a shorter hero and Projects summary ("a lightweight neural network"); the closing chapter says "a team project", without Team 8 or the line about the slides. The Why chapter still says a team of five | Your edits | In force |
+| Dec 22 | The CompanyBrain hero is text only, with its four figures below and no replayed answer | Your edits; matches the other project heroes. Replaces the Dec 21 answer replay | In force |
+| Dec 22 | Project order: Manoo 3rd and Plant Disease 4th. Manoo's line on Projects reads "Xibotix AI Intern" in bold, with a new summary | Your edits; puts the internship higher. Replaces the date order from Dec 21 | In force |
+| Dec 22 | Tighter chapters with no minimum height on the EgoAnnotate, CompanyBrain, Plant Disease, AI Waiter and Deepfake Detection pages, close to the Manoo page | Your edits | In force |
 | Dec 22 | Commit your Deepfake Detection edits with these records and push them to `main` | Your instruction ("commit everything, update decisions and push to github") | In force |
-| Dec 22 | Cut the Deepfake Detection page to five chapters (why, model, training, results, next): the data chapter comes off, and the pipeline's two data steps link to training | Your edits | In force |
-| Dec 22 | The Deepfake hero is text only: "Distinguishing real faces from deepfakes", with no drawn face, patch tabs or metrics; its label drops "Team 8, five people", which the closing chapter still says | Your edits | In force |
+| Dec 22 | Cut the Deepfake Detection page to five chapters (why, model, training, results, next): the data chapter comes off, and the pipeline's two data steps link to training | Your edits. Replaced later the same day by four chapters | Replaced |
+| Dec 22 | The Deepfake hero is text only: "Distinguishing real faces from deepfakes", with no drawn face, patch tabs or metrics; its label drops "Team 8, five people", and the Why chapter still says a team of five | Your edits | In force |
 | Dec 22 | The Deepfake pipeline says "Data augmentation" and "Meso4 CNN" instead of "Zoom and flip" and "Meso-4" | Your edits | In force |
 | Dec 22 | Commit your AI Waiter edits with these records and push them to `main` | Your instruction ("commit everything, update decisions and push to github") | In force |
 | Dec 22 | Cut the AI Waiter page to six chapters (why, data, model, agents, guards, evaluate): the orders and What's next chapters come off | Your edits | In force |
@@ -210,7 +218,7 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 | Dec 21 | Delete the `xibotix`, `ai-waiter`, `deepfake` and Codex worktrees now that everything is in `main`; stop the dev servers and the Playwright process running from them; keep the branches | Your instruction ("delete the worktrees now after pushing everything to main"; "Stop them and delete"; Codex: "Delete it too") | In force |
 | Dec 21 | Push the `xibotix` branch to GitHub, merge `xibotix`, `ai-waiter` and `deepfake` into `main`, and push `main`, which deploys all three pages | Your instructions ("push everything on github and merge to main"; "All three") | In force |
 | Dec 21 | Commit the Manoo work, with these records, on the `xibotix` branch; don't merge it into `main` or push until you say | Your instruction ("yes commit"). Replaced the same day when you said to merge all three into `main` | Replaced |
-| Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice | In force |
+| Dec 21 | Build a Manoo (Xibotix) microsite at `/projects/xibotix`, 4th on Projects by date; the Xibotix row on About and "Manoo" in the bio link to it; the web résumé stays matching the PDF | Your request and placement choice. Moved to 3rd on Dec 22 | In force |
 | Dec 21 | Work on the `xibotix` branch in the worktree `~/Desktop/xibotix`; nothing is committed until you say | Your instruction. Replaced the same day when you said to commit | Replaced |
 | Dec 21 | The Manoo page shows real retrieval only: the top 5 matches for 8 preset questions, re-computed with the robot's embedding model, and the closest written answer, labelled as not generated | Your choice; the repo has no recorded answers or timing logs. Replaced on Dec 22 when you removed the explorer | Replaced |
 | Dec 21 | The Manoo page uses the repo's counts and models (about 480 Q&A pairs; Gemma 2B, Qwen 2.5 3B, Qwen 2.5 1.5B); "3–5 s → 1.5–3 s" stays, marked as your own timing; the web résumé keeps the PDF's bullets | Your choice; the PDF says "500+ conversations" and "LLaMA variants", which the repo doesn't show | In force |
@@ -221,7 +229,7 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 | Dec 21 | No founder names or grant amounts on the Manoo page; the data script fails if a preset's matches contain them | Default; tell me to change it | In force |
 | Dec 21 | Title "Manoo", kicker "Offline voice assistant for a humanoid robot", context "AI internship at Xibotix", dates `Nov 2025 – Jan 2026`, amber accent | Default; tell me to change it | In force |
 | Dec 21 | The session-length preset shows a note that two of its matches give 10–30 minute sessions, which the prompt's rule forbids | The knowledge base contradicts the rule there; the page says so instead of hiding it | In force |
-| Dec 21 | Project order: Manoo 4th; AI Waiter, Deepfake Detection and CrazyWorld VR move to 5, 6 and 7 | Date order | In force |
+| Dec 21 | Project order: Manoo 4th; AI Waiter, Deepfake Detection and CrazyWorld VR move to 5, 6 and 7 | Date order. Replaced on Dec 22: Manoo is 3rd | Replaced |
 | Dec 21 | `fastembed` in `tools/` is used again, by `npm run data:xibotix` | It already held the robot's embedding model offline in `.tooling/models` | In force |
 | Dec 21 | Push branch `ai-waiter` to GitHub; still don't merge it into `main` | Your instructions (“Dont merge it”, then “push the ai-waiter branch to GitHub”). Only pushes to `main` deploy. Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Commit the AI Waiter work, with these records, on branch `ai-waiter`; don't merge it into `main` or push until you say | Your instruction (“Commit the working tree changes”). Replaced the same day when you said to merge all three into `main` | Replaced |
@@ -239,12 +247,12 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 | Dec 21 | Push branch `deepfake` to GitHub; it isn't merged into `main` | Your instruction ("push the deepfake branch to GitHub"). Only pushes to `main` deploy. Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Commit the Deepfake Detection work, with these records, on branch `deepfake`; don't merge it into `main` or push until you say | Your instruction ("Commit the working tree changes"). Replaced the same day when you said to merge all three into `main` | Replaced |
 | Dec 21 | Build a Deepfake Detection microsite like the others, on branch `deepfake` in the worktree `~/Desktop/deepfake`: drawn-face hero, clickable pipeline, six chapters | Your request | In force |
-| Dec 21 | The Deepfake page leads with 89.0% validation accuracy (1,958 of 2,200 faces). 94.43% appears once, as the training accuracy of the last epoch, with a line saying it was first reported as test accuracy. The Projects row and the NUS page follow | Your choice. The notebook's log shows what 94.43% is, and no test was run. Replaces the Dec 14 choice to show 94.43% test accuracy | In force |
+| Dec 21 | The Deepfake page leads with 89.0% validation accuracy (1,958 of 2,200 faces). 94.43% appears once, as the training accuracy of the last epoch, with a line saying it was first reported as test accuracy. The Projects row and the NUS page follow | Your choice. The notebook's log shows what 94.43% is, and no test was run. Replaces the Dec 14 choice to show 94.43% test accuracy. Since Dec 22 the page shows only the 89.0% | In force |
 | Dec 21 | The Deepfake page says only how the network was trained (32 epochs on 19,202 faces) and doesn't mention pre-trained weights, fine-tuning or unfrozen layers | Your choice; the repo doesn't support those claims | In force |
-| Dec 21 | The training isn't run again for a test score: the page uses the 2024 log only and says no separate test was run | Your choice | In force |
-| Dec 21 | The Deepfake page is credited to Team 8, five people, and says "I" for the data, the model and the training; one line says your teammates made the slides | Your answer: you did everything except the slides. Replaces the Dec 14 choice to write "we" | In force |
+| Dec 21 | The training isn't run again for a test score: the page uses the 2024 log only and says no separate test was run | Your choice. Since Dec 22 the page no longer has the note about the missing test run | In force |
+| Dec 21 | The Deepfake page is credited to Team 8, five people, and says "I" for the data, the model and the training; one line says your teammates made the slides | Your answer: you did everything except the slides. Replaces the Dec 14 choice to write "we". Since Dec 22 the page says "my team of five" and "a team project", without the slides line | In force |
 | Dec 21 | The Deepfake page doesn't mention a web demo, and Flask leaves the project's skills | Your choice; the repo has no Flask code | In force |
-| Dec 21 | The Deepfake hero is a drawn face with the patch each block sees (4, 14, 34 and 90 pixels); the 2,200 dots and the curve that draws itself sit in the results and training chapters | Your choice. Replaced on Dec 22 by the text-only hero; the dots and the curve stay | Replaced |
+| Dec 21 | The Deepfake hero is a drawn face with the patch each block sees (4, 14, 34 and 90 pixels); the 2,200 dots and the curve that draws itself sit in the results and training chapters | Your choice. Replaced on Dec 22 by the text-only hero; the dots and the curve came off later that day | Replaced |
 | Dec 21 | The Deepfake row on Projects still opens the NUS summer-school page first | Your choice, keeping the Dec 14 navigation | In force |
 | Dec 21 | The Deepfake project and the NUS summer school are dated June 2024 everywhere | Your choice; your certificate says 8–29 June and the training run is dated 25 June. Replaces `Jun – Jul 2024` | In force |
 | Dec 21 | Kite's MesoNet tutorial is named in the Deepfake page's closing credits, next to the MesoNet paper, the Kaggle dataset and OpenForensics | Your choice; the network's Keras definition follows the tutorial | In force |
@@ -264,10 +272,10 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 | Dec 21 | The Plant Disease page doesn't link to the Weights & Biases project | It is private: logged-out visitors see "page not found" | In force |
 | Dec 21 | A reusable build-time line chart (src/components/kit/LineChart.astro) shows the training curves | Real per-epoch data from the notebook, drawn without client scripts | In force |
 | Dec 21 | Keep the Dec 21 record updates and the CompanyBrain and Plant Disease rebuilds uncommitted until you say to commit | Your instruction ("Leave it local"; "I will tell you when to commit"). Replaced the same day when you asked to commit locally | Replaced |
-| Dec 21 | The CompanyBrain hero replays recorded q3 (Finch's discount request), not q4 | q4 is one of the two imprecise answers; q3 is cited correctly from both the deal notes and the call notes | In force |
+| Dec 21 | The CompanyBrain hero replays recorded q3 (Finch's discount request), not q4 | q4 is one of the two imprecise answers; q3 is cited correctly from both the deal notes and the call notes. Replaced on Dec 22 by the text-only hero | Replaced |
 | Dec 21 | The re-created answer screen doesn't expand cited passages on click | For two-passage documents the recorded report doesn't say which passage was cited | In force |
 | Dec 21 | The answer explorer shows each answer's own retrieval list from the recorded run, with a note that it used the earlier two-method search | Keeps every citation number lined up with its source | In force |
-| Dec 21 | The replay's search line says "searching · 8 passages retrieved", not "searching four ways" | The recorded answers came from the earlier two-method search | In force |
+| Dec 21 | The replay's search line says "searching · 8 passages retrieved", not "searching four ways" | The recorded answers came from the earlier two-method search. The replay came off on Dec 22 | Replaced |
 | Dec 21 | The permissions toggle is framed as "if the deal notes were private"; the ingest example and the recorded answers show the deal notes as shared with the workspace | The page showed the same document as both shared and private; the toggle is hypothetical | In force |
 | Dec 21 | MultiHop-RAG figures come from the final sweep run's 1,579 tuning questions, not the Aug 24 full run | The final run is clean (no degraded rows, committed code) and is the same run as the tuning story | In force |
 | Dec 21 | The CompanyBrain pipeline puts the store directly above search and Row-Level Security under search, and drops the Nango node | The first layout made search → answer look like a two-way arrow | In force |
@@ -285,7 +293,7 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 | Dec 21 | The CompanyBrain evaluation shows LongMemEval-S, MultiHop-RAG (including the failed pre-registered tuning test) and the 10-question hand check, with caveats | Your choice | In force |
 | Dec 21 | CompanyBrain dates are `Jul – Sep 2026` on the page and project row; the web résumé keeps the PDF's `Aug 2026 – Sept 2026` | Your choice; matches the repo history (local work from Jul 23, last push Sep 24) | In force |
 | Dec 21 | gbrain (Garry Tan, MIT) is credited only in the closing section of the CompanyBrain page, with a list of what you added | Your choice | In force |
-| Dec 21 | The web résumé's CompanyBrain bullet drops "integrated Nango for permission-preserving Google Drive sync", so it differs from the PDF until you fix the PDF | Your choice; the claim isn't supported by the public repo | In force |
+| Dec 21 | The web résumé's CompanyBrain bullet drops "integrated Nango for permission-preserving Google Drive sync", so it differs from the PDF until you fix the PDF | Your choice; the claim isn't supported by the public repo. Replaced on Dec 22: the résumé page shows the PDF, which still has the claim | Replaced |
 | Dec 21 | Keep `DECISIONS.md` and the Claude Doc in sync: both are updated in the same session as each change or decision | Your choice, after the Claude Doc had stopped at Dec 14 | In force |
 | Dec 14 | Use robot perception in place of robot learning across the site | Your wording preference | In force |
 | Dec 14 | The project listing, web résumé and EgoAnnotate hero use the PDF's numbers: `52,474` hand records, `132` caption windows, `4.3 GB`. The rest of the microsite keeps the v1 release data | Your choice: match the résumé PDF. The two sets describe different clips and still need reconciling | In force |
@@ -333,10 +341,11 @@ There are 148 decisions: 116 are in force and 32 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push of the Deepfake Detection edits (`7a11802`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 22 by the push of the résumé and project-page edits (`5f0da30`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | Résumé page and project pages updated | Commit `5f0da30`, pushed to `main` with these records. The résumé page shows an image of the PDF (`public/resume/resume-preview.jpg`). Deepfake Detection has four chapters and a shorter text; its pipeline steps now open Results, because the old training link hid the heading. CompanyBrain's hero lost the answer replay. Manoo is 3rd on Projects with a new summary. CrazyWorld VR's line no longer says "Unity and C#". Tighter chapters on five pages. The Astro check and production build pass |
 | Dec 22 | Deepfake Detection page shortened | Commit `7a11802`, pushed to `main` with these records. Five chapters instead of six; removed the data chapter, the drawn face with its patch tabs, the hero metrics and the "Six places, from our presentation" line; new tagline and pipeline labels. The credits no longer say "The face is a drawing", since the page has no face. The Astro check and production build pass |
 | Dec 22 | AI Waiter page shortened | Commit `20804ea`, pushed to `main` with these records. Six chapters instead of eight; removed the order replay, route tracer, dish-matching examples, proposal table, sample conversation, orders chapter, What's next chapter and the longer notes on the scores; new hero text and plainer headings. The Astro check and production build pass |
 | Dec 22 | AI Waiter data diagram moved | The four-step diagram now sits under the data chapter's heading, above the text and the scenarios table, in `src/components/ai-waiter/Data.astro` |
@@ -477,17 +486,17 @@ The site was last changed on Dec 22 by the push of the Deepfake Detection edits 
 - [ ] EgoAnnotate site: keep or remove the field-of-view note (about `100°`) and the `29.97 fps` detail, both left in after the setup table went?
 - [ ] EgoAnnotate hero: it shows the PDF's `52,474` hand records beside the v1 release's `248` events and `130` labels. Reconcile the two number sets?
 - [ ] EgoAnnotate captions chapter names the model `Qwen 3.8 Max`. Is that the exact model name?
-- [ ] Three open items look outdated: the RLHF line (the rewritten Why chapter no longer has it), the résumé-PDF item's "web résumé uses the v1 numbers" (it now uses the PDF's), and "More projects" (that list is gone). Close or reword them?
+- [ ] Two open items look outdated: the RLHF line (the rewritten Why chapter no longer has it) and "More projects" (that list is gone). Close or reword them?
 
 ### For you, outside the site
 
-- [ ] Update the résumé PDF. It still says `52,474` hand records, `132` caption windows and `4.3 GB`; the web résumé uses the v1 numbers (and the PDF has no Deepfake entry).
+- [ ] Update the résumé PDF. It still says `52,474` hand records, `132` caption windows and `4.3 GB`; it has no Deepfake entry. The résumé page shows an image of this PDF, so replace `resume-preview.jpg` at the same time.
 - [x] Add the test run behind the `94.43%` to the Deepfake-Detection notebook on GitHub. — *Settled Dec 21: there was no test run; 94.43% is the training accuracy of the last epoch.*
 - [ ] Deepfake-Detection README on GitHub: it calls `94.43%` test accuracy, gives validation as `88.9%` (it is 89.0%) and says pre-trained weights were used, which the repo doesn't support. I can fix it when you say.
 - [ ] Your older résumé makes the same claims about Deepfake Detection. The PDF on the site doesn't mention the project.
 - [ ] Check where you say `"about 30 minutes"` (résumé, deck, dataset page). The released clips add up to about 17 minutes.
 - [ ] Your personal email shows in the public repo's commit history. GitHub's "Keep my email address private" setting gives you a no-reply address for future commits.
-- [ ] CompanyBrain: remove the Nango / Google Drive sync claim from the GitHub README and the résumé PDF (the connector was designed, never built), and consider changing the PDF's dates to `Jul – Sep 2026`.
+- [ ] CompanyBrain: remove the Nango / Google Drive sync claim from the GitHub README and the résumé PDF, which the résumé page now shows (the connector was designed, never built), and consider changing the PDF's dates to `Jul – Sep 2026`.
 - [ ] Plant Disease résumé PDF: the `50.1%` weighted F1 is the validation score; on the test set it is `47%`. Say "validation" or use the test figure.
 - [ ] Plant Disease README: its Weights & Biases link goes to a private project (visitors see "page not found"), and "Pre-trained on: 10,878 images" is the size of your PlantVillage check set, not the model's training data.
 - [ ] Manoo photos or video: put them in `~/Desktop/Portofolio /.tooling/downloads/xibotix/` and I'll add them to the page.
