@@ -44,6 +44,8 @@ const ogImage = new URL(image, Astro.site);
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content={profile.name} />
+    {/* Google Search Console ownership. Google re-checks it, so removing this un-verifies the site. */}
+    <meta name="google-site-verification" content="tSTGppHQD_Ls6MJs1pFvUn8Rp8VnKzGrTyNpdoRvO5k" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f7f7f5" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
