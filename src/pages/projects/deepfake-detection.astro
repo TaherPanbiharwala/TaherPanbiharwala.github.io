@@ -1,6 +1,6 @@
 ---
 /**
- * Deepfake Detection microsite, built like the Plant Disease one: a hero with a drawn face, a clickable pipeline and six
+ * Deepfake Detection microsite, built like the Plant Disease one: a hero, a clickable pipeline and five
  * chapters. Every number comes from src/data/deepfake/facts.ts (the project's notebook at a pinned commit). The project
  * rows still read src/content/projects/deepfake-detection.md.
  */
@@ -9,7 +9,6 @@ import FaceSymbol from '@/components/deepfake/FaceSymbol.astro';
 import Hero from '@/components/deepfake/Hero.astro';
 import PipelineOverview from '@/components/deepfake/PipelineOverview.astro';
 import Why from '@/components/deepfake/Why.astro';
-import Data from '@/components/deepfake/Data.astro';
 import Model from '@/components/deepfake/Model.astro';
 import Training from '@/components/deepfake/Training.astro';
 import Results from '@/components/deepfake/Results.astro';
@@ -28,11 +27,10 @@ const next = all[(i + 1) % all.length];
 
 const chapters = [
   { id: 'why', n: '01', label: 'why' },
-  { id: 'data', n: '02', label: 'data' },
-  { id: 'model', n: '03', label: 'model' },
-  { id: 'training', n: '04', label: 'training' },
-  { id: 'results', n: '05', label: 'results' },
-  { id: 'next', n: '06', label: 'next' },
+  { id: 'model', n: '02', label: 'model' },
+  { id: 'training', n: '03', label: 'training' },
+  { id: 'results', n: '04', label: 'results' },
+  { id: 'next', n: '05', label: 'next' },
 ];
 
 const codeLd = {
@@ -53,7 +51,6 @@ const codeLd = {
   </Fragment>
   <PipelineOverview project={project} />
   <Why />
-  <Data />
   <Model />
   <Training />
   <Results />

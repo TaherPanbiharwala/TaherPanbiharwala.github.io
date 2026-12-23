@@ -24,8 +24,8 @@ diagram:
   columns: 4
   nodes:
     - { id: faces, label: Training faces, sub: '19,202 · half of them fake', col: 0, row: 0, kind: input }
-    - { id: vary, label: Zoom and flip, sub: at random, every time, col: 1, row: 0 }
-    - { id: net, label: Meso-4, sub: 4 blocks · 27,977 parameters, col: 2, row: 0 }
+    - { id: vary, label: Data augmentation, sub: at random, every time, col: 1, row: 0 }
+    - { id: net, label: Meso4 CNN, sub: 4 blocks · 27,977 parameters, col: 2, row: 0 }
     - { id: score, label: Real or fake, sub: a score from 0 to 1, col: 3, row: 0, kind: output }
     - { id: train, label: Training, sub: 32 epochs on a laptop, col: 2, row: 1 }
     - { id: check, label: Validation faces, sub: '2,200 · after every epoch', col: 3, row: 1, kind: input }
