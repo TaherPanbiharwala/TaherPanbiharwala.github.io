@@ -144,7 +144,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Astro check and the production build pass; desktop and mobile (375) layouts, all pipeline links, the explorer (click and arrow keys) and the voice demo (including reduced motion) were checked in the browser.
 - Changed since: the hero's drawn face and sample question, and the retrieval explorer, came off on Dec 22 (see Recent Plant Disease and Manoo edits), and the chapters now run why, knowledge, retrieval, model, rules, voice, code.
 - Edited Dec 21, pushed Dec 22: What's next is now "Code and credits" (tab "07 code"), with the GitHub card and the credits only; the idea cards and the intro line are gone.
-- Later on Dec 22 (`4f503c0`): chapters 01, 02 and 04 are titled "The Goal", "Building the knowledge base" and "Inference", and the hero no longer mentions the Mac.
+- Later on Dec 22 (`4f503c0`): chapters 01, 02 and 04 are titled "The goal", "Building the knowledge base" and "Inference", and the hero no longer mentions the Mac.
 
 ### Plant Disease (rebuilt Dec 21, live)
 
@@ -178,10 +178,11 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 158 decisions: 121 are in force and 37 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 159 decisions: 122 are in force and 37 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | The first Manoo heading is "The goal", with a small g, pushed to `main` | Your instruction ("push it"), after I pointed out that the other headings capitalise only the first word | In force |
 | Dec 22 | Commit your Manoo and NUS wording edits with these records and push them to `main`, which updates the live site | Your instruction ("Update everything and push everything to github and update the live website") | In force |
 | Dec 22 | New Manoo headings: "The Goal", "Building the knowledge base" and "Inference". The hero reads "An offline voice assistant for a humanoid robot" and says "a small language model" without mentioning the Mac | Your edits | In force |
 | Dec 22 | The NUS page opens with "During the June 2024 summer school at the National University of Singapore, I worked with a team on a deepfake detection project" | Your edits | In force |
@@ -345,10 +346,11 @@ There are 158 decisions: 121 are in force and 37 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push of the Manoo and NUS wording edits (`4f503c0`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 22 by the push of the Manoo heading fix (`869bcd3`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | Manoo heading in sentence case | Commit `869bcd3`, pushed to `main` with these records. "The Goal" became "The goal". The Astro check and production build pass |
 | Dec 22 | Manoo and NUS wording | Commit `4f503c0`, pushed to `main` with these records. Three Manoo chapter headings, the hero line and its description, and the opening sentence on the NUS page. The Astro check and production build pass |
 | Dec 22 | Résumé page and project pages updated | Commit `5f0da30`, pushed to `main` with these records. The résumé page shows an image of the PDF (`public/resume/resume-preview.jpg`). Deepfake Detection has four chapters and a shorter text; its pipeline steps now open Results, because the old training link hid the heading. CompanyBrain's hero lost the answer replay. Manoo is 3rd on Projects with a new summary. CrazyWorld VR's line no longer says "Unity and C#". Tighter chapters on five pages. The Astro check and production build pass |
 | Dec 22 | Deepfake Detection page shortened | Commit `7a11802`, pushed to `main` with these records. Five chapters instead of six; removed the data chapter, the drawn face with its patch tabs, the hero metrics and the "Six places, from our presentation" line; new tagline and pipeline labels. The credits no longer say "The face is a drawing", since the page has no face. The Astro check and production build pass |
