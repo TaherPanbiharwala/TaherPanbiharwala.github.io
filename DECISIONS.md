@@ -121,6 +121,10 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 - Real data: the 32-epoch log as a curve that draws itself, one dot per validation face with a slider through the epochs, which images were used and which never were (13,602), and how often people spotted the fakes in OpenForensics' own study (59.7%).
 - No photos of real people: the face is a drawing, and the page says so. The deck isn't linked, because it has your teammates' names and photos.
 - Astro check and the production build pass. Every number was compared with the notebook by script. Desktop (1280) and mobile (375) layouts, every pipeline link, the hero tabs, the slider, both buttons, reduced motion and the page without JavaScript were checked in the browser.
+- Edited and pushed Dec 22; where this differs from the points above, this is what the page shows now:
+  - Five chapters: why, model, training, results, next. The data chapter is gone, and with it the count of images that were never used.
+  - The hero is text only, with a new tagline; the drawn face, its patch tabs and the metrics are gone.
+  - The pipeline says "Data augmentation" and "Meso4 CNN"; its two data steps link to the training chapter.
 
 ### EgoAnnotate
 
@@ -172,10 +176,14 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 144 decisions: 113 are in force and 31 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 148 decisions: 116 are in force and 32 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 22 | Commit your Deepfake Detection edits with these records and push them to `main` | Your instruction ("commit everything, update decisions and push to github") | In force |
+| Dec 22 | Cut the Deepfake Detection page to five chapters (why, model, training, results, next): the data chapter comes off, and the pipeline's two data steps link to training | Your edits | In force |
+| Dec 22 | The Deepfake hero is text only: "Distinguishing real faces from deepfakes", with no drawn face, patch tabs or metrics; its label drops "Team 8, five people", which the closing chapter still says | Your edits | In force |
+| Dec 22 | The Deepfake pipeline says "Data augmentation" and "Meso4 CNN" instead of "Zoom and flip" and "Meso-4" | Your edits | In force |
 | Dec 22 | Commit your AI Waiter edits with these records and push them to `main` | Your instruction ("commit everything, update decisions and push to github") | In force |
 | Dec 22 | Cut the AI Waiter page to six chapters (why, data, model, agents, guards, evaluate): the orders and What's next chapters come off | Your edits | In force |
 | Dec 22 | The AI Waiter hero is text only: "A restaurant assistant that takes orders through conversation", with no order replay; its label reads "Samsung PRISM hackathon", without "Solo build" or "Team Biscuit". Teammates stay unnamed, and the project row still says "Solo build" | Your edits | In force |
@@ -236,7 +244,7 @@ There are 144 decisions: 113 are in force and 31 were later replaced. The standi
 | Dec 21 | The training isn't run again for a test score: the page uses the 2024 log only and says no separate test was run | Your choice | In force |
 | Dec 21 | The Deepfake page is credited to Team 8, five people, and says "I" for the data, the model and the training; one line says your teammates made the slides | Your answer: you did everything except the slides. Replaces the Dec 14 choice to write "we" | In force |
 | Dec 21 | The Deepfake page doesn't mention a web demo, and Flask leaves the project's skills | Your choice; the repo has no Flask code | In force |
-| Dec 21 | The Deepfake hero is a drawn face with the patch each block sees (4, 14, 34 and 90 pixels); the 2,200 dots and the curve that draws itself sit in the results and training chapters | Your choice | In force |
+| Dec 21 | The Deepfake hero is a drawn face with the patch each block sees (4, 14, 34 and 90 pixels); the 2,200 dots and the curve that draws itself sit in the results and training chapters | Your choice. Replaced on Dec 22 by the text-only hero; the dots and the curve stay | Replaced |
 | Dec 21 | The Deepfake row on Projects still opens the NUS summer-school page first | Your choice, keeping the Dec 14 navigation | In force |
 | Dec 21 | The Deepfake project and the NUS summer school are dated June 2024 everywhere | Your choice; your certificate says 8–29 June and the training run is dated 25 June. Replaces `Jun – Jul 2024` | In force |
 | Dec 21 | Kite's MesoNet tutorial is named in the Deepfake page's closing credits, next to the MesoNet paper, the Kaggle dataset and OpenForensics | Your choice; the network's Keras definition follows the tutorial | In force |
@@ -325,10 +333,11 @@ There are 144 decisions: 113 are in force and 31 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push of the AI Waiter edits (`20804ea`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 22 by the push of the Deepfake Detection edits (`7a11802`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 22 | Deepfake Detection page shortened | Commit `7a11802`, pushed to `main` with these records. Five chapters instead of six; removed the data chapter, the drawn face with its patch tabs, the hero metrics and the "Six places, from our presentation" line; new tagline and pipeline labels. The credits no longer say "The face is a drawing", since the page has no face. The Astro check and production build pass |
 | Dec 22 | AI Waiter page shortened | Commit `20804ea`, pushed to `main` with these records. Six chapters instead of eight; removed the order replay, route tracer, dish-matching examples, proposal table, sample conversation, orders chapter, What's next chapter and the longer notes on the scores; new hero text and plainer headings. The Astro check and production build pass |
 | Dec 22 | AI Waiter data diagram moved | The four-step diagram now sits under the data chapter's heading, above the text and the scenarios table, in `src/components/ai-waiter/Data.astro` |
 | Dec 22 | Manoo page shortened again | Commit `3d3cbb0`, pushed to `main` with these records. The retrieval explorer and worked example are gone; model is now 04 and rules 05, titled "Guidelines for safe responses"; removed the "not tested guarantees" note, the greeting and pronunciation text and part of the timing note; "Python" is off the hero line; wider text and tighter chapter spacing, on this page only. The Astro check and production build pass |
