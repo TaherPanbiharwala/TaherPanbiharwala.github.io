@@ -1,6 +1,6 @@
 # Portfolio site: decisions and changes
 
-**Date:** 2026-12-22 · **Owner:** Taher Panbiharwala  
+**Date:** 2026-12-23 · **Owner:** Taher Panbiharwala  
 **Kept in sync with:**
 - Claude Doc: `Portfolio site: decisions and changes` (https://claude.ai/artifact/9oVMZvRgGz7uXUWuXnAAXh)
 - Claude Project Memory: `~/.claude/projects/-Users-taherpanbiharwala-Desktop-Portofolio-/memory/`
@@ -85,6 +85,7 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 | Navigation and footer | `src/components/site/Nav.astro` and `src/components/site/Footer.astro` |
 | Colours and fonts | `src/styles/global.css` |
 | Link-preview image | `tools/og/og.html`, rendered to `public/og.png` |
+| Google verification tag | `src/layouts/BaseLayout.astro`. Keep it there: Google checks it again, and removing it un-verifies the site |
 
 ---
 
@@ -178,10 +179,11 @@ The site has 13 content pages plus a redirect from `/experience`: home, Projects
 
 ## Decisions
 
-There are 159 decisions: 122 are in force and 37 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
+There are 160 decisions: 123 are in force and 37 were later replaced. The standing rules under *Ground rules* are not repeated here. Newest first; recent project-page changes are recorded above.
 
 | Date | Decision | Why | Status |
 | --- | --- | --- | --- |
+| Dec 23 | Add Google's verification tag to every page and push it to `main`, so you can add the site to Google Search Console | You asked how to come up first when someone searches your name, and sent the tag from Google. The tag has to stay, because Google checks it again | In force |
 | Dec 22 | The first Manoo heading is "The goal", with a small g, pushed to `main` | Your instruction ("push it"), after I pointed out that the other headings capitalise only the first word | In force |
 | Dec 22 | Commit your Manoo and NUS wording edits with these records and push them to `main`, which updates the live site | Your instruction ("Update everything and push everything to github and update the live website") | In force |
 | Dec 22 | New Manoo headings: "The Goal", "Building the knowledge base" and "Inference". The hero reads "An offline voice assistant for a humanoid robot" and says "a small language model" without mentioning the Mac | Your edits | In force |
@@ -346,10 +348,11 @@ There are 159 decisions: 122 are in force and 37 were later replaced. The standi
 
 ## Change log
 
-The site was last changed on Dec 22 by the push of the Manoo heading fix (`869bcd3`); later commits that only touch this file don't change it. Newest first.
+The site was last changed on Dec 23 by the push of the Google verification tag (`911384c`); later commits that only touch this file don't change it. Newest first.
 
 | Date | Change | Detail |
 | --- | --- | --- |
+| Dec 23 | Google verification tag | Commit `911384c`, pushed to `main` with these records. One line in `src/layouts/BaseLayout.astro` puts the tag on every page; nothing visible changes. The Astro check and production build pass |
 | Dec 22 | Manoo heading in sentence case | Commit `869bcd3`, pushed to `main` with these records. "The Goal" became "The goal". The Astro check and production build pass |
 | Dec 22 | Manoo and NUS wording | Commit `4f503c0`, pushed to `main` with these records. Three Manoo chapter headings, the hero line and its description, and the opening sentence on the NUS page. The Astro check and production build pass |
 | Dec 22 | Résumé page and project pages updated | Commit `5f0da30`, pushed to `main` with these records. The résumé page shows an image of the PDF (`public/resume/resume-preview.jpg`). Deepfake Detection has four chapters and a shorter text; its pipeline steps now open Results, because the old training link hid the heading. CompanyBrain's hero lost the answer replay. Manoo is 3rd on Projects with a new summary. CrazyWorld VR's line no longer says "Unity and C#". Tighter chapters on five pages. The Astro check and production build pass |
@@ -462,7 +465,7 @@ The site was last changed on Dec 22 by the push of the Manoo heading fix (`869bc
 
 ## Open items
 
-32 items are open: 16 need your answer, 12 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
+34 items are open: 16 need your answer, 14 are for you to do outside the site, and 4 are clean-ups I can do when you say. (Checked items record questions already answered.)
 
 ### Needs your answer
 
@@ -510,6 +513,8 @@ The site was last changed on Dec 22 by the push of the Manoo heading fix (`869bc
 - [ ] Xibotix résumé bullet: the PDF says "500+ conversation dataset" and "Gemma, LLaMA variants"; the repo shows about 480 single-turn Q&A pairs and Gemma 2B, Qwen 2.5 3B and Qwen 2.5 1.5B.
 - [ ] xibotix README: it lists "text-only interaction" as a limitation although the repo has the voice loop, gives 1.5–4 s where the résumé says 1.5–3 s, and its clone line is a broken link.
 - [ ] AI Waiter README and résumé PDF: the BLEU-4 84.45 and slot F1 1.00 come from an evaluation where every scored output contained its reference word for word; say what they compared, or re-run the evaluation on what the model generates. The README also still says "voice in, voice out", links a Streamlit demo that no longer runs, and its clone instructions name the old repo `Samsung-Prism`.
+- [ ] Google Search Console: click Verify, submit `sitemap-index.xml`, then request indexing for the home page and `/projects/`.
+- [ ] Link to the site from your GitHub profile (its website and bio fields are empty), LinkedIn, Hugging Face, your project READMEs and the résumé PDF, so Google connects it with your name.
 
 ### Clean-ups I can do when you say
 
