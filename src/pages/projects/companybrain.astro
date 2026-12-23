@@ -79,3 +79,13 @@ const codeLd = {
 <script>
   import '@/scripts/ego/chapter-flow';
 </script>
+
+<style>
+  :global(.ego-chapter) {
+    min-height: 0;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  :global(.ego-chapter > .reveal:first-child) {
+    margin-bottom: 2rem;
+  }
+</style>

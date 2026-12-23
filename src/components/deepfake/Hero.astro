@@ -1,7 +1,7 @@
 ---
 import Icon from '@/components/site/Icon.astro';
 import type { Project } from '@/lib/content';
-import { count, dataset, final, run } from '@/data/deepfake/facts';
+import { count, dataset, final } from '@/data/deepfake/facts';
 
 interface Props {
   project: Project;
@@ -30,10 +30,9 @@ const when = d.date.replace(' ', '\u00a0'); // keeps the month and year on one l
         </span>
       </p>
       <p class="lead mt-5">
-        For my team’s project at the NUS summer school in Singapore, I trained Meso-4, a very small neural
-        network, to tell real face photos from deepfakes. It learned from {count(dataset.train.used)} faces on
-        my {run.computer} and then labelled {count(final.right)} of {count(final.faces)} validation faces
-        correctly.
+        I trained Meso-4, a lightweight neural network, to distinguish real face photos from deepfakes. Using
+        {count(dataset.train.used)} training images, the model correctly classified {count(final.right)} of
+        {count(final.faces)} validation images.
       </p>
       <p class="label mt-5 text-sm font-bold text-ink">
         NUS summer school, Singapore · {when}

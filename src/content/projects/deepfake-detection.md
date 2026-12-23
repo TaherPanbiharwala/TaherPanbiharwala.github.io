@@ -2,7 +2,7 @@
 title: Deepfake Detection
 tier: microsite
 kicker: Real-or-fake face classifier with Meso-4
-summary: A very small neural network, Meso-4, that labels face photos as real or deepfake. I trained it on 19,202 faces in an hour and a half on a MacBook Air, and it got 89.0% of 2,200 validation faces right. A five-person team project at the NUS summer school.
+summary: I trained Meso-4, a lightweight neural network, to distinguish real face photos from deepfakes. It achieved 89.0% accuracy on 2,200 validation images. This was a team project at the NUS summer school.
 date: Jun 2024
 sortDate: 2024-06-25
 context: Team 8, five people · NUS summer school, Singapore · Keras and TensorFlow

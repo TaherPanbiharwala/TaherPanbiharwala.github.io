@@ -1,7 +1,6 @@
 ---
 import Icon from '@/components/site/Icon.astro';
 import MetricGrid from '@/components/kit/MetricGrid.astro';
-import AskReplay from './AskReplay.astro';
 import type { Project } from '@/lib/content';
 import { longMemEval } from '@/data/companybrain/eval';
 
@@ -24,7 +23,7 @@ const metrics = [
     <Icon name="arrow-left" size={13} /> all projects
   </a>
 
-  <div class="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+  <div class="mt-8 max-w-5xl">
     <div>
       <h1 class="h-display mt-5 font-semibold" transition:name={`title-${project.id}`}>
         {d.title}
@@ -51,7 +50,6 @@ const metrics = [
         </a>
       </div>
     </div>
-    <AskReplay />
   </div>
 
   <section class="mt-14 md:mt-16" aria-label="Project results">

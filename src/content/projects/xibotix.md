@@ -2,11 +2,11 @@
 title: Manoo
 tier: microsite
 kicker: Offline voice assistant for a humanoid robot
-summary: The software behind Manoo, Xibotix's humanoid robot. It hears a question, finds the five closest of about 480 question-and-answer pairs, answers in a sentence or two with a 4-bit Qwen 2.5 model on llama.cpp, and speaks while the robot's mouth moves, all offline on one Mac.
+summary: I built an offline voice assistant for Manoo, Xibotix’s humanoid robot. It retrieves relevant question-and-answer pairs from a knowledge base, uses a Qwen 2.5 model running locally through llama.cpp to generate a response, and speaks while moving the robot’s mouth.
 date: Nov 2025 – Jan 2026
 sortDate: 2025-11-03
 context: AI internship at Xibotix · Python
-order: 4
+order: 3
 cluster: edge
 glyph: voice
 skills: [python, llms, rag, llama-cpp, prompt-engineering, chromadb]

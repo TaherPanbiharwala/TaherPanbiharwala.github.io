@@ -30,8 +30,8 @@ const links = [{ label: 'Project page', href }, ...d.links].filter(
     <h3 class="title">
       <a href={href} set:text={d.title} />
     </h3>
-    <p class="meta">
-      {d.kicker} · {d.date}
+    <p class:list={['meta', { 'meta-internship': project.id === 'xibotix' }]}>
+      {project.id === 'xibotix' ? 'Xibotix AI Intern' : d.kicker} · {d.date}
     </p>
     <p class="summary">{d.summary}</p>
     {results.length > 0 && (
@@ -102,6 +102,11 @@ const links = [{ label: 'Project page', href }, ...d.links].filter(
     margin-top: 0.2rem;
     font-size: 0.9rem;
     color: var(--ink-3);
+  }
+  .meta-internship {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--ink);
   }
   .summary {
     margin-top: 0.6rem;

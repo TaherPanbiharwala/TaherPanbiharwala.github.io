@@ -6,7 +6,7 @@ summary: Two-phase transfer learning that moves a lightweight MobileNetV2 from c
 date: Feb 2026
 sortDate: 2026-02-11
 context: Solo project · PyTorch
-order: 3
+order: 4
 cluster: adaptation
 glyph: unfreeze
 skills: [python, pytorch, computer-vision, transfer-learning, fine-tuning, transformers, jupyter]

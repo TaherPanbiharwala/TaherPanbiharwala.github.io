@@ -1,6 +1,6 @@
 ---
 /**
- * Deepfake Detection microsite, built like the Plant Disease one: a hero, a clickable pipeline and five
+ * Deepfake Detection microsite, built like the Plant Disease one: a hero, a clickable pipeline and four
  * chapters. Every number comes from src/data/deepfake/facts.ts (the project's notebook at a pinned commit). The project
  * rows still read src/content/projects/deepfake-detection.md.
  */
@@ -11,7 +11,6 @@ import PipelineOverview from '@/components/deepfake/PipelineOverview.astro';
 import Why from '@/components/deepfake/Why.astro';
 import Model from '@/components/deepfake/Model.astro';
 import Training from '@/components/deepfake/Training.astro';
-import Results from '@/components/deepfake/Results.astro';
 import Next from '@/components/deepfake/Next.astro';
 import Icon from '@/components/site/Icon.astro';
 import { getProjects, projectHref } from '@/lib/content';
@@ -28,9 +27,8 @@ const next = all[(i + 1) % all.length];
 const chapters = [
   { id: 'why', n: '01', label: 'why' },
   { id: 'model', n: '02', label: 'model' },
-  { id: 'training', n: '03', label: 'training' },
-  { id: 'results', n: '04', label: 'results' },
-  { id: 'next', n: '05', label: 'next' },
+  { id: 'results', n: '03', label: 'results' },
+  { id: 'next', n: '04', label: 'code' },
 ];
 
 const codeLd = {
@@ -53,7 +51,6 @@ const codeLd = {
   <Why />
   <Model />
   <Training />
-  <Results />
   <Next />
 
   <nav class="container-x mt-16 grid gap-4 sm:grid-cols-2" aria-label="More projects">
@@ -75,3 +72,13 @@ const codeLd = {
 <script>
   import '@/scripts/ego/chapter-flow';
 </script>
+
+<style>
+  :global(.ego-chapter) {
+    min-height: 0;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  :global(.ego-chapter > .reveal:first-child) {
+    margin-bottom: 2rem;
+  }
+</style>

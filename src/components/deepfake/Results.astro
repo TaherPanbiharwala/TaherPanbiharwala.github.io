@@ -1,7 +1,5 @@
 ---
-import Chapter from '@/components/egoannotate/Chapter.astro';
 import ScoreCards from '@/components/egoannotate/ScoreCards.astro';
-import EpochDots from './EpochDots.astro';
 import { count, final, lastEpoch, pct, saved } from '@/data/deepfake/facts';
 
 const cards = [
@@ -22,21 +20,14 @@ const cards = [
     label: 'Training accuracy',
     note: `Epoch ${lastEpoch.n}, on the faces it was learning from. I first reported this as test accuracy, which was wrong.`,
   },
-  { value: '50%', label: 'Guessing', note: 'Half of the faces are real and half are fake.' },
 ];
 ---
 
-<Chapter
-  id="results"
-  n="04"
-  label="results"
-  title="What the numbers mean"
-  lead={`The number to go by is ${final.accuracy}: after training, the network labelled ${count(final.right)} of ${count(final.faces)} validation faces correctly.`}
->
+<section class="mt-12" aria-label="Validation results">
+  <p class="lead mb-6">After training, the network labelled {count(final.right)} of {count(final.faces)} validation faces correctly: {final.accuracy}.</p>
   <ScoreCards cards={cards} label="Results" />
 
-  <div class="mt-12 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-    <EpochDots />
+  <div class="mt-12">
     <div class="ego-prose reveal" style="--d:80ms">
       <h3 class="ego-h3">Why there is no test score</h3>
       <p>
@@ -57,7 +48,7 @@ const cards = [
       </p>
     </div>
   </div>
-</Chapter>
+</section>
 
 <style>
   .ego-prose .ego-h3 + p {
