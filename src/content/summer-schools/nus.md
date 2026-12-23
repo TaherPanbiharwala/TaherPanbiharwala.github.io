@@ -22,4 +22,4 @@ captions:
   04-universal-studios.jpg: Universal Studios Singapore
 ---
 
-I spent June 2024 at the National University of Singapore for a summer school. My team's project there was the deepfake detector below.
+During the June 2024 summer school at the National University of Singapore, I worked with a team on a deepfake detection project.
